@@ -58,7 +58,7 @@ export function ContactSection({ onReplayIntro }: ContactSectionProps) {
                 <button
                   type="button"
                   onClick={handleCopyEmail}
-                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#0052A5] px-4 py-2.5 font-mono text-xs font-medium text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#1E90FF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38BDF8] sm:min-h-0 sm:w-auto"
+                  className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[#0052A5] px-4 py-2.5 font-mono text-xs font-medium text-white whitespace-nowrap shrink-0 shadow-[0_10px_28px_rgba(0,82,165,0.42)] transition-all active:scale-[0.98] hover:bg-[#1E90FF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38BDF8] sm:min-h-0 sm:w-auto sm:rounded-lg sm:shadow-none sm:active:scale-100"
                 >
                   {copied ? (
                     <>
@@ -74,40 +74,40 @@ export function ContactSection({ onReplayIntro }: ContactSectionProps) {
                 </button>
               </div>
 
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5 pt-1 font-mono text-xs text-slate-300">
+              <div className="grid grid-cols-2 gap-2.5 pt-1 font-mono text-xs text-slate-200 sm:flex sm:flex-wrap sm:items-center sm:gap-x-5 sm:gap-y-2.5 sm:text-slate-300">
                 <a
                   href={CONTACT_LINKS.github}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex min-h-[36px] items-center gap-1 transition-colors hover:text-[#38BDF8] sm:min-h-0"
+                  className="inline-flex min-h-[44px] items-center justify-between gap-1 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 transition-colors active:bg-white/10 hover:text-[#38BDF8] sm:min-h-0 sm:justify-start sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0"
                 >
                   <span>GitHub</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  <ArrowUpRight className="h-3.5 w-3.5 text-[#38BDF8] sm:text-current" aria-hidden="true" />
                 </a>
                 <a
                   href={CONTACT_LINKS.telegram}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex min-h-[36px] items-center gap-1 transition-colors hover:text-[#38BDF8] sm:min-h-0"
+                  className="inline-flex min-h-[44px] items-center justify-between gap-1 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 transition-colors active:bg-white/10 hover:text-[#38BDF8] sm:min-h-0 sm:justify-start sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0"
                 >
                   <span>Telegram</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  <ArrowUpRight className="h-3.5 w-3.5 text-[#38BDF8] sm:text-current" aria-hidden="true" />
                 </a>
                 <a
                   href={CONTACT_LINKS.linkedin}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex min-h-[36px] items-center gap-1 transition-colors hover:text-[#38BDF8] sm:min-h-0"
+                  className="inline-flex min-h-[44px] items-center justify-between gap-1 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 transition-colors active:bg-white/10 hover:text-[#38BDF8] sm:min-h-0 sm:justify-start sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0"
                 >
                   <span>LinkedIn</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  <ArrowUpRight className="h-3.5 w-3.5 text-[#38BDF8] sm:text-current" aria-hidden="true" />
                 </a>
                 <a
                   href={`mailto:${CONTACT_LINKS.email}`}
-                  className="inline-flex min-h-[36px] items-center gap-1 transition-colors hover:text-[#38BDF8] sm:min-h-0"
+                  className="inline-flex min-h-[44px] items-center justify-between gap-1 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 transition-colors active:bg-white/10 hover:text-[#38BDF8] sm:min-h-0 sm:justify-start sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0"
                 >
-                  <Mail className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>{t.contact.mail}</span>
+                  <Mail className="h-3.5 w-3.5 text-[#38BDF8] sm:order-first sm:text-current" aria-hidden="true" />
                 </a>
               </div>
             </div>

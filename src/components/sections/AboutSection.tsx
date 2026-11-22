@@ -27,8 +27,8 @@ export function AboutSection({ data, loading }: AboutSectionProps) {
     >
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="m5-card max-w-xl rounded-2xl p-5 sm:p-8 space-y-5 sm:space-y-6">
-          <div className="flex flex-wrap items-start justify-between gap-3 sm:gap-4">
-            <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
+          <div className="flex flex-nowrap items-center justify-between gap-2.5 sm:flex-wrap sm:items-start sm:gap-4">
+            <div className="flex items-center gap-3 sm:gap-4 min-w-0">
               {profile.avatarUrl && !avatarFailed ? (
                 <img
                   src={profile.avatarUrl}
@@ -77,24 +77,24 @@ export function AboutSection({ data, loading }: AboutSectionProps) {
           </div>
 
           {/* Live GitHub Stats Strip (tabular numerals, clean hairline separation) */}
-          <div className="grid grid-cols-3 gap-4 border-y border-white/10 py-4 font-mono tabular-nums">
-            <div>
-              <p className="text-xl font-semibold text-white">
+          <div className="grid grid-cols-3 gap-2.5 border-y border-white/10 py-4 font-mono tabular-nums sm:gap-4">
+            <div className="rounded-xl border border-white/[0.07] bg-white/[0.03] px-2.5 py-2.5 text-center sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:text-left">
+              <p className="text-lg font-semibold text-white sm:text-xl">
                 {loading ? "—" : profile.publicRepos}
               </p>
-              <p className="text-xs text-slate-400">{t.about.repos}</p>
+              <p className="text-[11px] text-slate-400 sm:text-xs">{t.about.repos}</p>
             </div>
-            <div>
-              <p className="text-xl font-semibold text-white">
+            <div className="rounded-xl border border-white/[0.07] bg-white/[0.03] px-2.5 py-2.5 text-center sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:text-left">
+              <p className="text-lg font-semibold text-white sm:text-xl">
                 {loading ? "—" : profile.totalStars}
               </p>
-              <p className="text-xs text-slate-400">{t.about.stars}</p>
+              <p className="text-[11px] text-slate-400 sm:text-xs">{t.about.stars}</p>
             </div>
-            <div>
-              <p className="text-xl font-semibold text-white">
+            <div className="rounded-xl border border-white/[0.07] bg-white/[0.03] px-2.5 py-2.5 text-center sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:text-left">
+              <p className="text-lg font-semibold text-white sm:text-xl">
                 {loading ? "—" : profile.followers}
               </p>
-              <p className="text-xs text-slate-400">{t.about.followers}</p>
+              <p className="text-[11px] text-slate-400 sm:text-xs">{t.about.followers}</p>
             </div>
           </div>
 

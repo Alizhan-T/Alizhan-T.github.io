@@ -108,11 +108,11 @@ export const TABLET_ORBIT_CONFIG: OrbitConfig = {
 };
 
 export const MOBILE_ORBIT_CONFIG: OrbitConfig = {
-  radiusX: 142,
-  radiusZ: 96,
-  yLift: 8,
-  flankSpread: 0.34,
-  maxRotateY: 26,
+  radiusX: 118,
+  radiusZ: 88,
+  yLift: 6,
+  flankSpread: 0.26,
+  maxRotateY: 28,
 };
 
 export interface OrbitPose {

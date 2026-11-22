@@ -9,6 +9,7 @@ import {
 } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { TechIcon } from "./TechIcons";
 import { useLang } from "../../i18n/LangContext";
 import {
@@ -339,7 +340,7 @@ export function StackSection(_props: StackSectionProps) {
               aria-hidden="true"
               className="h-px flex-1 bg-gradient-to-r from-transparent via-white/25 to-white/40"
             />
-            <h2 className="font-mono text-xs font-medium uppercase tracking-[0.5em] text-slate-100 whitespace-nowrap sm:text-sm sm:tracking-[0.58em]">
+            <h2 className="font-mono text-xs font-medium uppercase tracking-[0.34em] text-slate-100 whitespace-nowrap sm:text-sm sm:tracking-[0.58em]">
               TECH STACK
             </h2>
             <span
@@ -479,10 +480,31 @@ export function StackSection(_props: StackSectionProps) {
                 </button>
               );
             })}
+            {/* Soft edge fade masks on mobile so flanking cards dissolve smoothly instead of hard-clipping */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 left-0 z-[110] w-8 bg-gradient-to-r from-[#05080F] to-transparent sm:hidden"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 right-0 z-[110] w-8 bg-gradient-to-l from-[#05080F] to-transparent sm:hidden"
+            />
           </div>
 
-          {/* Minimalist Orbit Controls (Prev / Active Tech Dash Indicators / Next) */}
-          <div className="mt-2 flex items-center justify-center gap-4 sm:mt-4">
+          {/* Minimalist Orbit Controls (Mobile tap arrows + Active Tech Dash Indicators) */}
+          <div className="mt-2 flex items-center justify-center gap-3 sm:mt-4 sm:gap-4">
+            <button
+              type="button"
+              onClick={() => {
+                const current = getFrontCardIndex(targetPhaseRef.current ?? phaseRef.current, CARD_COUNT);
+                focusCardByIndex(current - 1);
+                setPausedBoth(true);
+              }}
+              aria-label="Previous technology"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/12 bg-white/[0.04] text-slate-300 active:scale-95 active:border-[#38BDF8]/50 active:text-white md:hidden"
+            >
+              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+            </button>
             <div
               className="flex items-center gap-0.5"
               role="group"
@@ -500,7 +522,7 @@ export function StackSection(_props: StackSectionProps) {
                     }}
                     aria-label={`${t.stack.focus} ${card.name}`}
                     aria-current={isFront ? "true" : undefined}
-                    className="flex h-6 min-w-6 items-center justify-center focus-visible:outline-2 focus-visible:outline-[#38BDF8]"
+                    className="flex h-9 min-w-7 items-center justify-center focus-visible:outline-2 focus-visible:outline-[#38BDF8] sm:h-6 sm:min-w-6"
                   >
                     <span
                       aria-hidden="true"
@@ -519,11 +541,23 @@ export function StackSection(_props: StackSectionProps) {
                 );
               })}
             </div>
+            <button
+              type="button"
+              onClick={() => {
+                const current = getFrontCardIndex(targetPhaseRef.current ?? phaseRef.current, CARD_COUNT);
+                focusCardByIndex(current + 1);
+                setPausedBoth(true);
+              }}
+              aria-label="Next technology"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/12 bg-white/[0.04] text-slate-300 active:scale-95 active:border-[#38BDF8]/50 active:text-white md:hidden"
+            >
+              <ChevronRight className="h-4 w-4" aria-hidden="true" />
+            </button>
           </div>
           <p
             data-testid="stack-hint"
             aria-live="polite"
-            className="mt-3 font-mono text-xs tracking-wide text-slate-400"
+            className="mt-2.5 text-center font-mono text-[11px] tracking-wide text-slate-400 sm:mt-3 sm:text-xs"
           >
             {paused ? t.stack.hintPaused : t.stack.hintIdle}
           </p>

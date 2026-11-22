@@ -51,30 +51,36 @@ export function ProjectsSection({ projects, loading }: ProjectsSectionProps) {
               </h2>
             </div>
 
-            <div
-              role="tablist"
-              aria-label={t.projects.filterLabel}
-              className="no-scrollbar flex w-full flex-nowrap items-center gap-1 overflow-x-auto rounded-lg border border-white/10 bg-white/[0.03] p-1 sm:w-fit sm:flex-wrap"
-            >
-              {FILTERS.map((item) => {
-                const active = filter === item;
-                return (
-                  <button
-                    key={item}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => setFilter(item)}
-                    className={`min-h-[36px] rounded-md px-3 py-1.5 font-mono text-xs whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-[#38BDF8] sm:min-h-0 sm:px-2.5 ${
-                      active
-                        ? "bg-[#0052A5] text-white"
-                        : "text-slate-400 hover:bg-white/5 hover:text-slate-100"
-                    }`}
-                  >
-                    {item === "All" ? t.projects.all : catLabel(item)}
-                  </button>
-                );
-              })}
+            <div className="relative w-full sm:w-fit">
+              <div
+                role="tablist"
+                aria-label={t.projects.filterLabel}
+                className="no-scrollbar flex w-full flex-nowrap items-center gap-1 overflow-x-auto rounded-xl border border-white/10 bg-white/[0.03] p-1 pr-6 sm:w-fit sm:flex-wrap sm:rounded-lg sm:pr-1"
+              >
+                {FILTERS.map((item) => {
+                  const active = filter === item;
+                  return (
+                    <button
+                      key={item}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setFilter(item)}
+                      className={`min-h-[38px] rounded-lg px-3.5 py-1.5 font-mono text-xs whitespace-nowrap shrink-0 transition-all focus-visible:outline-2 focus-visible:outline-[#38BDF8] sm:min-h-0 sm:rounded-md sm:px-2.5 ${
+                        active
+                          ? "bg-[#0052A5] text-white shadow-[0_4px_14px_rgba(0,82,165,0.45)] sm:shadow-none"
+                          : "text-slate-400 hover:bg-white/5 hover:text-slate-100"
+                      }`}
+                    >
+                      {item === "All" ? t.projects.all : catLabel(item)}
+                    </button>
+                  );
+                })}
+              </div>
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-1 right-1 w-7 rounded-r-lg bg-gradient-to-l from-[#090E18] to-transparent sm:hidden"
+              />
             </div>
           </div>
 
@@ -150,13 +156,13 @@ export function ProjectsSection({ projects, loading }: ProjectsSectionProps) {
                       {project.tags.join(" · ")}
                     </p>
 
-                    <div className="flex items-center gap-3 shrink-0">
+                    <div className="flex items-center gap-2 shrink-0 sm:gap-3">
                       {project.demoUrl && (
                         <a
                           href={project.demoUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center gap-1 font-mono text-xs text-[#38BDF8] whitespace-nowrap transition-colors hover:text-white"
+                          className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-[#38BDF8]/30 bg-[#0052A5]/20 px-3 py-1.5 font-mono text-xs text-[#38BDF8] whitespace-nowrap transition-colors active:scale-95 hover:text-white sm:min-h-0 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0"
                         >
                           <span>{t.projects.demo}</span>
                           <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -167,7 +173,7 @@ export function ProjectsSection({ projects, loading }: ProjectsSectionProps) {
                         target="_blank"
                         rel="noreferrer"
                         aria-label={`${project.name}: ${t.projects.viewCode}`}
-                        className="inline-flex items-center gap-1 font-mono text-xs text-slate-200 whitespace-nowrap transition-colors hover:text-[#38BDF8]"
+                        className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-white/12 bg-white/[0.04] px-3 py-1.5 font-mono text-xs text-slate-200 whitespace-nowrap transition-colors active:scale-95 hover:text-[#38BDF8] sm:min-h-0 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0"
                       >
                         <span>{t.projects.code}</span>
                         <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
