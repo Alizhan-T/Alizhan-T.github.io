@@ -256,8 +256,8 @@ export function buildAmbientParticleField(
         vec4 tex = texture2D(uAtlas, vUv);
         // Preserve sharp anti-aliased edges without hazy bloom washout
         float glyphAlpha = smoothstep(0.08, 0.85, tex.a);
-        float modeOpacity = mix(uOpacity, 0.92, uLightMode);
-        float alpha = clamp(glyphAlpha * vAlpha * modeOpacity, 0.0, 0.9);
+        float modeOpacity = mix(uOpacity, 0.46, uLightMode);
+        float alpha = clamp(glyphAlpha * vAlpha * modeOpacity, 0.0, 0.72);
         if (alpha < 0.02) discard;
 
         // Dark mode palette: glowing cyan & ice blue
@@ -267,12 +267,12 @@ export function buildAmbientParticleField(
         vec3 darkTint = mix(darkBlue, darkCyan, vAccent);
         darkTint = mix(darkTint, darkIce, smoothstep(0.78, 1.0, vAccent) * 0.45) * tex.rgb;
 
-        // Light mode palette (warm bone #EBE6DC): crisp luminous white code + subtle warm stone depth
-        vec3 lightPureWhite = vec3(1.0, 0.996, 0.988);
-        vec3 lightIvoryGlow = vec3(0.985, 0.978, 0.962);
-        vec3 lightWarmStone = vec3(0.75, 0.71, 0.64);
-        vec3 lightTint = mix(lightPureWhite, lightIvoryGlow, vAccent);
-        lightTint = mix(lightTint, lightWarmStone, smoothstep(0.8, 1.0, vAccent) * 0.55);
+        // Light mode palette (warm bone #EBE6DC): crisp editorial graphite/taupe + cobalt blue accent
+        vec3 lightGraphite = vec3(0.27, 0.25, 0.23);
+        vec3 lightTaupe = vec3(0.42, 0.39, 0.35);
+        vec3 lightCobalt = vec3(0.0, 0.32, 0.65);
+        vec3 lightTint = mix(lightGraphite, lightTaupe, vAccent);
+        lightTint = mix(lightTint, lightCobalt, smoothstep(0.68, 1.0, vAccent) * 0.85);
 
         vec3 finalColor = mix(darkTint, lightTint, uLightMode);
         gl_FragColor = vec4(finalColor, alpha);

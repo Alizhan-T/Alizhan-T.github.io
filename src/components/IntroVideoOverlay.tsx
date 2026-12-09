@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useLang } from "../i18n/LangContext";
+import { useTheme } from "../theme/ThemeContext";
 import {
   INTRO_END_TIME,
   INTRO_PLAYBACK_RATE,
@@ -22,9 +23,16 @@ export function IntroVideoOverlay({
   onBeginFade,
 }: IntroVideoOverlayProps) {
   const { t } = useLang();
+  const { theme } = useTheme();
+  const isLight = theme === "light";
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const fadeRequestedRef = useRef(false);
-  const { src: videoSrc, poster: videoPoster } = useMemo(() => pickIntroMedia(), []);
+  const { src: videoSrc, poster: videoPoster } = useMemo(
+    () => pickIntroMedia(theme),
+    // Lock chosen video variant per mount / replayKey so theme stays synced cleanly
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [replayKey, theme],
+  );
 
   const requestFadeOnce = useCallback(() => {
     if (fadeRequestedRef.current) return;
@@ -115,9 +123,9 @@ export function IntroVideoOverlay({
       aria-label={t.intro.label}
       data-testid="intro-video-overlay"
       data-intro-fading={fading ? "true" : "false"}
-      className={`fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-[#04060A] transition-opacity duration-[750ms] ease-[cubic-bezier(0.4,0,0.2,1)] ${
-        fading ? "pointer-events-none opacity-0" : "opacity-100"
-      }`}
+      className={`fixed inset-0 z-50 flex items-center justify-center overflow-hidden transition-opacity duration-[750ms] ease-[cubic-bezier(0.4,0,0.2,1)] ${
+        isLight ? "bg-[#EBE6DC]" : "bg-[#04060A]"
+      } ${fading ? "pointer-events-none opacity-0" : "opacity-100"}`}
     >
       <video
         ref={videoRef}
@@ -142,7 +150,9 @@ export function IntroVideoOverlay({
       />
       <div
         aria-hidden="true"
-        className="m5-intro-vignette pointer-events-none absolute inset-0"
+        className={`pointer-events-none absolute inset-0 ${
+          isLight ? "m5-intro-vignette-light" : "m5-intro-vignette"
+        }`}
       />
     </div>
   );

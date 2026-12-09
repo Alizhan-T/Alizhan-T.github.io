@@ -160,6 +160,13 @@ html.gpu-blur .m5-bar {
     rgba(4, 6, 10, 0.72) 100%
   );
 }
+.m5-intro-vignette-light {
+  background: radial-gradient(
+    ellipse 92% 90% at 50% 50%,
+    rgba(235, 230, 220, 0) 82%,
+    rgba(235, 230, 220, 0.85) 100%
+  );
+}
 
 /* 3D Coverflow helper ensuring children preserve 3D transform space */
 .preserve-3d {
