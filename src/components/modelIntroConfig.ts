@@ -18,8 +18,8 @@ export const MODEL_FRONT_AXIS: FrontAxis = "+x";
 /** If the model fails to load within this budget, fall back to the video intro */
 export const MODEL_LOAD_TIMEOUT_MS = 8000;
 
-/** Total instant BMW launch intro duration in seconds */
-export const MODEL_INTRO_DURATION = 2.4;
+/** Total fast code-assembly + BMW launch intro duration in seconds */
+export const MODEL_INTRO_DURATION = 3.45;
 
 /** Material / mesh name patterns for front and rear lighting */
 export const HEADLIGHT_MATERIAL_RE = /LightEmissive|head|lamp|drl|^material_95$/i;

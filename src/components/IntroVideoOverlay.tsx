@@ -126,20 +126,6 @@ export function IntroVideoOverlay({
         aria-hidden="true"
         className="m5-intro-vignette pointer-events-none absolute inset-0"
       />
-
-      {/* Discreet touch-friendly SKIP [ESC] button in bottom-right corner */}
-      {!fading && (
-        <button
-          type="button"
-          onClick={requestFadeOnce}
-          data-testid="skip-intro-btn"
-          autoFocus
-          className="fixed right-4 bottom-[max(1.25rem,env(safe-area-inset-bottom))] z-[60] inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-white/15 bg-[#04060A]/80 px-4 py-2 font-mono text-xs tracking-wide text-slate-200 transition-colors hover:border-[#38BDF8]/60 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38BDF8] sm:right-6 sm:bottom-6 sm:min-h-0 sm:px-3.5"
-        >
-          <span>{t.intro.skip}</span>
-          <span className="hidden text-[#38BDF8] sm:inline">[ESC]</span>
-        </button>
-      )}
     </div>
   );
 }

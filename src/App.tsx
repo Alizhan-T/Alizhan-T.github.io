@@ -228,7 +228,7 @@ export default function App() {
       lenis.raf(time * 1000);
     };
     gsap.ticker.add(tick);
-    gsap.ticker.lagSmoothing(0);
+    gsap.ticker.lagSmoothing(500, 33);
 
     const ro = new ResizeObserver(() => {
       lenis.resize();

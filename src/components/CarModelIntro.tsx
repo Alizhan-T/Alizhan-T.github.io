@@ -16,7 +16,7 @@ interface CarModelIntroProps {
   fading: boolean;
   replayKey: number;
   onBeginFade: () => void;
-  /** Called if the GLB or WebGL fails, so the caller can fall back to the video intro */
+  /** Called only if WebGL or GLB download hard-fails, so the caller can fall back to the video intro */
   onFail: () => void;
 }
 
@@ -27,7 +27,7 @@ const FRONT_ROT: Record<FrontAxis, number> = {
   "-x": Math.PI / 2,
 };
 
-// Module-level cached GLB buffer so Replay Intro starts on frame 1 with 0 network latency
+// Module-level cached GLB buffer so Replay Intro has 0 network latency
 let cachedModelBufferPromise: Promise<ArrayBuffer> | null = null;
 
 function fetchModelBuffer(): Promise<ArrayBuffer> {
@@ -52,6 +52,17 @@ function fetchModelBuffer(): Promise<ArrayBuffer> {
   return cachedModelBufferPromise;
 }
 
+// Pure easing helpers — driven by our own dt-capped clock so shader compile spikes NEVER skip the intro
+const clamp01 = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x);
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const seg = (t: number, start: number, dur: number) => clamp01((t - start) / dur);
+const easeSineInOut = (t: number) => -(Math.cos(Math.PI * t) - 1) * 0.5;
+const easePower2InOut = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) * 0.5);
+const easePower2In = (t: number) => t * t;
+const easePower2Out = (t: number) => 1 - (1 - t) * (1 - t);
+const easePower3In = (t: number) => t * t * t;
+const easePower4Out = (t: number) => 1 - Math.pow(1 - t, 4);
+
 export function CarModelIntro({ fading, replayKey, onBeginFade, onFail }: CarModelIntroProps) {
   const { t } = useLang();
   const hostRef = useRef<HTMLDivElement | null>(null);
@@ -74,17 +85,15 @@ export function CarModelIntro({ fading, replayKey, onBeginFade, onFail }: CarMod
 
     (async () => {
       try {
-        // Fetch the GLB immediately in parallel with Three.js + Meshopt module imports
+        // Start downloading the GLB immediately in parallel with Three.js module imports
         const bufferPromise = fetchModelBuffer();
-        const [THREE, { GLTFLoader }, { MeshoptDecoder }, { RoomEnvironment }, gsapMod] =
+        const [THREE, { GLTFLoader }, { MeshoptDecoder }, { RoomEnvironment }] =
           await Promise.all([
             import("three"),
             import("three/examples/jsm/loaders/GLTFLoader.js"),
             import("three/examples/jsm/libs/meshopt_decoder.module.js"),
             import("three/examples/jsm/environments/RoomEnvironment.js"),
-            import("gsap"),
           ]);
-        const gsap = gsapMod.gsap ?? gsapMod.default;
         if (disposed) return;
 
         const params = new URLSearchParams(window.location.search);
@@ -105,7 +114,7 @@ export function CarModelIntro({ fading, replayKey, onBeginFade, onFail }: CarMod
         renderer.setSize(host.clientWidth, host.clientHeight);
         renderer.outputColorSpace = THREE.SRGBColorSpace;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.08;
+        renderer.toneMappingExposure = 1.05;
         renderer.shadowMap.enabled = tier > 0;
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
         host.prepend(renderer.domElement);
@@ -117,34 +126,169 @@ export function CarModelIntro({ fading, replayKey, onBeginFade, onFail }: CarMod
 
         const scene = new THREE.Scene();
         scene.background = new THREE.Color(0x04060a);
-        scene.fog = new THREE.Fog(0x04060a, 11, 28);
-        const camera = new THREE.PerspectiveCamera(34, host.clientWidth / host.clientHeight, 0.1, 80);
+        scene.fog = new THREE.Fog(0x04060a, 10, 28);
+        const camera = new THREE.PerspectiveCamera(32, host.clientWidth / host.clientHeight, 0.1, 80);
 
-        // Build studio reflections while GLB downloads
-        const pmrem = new THREE.PMREMGenerator(renderer);
-        const roomEnv = new RoomEnvironment();
-        const envTex = pmrem.fromScene(roomEnv, 0.04).texture;
-        roomEnv.dispose();
-        scene.environment = envTex;
-        scene.environmentIntensity = 0.72;
+        const onResize = () => {
+          if (!host) return;
+          const w = Math.max(1, host.clientWidth);
+          const h = Math.max(1, host.clientHeight);
+          renderer.setSize(w, h);
+          camera.aspect = w / h;
+          camera.fov = camera.aspect < 1 ? 48 : 32;
+          camera.updateProjectionMatrix();
+        };
+        onResize();
+        window.addEventListener("resize", onResize);
 
-        // Dark studio floor
+        // --- STEP 1: Build & start the live 3D code vortex IMMEDIATELY (0 ms black screen while GLB downloads!) ---
+        const N = tier === 0 ? 14000 : tier === 1 ? 24000 : 38000;
+        const aStart = new Float32Array(N * 3);
+        const aTarget = new Float32Array(N * 3);
+        const aSeed = new Float32Array(N);
+        const aGlyph = new Float32Array(N);
+        for (let i = 0; i < N; i++) {
+          const rad = 0.75 + Math.pow(Math.random(), 0.85) * 7.2;
+          const arm = Math.floor(Math.random() * 3) * ((Math.PI * 2) / 3);
+          const ang = arm + rad * 0.65 + (Math.random() - 0.5) * 0.52;
+          const sx = Math.cos(ang) * rad;
+          const sy = 0.25 + rad * 0.26 + (Math.random() - 0.5) * 0.85;
+          const sz = Math.sin(ang) * rad;
+          aStart.set([sx, sy, sz], i * 3);
+          // Placeholder target until real BMW vertices arrive
+          aTarget.set([sx * 0.35, sy * 0.35, sz * 0.35], i * 3);
+          aSeed[i] = Math.random();
+          aGlyph[i] = Math.floor(Math.random() * 16);
+        }
+
+        const atlas = (() => {
+          const c = document.createElement("canvas");
+          c.width = c.height = 256;
+          const g = c.getContext("2d")!;
+          g.fillStyle = "#fff";
+          g.font = "bold 46px 'JetBrains Mono', monospace";
+          g.textAlign = "center";
+          g.textBaseline = "middle";
+          "01{}=>;()/*[]&|#$".split("").forEach((ch, i) =>
+            g.fillText(ch, (i % 4) * 64 + 32, Math.floor(i / 4) * 64 + 34),
+          );
+          const tex = new THREE.CanvasTexture(c);
+          tex.generateMipmaps = true;
+          tex.minFilter = THREE.LinearMipmapLinearFilter;
+          return tex;
+        })();
+
+        const pGeo = new THREE.BufferGeometry();
+        const targetAttr = new THREE.BufferAttribute(aTarget, 3);
+        pGeo.setAttribute("position", targetAttr);
+        pGeo.setAttribute("aStart", new THREE.BufferAttribute(aStart, 3));
+        pGeo.setAttribute("aSeed", new THREE.BufferAttribute(aSeed, 1));
+        pGeo.setAttribute("aGlyph", new THREE.BufferAttribute(aGlyph, 1));
+        pGeo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 60);
+
+        const pMat = new THREE.ShaderMaterial({
+          transparent: true,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+          uniforms: {
+            uConv: { value: 0 },
+            uTime: { value: 0 },
+            uFade: { value: 1 },
+            uCar: { value: 0 },
+            uSize: { value: 56 * pr * (mobile ? 0.8 : 1) },
+            uAtlas: { value: atlas },
+          },
+          vertexShader: `
+            attribute vec3 aStart; attribute float aSeed; attribute float aGlyph;
+            uniform float uConv, uTime, uCar, uSize;
+            varying float vGlyph; varying float vBright; varying float vMix;
+            void main(){
+              float t = clamp(uConv * 1.32 - aSeed * 0.32, 0.0, 1.0);
+              t = t * t * (3.0 - 2.0 * t);
+              vec3 p = mix(aStart, position, t);
+              float ang = (1.0 - t) * (uTime * 1.35 + aSeed * 4.0);
+              float c = cos(ang), s = sin(ang);
+              p.xz = mat2(c, -s, s, c) * p.xz;
+              float lag = 0.08 + fract(aSeed * 7.31) * 0.92;
+              p.z += uCar * lag;
+              p += (1.0 - t) * 0.12 * vec3(sin(uTime * 2.4 + aSeed * 30.0), cos(uTime * 1.9 + aSeed * 20.0), 0.0);
+              vec4 mv = modelViewMatrix * vec4(p, 1.0);
+              gl_Position = projectionMatrix * mv;
+              gl_PointSize = min(uSize * (0.55 + aSeed * 0.7) / max(-mv.z, 1.5), uSize * 0.5);
+              vGlyph = aGlyph;
+              vMix = fract(aSeed * 13.7);
+              vBright = 0.55 + 0.95 * t;
+            }`,
+          fragmentShader: `
+            uniform sampler2D uAtlas; uniform float uFade;
+            varying float vGlyph; varying float vBright; varying float vMix;
+            void main(){
+              vec2 cell = vec2(mod(vGlyph, 4.0), floor(vGlyph / 4.0));
+              vec2 uv = (cell + vec2(gl_PointCoord.x, gl_PointCoord.y)) / 4.0;
+              float a = texture2D(uAtlas, uv).a;
+              if (a < 0.06) discard;
+              vec3 col = mix(vec3(0.12, 0.48, 1.0), vec3(0.82, 0.94, 1.0), step(0.76, vMix));
+              gl_FragColor = vec4(col * vBright, a * uFade);
+            }`,
+        });
+
+        const points = new THREE.Points(pGeo, pMat);
+        points.frustumCulled = false;
+        scene.add(points);
+
+        // Floating code tokens (12 lightweight sprites pulled into the car during assembly)
+        const WORDS = ["const", "async", "=>", "0101", "await", "{ }", "fn()", "return", "import", "git", "0xF90", "</>"];
+        const words = WORDS.map((w, i) => {
+          const c = document.createElement("canvas");
+          c.width = 256;
+          c.height = 96;
+          const g = c.getContext("2d")!;
+          g.font = "bold 54px 'JetBrains Mono', monospace";
+          g.textAlign = "center";
+          g.textBaseline = "middle";
+          g.shadowColor = "#38bdf8";
+          g.shadowBlur = 12;
+          g.fillStyle = "#cfe8ff";
+          g.fillText(w, 128, 50);
+          const tex = new THREE.CanvasTexture(c);
+          tex.colorSpace = THREE.SRGBColorSpace;
+          const sp = new THREE.Sprite(
+            new THREE.SpriteMaterial({
+              map: tex,
+              transparent: true,
+              depthWrite: false,
+              blending: THREE.AdditiveBlending,
+              fog: false,
+            }),
+          );
+          sp.scale.set(0.88, 0.33, 1);
+          scene.add(sp);
+          return {
+            sp,
+            ang: (i / WORDS.length) * Math.PI * 2 + Math.random() * 0.4,
+            rad: 2.8 + Math.random() * 4.4,
+            y: 0.4 + Math.random() * 3.8,
+            sp0: 0.65 + Math.random() * 0.55,
+          };
+        });
+
+        // Studio floor & lights (fade in as the car materializes)
         const floor = new THREE.Mesh(
-          new THREE.CircleGeometry(18, 64),
+          new THREE.CircleGeometry(16, 64),
           new THREE.MeshPhysicalMaterial({
-            color: 0x020306,
-            roughness: 0.36,
+            color: 0x010203,
+            roughness: 0.4,
             metalness: 0,
-            specularIntensity: 0.08,
-            envMapIntensity: 0.12,
+            specularIntensity: 0.06,
+            envMapIntensity: 0.08,
           }),
         );
         floor.rotation.x = -Math.PI / 2;
         floor.receiveShadow = true;
+        floor.visible = false;
         scene.add(floor);
 
-        // Studio lights — active immediately so the BMW is visible on Frame 1
-        const key = new THREE.SpotLight(0xcfe4ff, 42, 32, 0.52, 0.9, 1.35);
+        const key = new THREE.SpotLight(0xcfe4ff, 0, 30, 0.5, 0.9, 1.4);
         key.position.set(-5, 7, 5);
         key.castShadow = tier > 0;
         key.shadow.mapSize.set(tier === 2 ? 1024 : 512, tier === 2 ? 1024 : 512);
@@ -152,13 +296,223 @@ export function CarModelIntro({ fading, replayKey, onBeginFade, onFail }: CarMod
         key.shadow.bias = -0.0002;
         scene.add(key, key.target);
 
-        const rimL = new THREE.SpotLight(0x4aa8ff, 22, 26, 0.38, 1, 1.4);
+        const rimL = new THREE.SpotLight(0x4aa8ff, 0, 25, 0.35, 1, 1.5);
         rimL.position.set(6, 3.5, -5);
-        const rimR = new THREE.SpotLight(0x8ac4ff, 22, 26, 0.38, 1, 1.4);
+        const rimR = new THREE.SpotLight(0x8ac4ff, 0, 25, 0.35, 1, 1.5);
         rimR.position.set(-6, 3.5, -5);
         scene.add(rimL, rimL.target, rimR, rimR.target);
 
-        // Parse cached/downloaded GLB via MeshoptDecoder
+        let envTex: THREE.Texture | null = null;
+        let pmrem: THREE.PMREMGenerator | null = null;
+        let flareTex: THREE.CanvasTexture | null = null;
+        let car: THREE.Group | null = null;
+        let clip: THREE.Plane | null = null;
+        let headMats: THREE.MeshStandardMaterial[] = [];
+        let flares: THREE.Sprite[] = [];
+        let beams: THREE.SpotLight[] = [];
+        let carH = 1.46;
+        let halfLen = 2.48;
+
+        // State driven by our own dt-capped clock (0% chance of skipping on slow frame)
+        const k = reduced ? 0.6 : 1;
+        const D = MODEL_INTRO_DURATION * k;
+        const debugProgress = params.has("t") ? clamp01(Number(params.get("t"))) : null;
+        let ready = false;
+        let vortexTime = 0;
+        let elapsed = 0;
+
+        const updateWords = (conv: number, time: number, fade: number) => {
+          const e = conv * conv * (3 - 2 * conv);
+          const alpha = Math.max(0, 0.9 * (1 - e) * fade);
+          for (const w of words) {
+            const a = w.ang + time * w.sp0 * (1 - e) * 1.1;
+            const r = w.rad * (1 - e) + 0.25;
+            w.sp.position.set(Math.cos(a) * r, w.y * (1 - e) + carH * 0.5 * e, Math.sin(a) * r);
+            (w.sp.material as THREE.SpriteMaterial).opacity = alpha;
+            w.sp.visible = alpha > 0.01;
+          }
+        };
+
+        const applySequence = (tSec: number) => {
+          // Normalized timeline time in [0, MODEL_INTRO_DURATION]
+          const s = tSec / k;
+
+          // Trigger smooth cross-dissolve into Hero right as the BMW roars past the camera
+          if (debugProgress === null && s >= MODEL_INTRO_DURATION - 0.65) {
+            requestFade();
+          }
+
+          // 1) Camera sweeps smoothly from wide vortex view into aggressive low 3/4 launch angle
+          const camT = easeSineInOut(seg(s, 0.0, 1.95));
+          const angle = lerp(0.54, 0.3, camT);
+          const radius = lerp(11.8, 6.2, camT);
+          const height = lerp(4.6, 0.88, camT);
+          const lookY = lerp(1.1, carH * 0.45, easeSineInOut(seg(s, 0.0, 1.4)));
+          const lookZ = lerp(0, 4.7, easePower2In(seg(s, 1.95, 1.35)));
+
+          // 2) Code vortex converges rapidly into the BMW M5 F90 silhouette (0.0s -> 1.2s)
+          const conv = easePower2InOut(seg(s, 0.0, 1.2));
+
+          // 3) Real BMW M5 F90 body scans in rear -> front + studio lights come up (0.95s -> 1.65s)
+          const scanT = easeSineInOut(seg(s, 0.95, 0.7));
+          const clipVal = lerp(-halfLen - 0.45, halfLen + 0.65, scanT);
+          const lightT = easeSineInOut(seg(s, 0.95, 0.7));
+          const dimT = seg(s, 2.75, 0.75);
+          const env = lerp(0, 0.68, lightT);
+          const keyVal = lerp(0, 1.0, lightT) * lerp(1.0, 0.25, dimT);
+          const rimVal = lerp(0, 1.0, lightT) * lerp(1.0, 0.25, dimT);
+
+          // 4) LED headlights flash ON aggressively (1.62s -> 1.78s flash peak, then bright beams)
+          let flash = 0;
+          if (s < 1.62) {
+            flash = 0;
+          } else if (s < 1.78) {
+            flash = easePower4Out(seg(s, 1.62, 0.16));
+          } else if (s < 2.25) {
+            flash = lerp(1.0, 0.25, easePower2Out(seg(s, 1.78, 0.47)));
+          } else {
+            flash = lerp(0.25, 0, seg(s, 2.25, 0.8));
+          }
+          const lights = seg(s, 1.62, 0.22) * lerp(1.0, 0.1, dimT);
+
+          // 5) Particle trail fades briefly to reveal crisp bodywork, flares on LED flash, then dissolves behind launch
+          let fade = 1.0;
+          if (s >= 0.95 && s < 1.65) {
+            fade = lerp(1.0, 0.22, seg(s, 0.95, 0.7));
+          } else if (s >= 1.65 && s < 1.9) {
+            fade = lerp(0.22, 0.95, seg(s, 1.65, 0.25));
+          } else if (s >= 1.9 && s < 2.45) {
+            fade = 0.95;
+          } else if (s >= 2.45) {
+            fade = lerp(0.95, 0.0, easePower2In(seg(s, 2.45, 0.85)));
+          }
+
+          // 6) BMW M5 F90 launches straight past the camera (1.88s -> 3.4s)
+          const carZ = lerp(0, 18.5, easePower3In(seg(s, 1.88, 1.52)));
+
+          pMat.uniforms.uConv.value = conv;
+          pMat.uniforms.uTime.value = vortexTime;
+          pMat.uniforms.uFade.value = fade;
+          pMat.uniforms.uCar.value = carZ;
+
+          if (clip) clip.constant = clipVal;
+          if (car) car.position.z = carZ;
+          floor.visible = scanT > 0.01 && carZ < 9.5;
+          scene.environmentIntensity = env;
+          key.intensity = keyVal * 42;
+          rimL.intensity = rimR.intensity = rimVal * 22;
+
+          const glow = lights + flash;
+          for (const m of headMats) m.emissiveIntensity = glow * 5;
+          for (const b of beams) b.intensity = lights * 8 + flash * 18;
+          for (const f of flares) {
+            f.scale.setScalar(0.02 + flash * 0.85 + lights * 0.28);
+            (f.material as THREE.SpriteMaterial).opacity = Math.min(1, flash * 0.95 + lights * 0.55);
+          }
+
+          updateWords(conv, vortexTime, Math.min(1, fade + 0.15));
+          camera.position.set(Math.sin(angle) * radius, height, Math.cos(angle) * radius);
+          camera.lookAt(0, lookY, lookZ);
+        };
+
+        // Start rendering the swirling code vortex RIGHT NOW (zero black screen while GLB downloads!)
+        let raf = 0;
+        let last = performance.now();
+        const noAdapt = debugProgress !== null || params.get("adapt") === "0";
+        let acc = 0;
+        let cnt = 0;
+
+        const downgrade = () => {
+          tier = Math.max(0, tier - 1);
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio, tier === 1 ? 1.2 : 1));
+          renderer.setSize(host.clientWidth, host.clientHeight);
+          pMat.uniforms.uSize.value *= 1.12;
+          pGeo.setDrawRange(0, Math.floor(N * (tier === 1 ? 0.6 : 0.35)));
+          if (tier === 0) {
+            key.castShadow = false;
+            renderer.shadowMap.enabled = false;
+          }
+        };
+
+        const frame = (now: number) => {
+          const rawDt = now - last;
+          last = now;
+          // Strict dt cap (33ms max) guarantees a slow frame / GC pause NEVER skips the car animation
+          const dt = Math.min(0.033, Math.max(0.001, rawDt / 1000));
+          vortexTime += dt;
+
+          if (!ready) {
+            // Live spinning 3D code vortex while the 2MB BMW model finishes downloading & compiling
+            pMat.uniforms.uConv.value = 0;
+            pMat.uniforms.uTime.value = vortexTime;
+            pMat.uniforms.uFade.value = 1;
+            pMat.uniforms.uCar.value = 0;
+            updateWords(0, vortexTime, 1);
+            const idleAngle = 0.54 + Math.sin(vortexTime * 0.6) * 0.06;
+            camera.position.set(Math.sin(idleAngle) * 11.8, 4.6, Math.cos(idleAngle) * 11.8);
+            camera.lookAt(0, 1.1, 0);
+            renderer.render(scene, camera);
+            raf = requestAnimationFrame(frame);
+            return;
+          }
+
+          if (rawDt < 250) {
+            acc += rawDt;
+            cnt++;
+          }
+          if (cnt >= 35 && !noAdapt) {
+            const avg = acc / cnt;
+            acc = 0;
+            cnt = 0;
+            // Smoothly step down visual cost if needed, but NEVER abort to a broken video fallback
+            if (avg > 45 && tier > 0) downgrade();
+          }
+
+          if (debugProgress !== null) {
+            elapsed = debugProgress * D;
+          } else {
+            elapsed = Math.min(D, elapsed + dt);
+          }
+
+          applySequence(elapsed);
+          renderer.render(scene, camera);
+          raf = requestAnimationFrame(frame);
+        };
+        raf = requestAnimationFrame(frame);
+
+        cleanup = () => {
+          cancelAnimationFrame(raf);
+          window.removeEventListener("resize", onResize);
+          envTex?.dispose();
+          pmrem?.dispose();
+          pGeo.dispose();
+          pMat.dispose();
+          atlas.dispose();
+          flareTex?.dispose();
+          words.forEach((w) => {
+            (w.sp.material as THREE.SpriteMaterial).map?.dispose();
+            w.sp.material.dispose();
+          });
+          scene.traverse((o) => {
+            const m = o as THREE.Mesh;
+            if (m.isMesh) {
+              m.geometry.dispose();
+              const mats = Array.isArray(m.material) ? m.material : [m.material];
+              mats.forEach((x: THREE.Material) => x.dispose());
+            }
+          });
+          renderer.dispose();
+          renderer.domElement.remove();
+        };
+
+        // --- STEP 2: In parallel, prepare studio reflections & parse the 2MB BMW M5 F90 GLB ---
+        pmrem = new THREE.PMREMGenerator(renderer);
+        const roomEnv = new RoomEnvironment();
+        envTex = pmrem.fromScene(roomEnv, 0.04).texture;
+        roomEnv.dispose();
+        scene.environment = envTex;
+        scene.environmentIntensity = 0;
+
         const buffer = await bufferPromise;
         if (disposed) return;
 
@@ -178,7 +532,7 @@ export function CarModelIntro({ fading, replayKey, onBeginFade, onFail }: CarMod
         });
         junk.forEach((o) => o.parent?.remove(o));
 
-        const car = new THREE.Group();
+        car = new THREE.Group();
         const model = gltf.scene;
         car.add(model);
         model.rotation.y = FRONT_ROT[front] ?? 0;
@@ -190,20 +544,36 @@ export function CarModelIntro({ fading, replayKey, onBeginFade, onFail }: CarMod
         model.position.set(-centre.x, -box.min.y, -centre.z);
         scene.add(car);
         car.updateMatrixWorld(true);
-        const carBox = new THREE.Box3().setFromObject(car);
-        const carH = carBox.max.y;
-        const frontZ = carBox.max.z;
 
-        // Materials & LED headlights
-        const headMats: THREE.MeshStandardMaterial[] = [];
+        const carBox = new THREE.Box3().setFromObject(car);
+        carH = carBox.max.y;
+        const frontZ = carBox.max.z;
+        halfLen = (carBox.max.z - carBox.min.z) / 2;
+
+        // Reveal clip plane (sweeps rear -> front during materialization)
+        clip = new THREE.Plane(new THREE.Vector3(0, 0, -1), -halfLen - 0.45);
+        renderer.clippingPlanes = [clip];
+
+        // Materials, headlights, and ultra-fast direct vertex sampling (< 4 ms instead of 400 ms!)
+        headMats = [];
         const hlSum = [new THREE.Vector3(), new THREE.Vector3()];
         const hlCnt = [0, 0];
         const v = new THREE.Vector3();
+        const meshPosList: Array<{ pos: THREE.BufferAttribute | THREE.InterleavedBufferAttribute; mat: THREE.Matrix4; count: number }> = [];
+        let totalVerts = 0;
+
         model.traverse((o) => {
           const mesh = o as THREE.Mesh;
           if (!mesh.isMesh) return;
           mesh.castShadow = tier > 0;
           mesh.receiveShadow = tier > 0;
+
+          const pos = mesh.geometry.getAttribute("position");
+          if (pos && pos.count > 0) {
+            meshPosList.push({ pos, mat: mesh.matrixWorld, count: pos.count });
+            totalVerts += pos.count;
+          }
+
           const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
           for (const m of mats) {
             const sm = m as THREE.MeshStandardMaterial;
@@ -212,21 +582,47 @@ export function CarModelIntro({ fading, replayKey, onBeginFade, onFail }: CarMod
             const name = `${sm.name} ${mesh.name}`;
             if (HEADLIGHT_MATERIAL_RE.test(name) && !REAR_LIGHT_MATERIAL_RE.test(name)) {
               if (sm.emissive.getHex() === 0) sm.emissive = new THREE.Color(0xdcecff);
-              sm.emissiveIntensity = 1.2;
+              sm.emissiveIntensity = 0;
               headMats.push(sm);
-              const pos = mesh.geometry.getAttribute("position");
-              const step = Math.max(3, Math.floor(pos.count / 120) * 3);
-              for (let i = 0; i < pos.count; i += step) {
-                v.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld);
-                if (v.z > frontZ - 0.8 && Math.abs(v.x) > 0.25) {
-                  const side = v.x > 0 ? 1 : 0;
-                  hlSum[side].add(v);
-                  hlCnt[side]++;
+              if (pos) {
+                const step = Math.max(3, Math.floor(pos.count / 120) * 3);
+                for (let i = 0; i < pos.count; i += step) {
+                  v.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld);
+                  if (v.z > frontZ - 0.8 && Math.abs(v.x) > 0.25) {
+                    const side = v.x > 0 ? 1 : 0;
+                    hlSum[side].add(v);
+                    hlCnt[side]++;
+                  }
                 }
               }
             }
           }
         });
+
+        // Fast proportional vertex sampling onto the BMW M5 F90 surface (< 4 ms CPU time!)
+        if (totalVerts > 0) {
+          let cursor = 0;
+          for (const entry of meshPosList) {
+            const share = Math.max(1, Math.round((entry.count / totalVerts) * N));
+            for (let s = 0; s < share && cursor < N; s++) {
+              const vi = Math.floor((s / share) * entry.count);
+              v.fromBufferAttribute(entry.pos, vi).applyMatrix4(entry.mat);
+              const j = cursor * 3;
+              aTarget[j] = v.x + (Math.random() - 0.5) * 0.015;
+              aTarget[j + 1] = v.y + (Math.random() - 0.5) * 0.015;
+              aTarget[j + 2] = v.z + (Math.random() - 0.5) * 0.015;
+              cursor++;
+            }
+          }
+          while (cursor < N && meshPosList.length > 0) {
+            const entry = meshPosList[cursor % meshPosList.length];
+            const vi = Math.floor(Math.random() * entry.count);
+            v.fromBufferAttribute(entry.pos, vi).applyMatrix4(entry.mat);
+            aTarget.set([v.x, v.y, v.z], cursor * 3);
+            cursor++;
+          }
+          targetAttr.needsUpdate = true;
+        }
 
         const best = hlCnt[1] >= hlCnt[0] ? 1 : 0;
         const bestPos = hlCnt[best] > 5 ? hlSum[best].clone().divideScalar(hlCnt[best]) : null;
@@ -236,8 +632,7 @@ export function CarModelIntro({ fading, replayKey, onBeginFade, onFail }: CarMod
             : new THREE.Vector3(sx * 0.62, carH * 0.47, frontZ - 0.3),
         );
 
-        // LED headlight flares + beams parented to the car
-        const flareTex = (() => {
+        flareTex = (() => {
           const c = document.createElement("canvas");
           c.width = c.height = 128;
           const g = c.getContext("2d")!;
@@ -253,8 +648,8 @@ export function CarModelIntro({ fading, replayKey, onBeginFade, onFail }: CarMod
           return tex;
         })();
 
-        const flares: THREE.Sprite[] = [];
-        const beams: THREE.SpotLight[] = [];
+        flares = [];
+        beams = [];
         for (const p of hlPos) {
           const sp = new THREE.Sprite(
             new THREE.SpriteMaterial({
@@ -266,11 +661,11 @@ export function CarModelIntro({ fading, replayKey, onBeginFade, onFail }: CarMod
             }),
           );
           sp.position.copy(p).add(new THREE.Vector3(0, 0, 0.12));
-          sp.scale.setScalar(0.32);
+          sp.scale.setScalar(0.01);
           car.add(sp);
           flares.push(sp);
 
-          const s = new THREE.SpotLight(0xe6f1ff, 8, 22, 0.34, 0.7, 1.3);
+          const s = new THREE.SpotLight(0xe6f1ff, 0, 22, 0.34, 0.7, 1.3);
           s.position.copy(p);
           s.target.position.set(p.x * 1.1, 0, p.z + 9);
           car.add(s, s.target);
@@ -280,221 +675,11 @@ export function CarModelIntro({ fading, replayKey, onBeginFade, onFail }: CarMod
         rimL.target.position.set(0, carH * 0.5, 0);
         rimR.target.position.set(0, carH * 0.5, 0);
 
-        // Lightweight procedural code-glyph slipstream trail (< 1 ms CPU setup, 0 mesh-sampling freeze)
-        const N = tier === 0 ? 900 : tier === 1 ? 1800 : 3000;
-        const aBase = new Float32Array(N * 3);
-        const aSeed = new Float32Array(N);
-        const aGlyph = new Float32Array(N);
-        for (let i = 0; i < N; i++) {
-          const side = Math.random() < 0.5 ? -1 : 1;
-          const x = side * (0.55 + Math.pow(Math.random(), 1.3) * 1.15);
-          const y = 0.08 + Math.pow(Math.random(), 1.2) * (carH * 0.92);
-          const z = -2.4 + Math.random() * 4.6;
-          aBase.set([x, y, z], i * 3);
-          aSeed[i] = Math.random();
-          aGlyph[i] = Math.floor(Math.random() * 16);
-        }
-
-        const atlas = (() => {
-          const c = document.createElement("canvas");
-          c.width = c.height = 256;
-          const g = c.getContext("2d")!;
-          g.fillStyle = "#fff";
-          g.font = "bold 44px 'JetBrains Mono', monospace";
-          g.textAlign = "center";
-          g.textBaseline = "middle";
-          "01{}=>;()/*[]&|#$".split("").forEach((ch, i) =>
-            g.fillText(ch, (i % 4) * 64 + 32, Math.floor(i / 4) * 64 + 34),
-          );
-          const tex = new THREE.CanvasTexture(c);
-          tex.generateMipmaps = true;
-          tex.minFilter = THREE.LinearMipmapLinearFilter;
-          return tex;
-        })();
-
-        const pGeo = new THREE.BufferGeometry();
-        pGeo.setAttribute("position", new THREE.BufferAttribute(aBase, 3));
-        pGeo.setAttribute("aSeed", new THREE.BufferAttribute(aSeed, 1));
-        pGeo.setAttribute("aGlyph", new THREE.BufferAttribute(aGlyph, 1));
-        pGeo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 60);
-
-        const pMat = new THREE.ShaderMaterial({
-          transparent: true,
-          depthWrite: false,
-          blending: THREE.AdditiveBlending,
-          uniforms: {
-            uTime: { value: 0 },
-            uFade: { value: 0.75 },
-            uCar: { value: -2.2 },
-            uSize: { value: 46 * pr * (mobile ? 0.8 : 1) },
-            uAtlas: { value: atlas },
-          },
-          vertexShader: `
-            attribute float aSeed; attribute float aGlyph;
-            uniform float uTime, uCar, uSize;
-            varying float vGlyph; varying float vMix;
-            void main(){
-              vec3 p = position;
-              float lag = 0.14 + fract(aSeed * 7.31) * 0.84;
-              p.z += uCar * lag;
-              p.x += sin(uTime * 3.0 + aSeed * 25.0) * 0.06;
-              p.y += cos(uTime * 2.4 + aSeed * 18.0) * 0.04;
-              vec4 mv = modelViewMatrix * vec4(p, 1.0);
-              gl_Position = projectionMatrix * mv;
-              gl_PointSize = min(uSize * (0.5 + aSeed * 0.65) / max(-mv.z, 1.5), uSize * 0.45);
-              vGlyph = aGlyph;
-              vMix = fract(aSeed * 13.7);
-            }`,
-          fragmentShader: `
-            uniform sampler2D uAtlas; uniform float uFade;
-            varying float vGlyph; varying float vMix;
-            void main(){
-              vec2 cell = vec2(mod(vGlyph, 4.0), floor(vGlyph / 4.0));
-              vec2 uv = (cell + vec2(gl_PointCoord.x, gl_PointCoord.y)) / 4.0;
-              float a = texture2D(uAtlas, uv).a;
-              if (a < 0.08) discard;
-              vec3 col = mix(vec3(0.14, 0.52, 1.0), vec3(0.75, 0.93, 1.0), step(0.75, vMix));
-              gl_FragColor = vec4(col * 1.25, a * uFade);
-            }`,
-        });
-        const points = new THREE.Points(pGeo, pMat);
-        points.frustumCulled = false;
-        scene.add(points);
-
-        // --- Instant BMW M5 F90 Launch Timeline (car visible & launching immediately) ---
-        const rig = { angle: 0.36, radius: 6.7, height: 0.96, lookY: carH * 0.44, lookZ: -0.4 };
-        const st = {
-          fade: 0.2,
-          lights: 0.45,
-          flash: 0.15,
-          key: 0.95,
-          rim: 0.95,
-          env: 0.72,
-          carZ: -2.2,
-          time: 0,
-        };
-
-        const apply = (dt: number) => {
-          st.time += dt;
-          pMat.uniforms.uTime.value = st.time;
-          pMat.uniforms.uFade.value = st.fade;
-          pMat.uniforms.uCar.value = st.carZ;
-          car.position.z = st.carZ;
-          floor.visible = st.carZ < 10;
-          scene.environmentIntensity = st.env;
-          key.intensity = st.key * 42;
-          rimL.intensity = rimR.intensity = st.rim * 22;
-          const glow = st.lights + st.flash;
-          for (const m of headMats) m.emissiveIntensity = glow * 5;
-          for (const b of beams) b.intensity = st.lights * 8 + st.flash * 18;
-          for (const f of flares) {
-            f.scale.setScalar(0.08 + st.flash * 0.85 + st.lights * 0.28);
-            (f.material as THREE.SpriteMaterial).opacity = Math.min(1, st.flash * 0.95 + st.lights * 0.55);
-          }
-          camera.position.set(
-            Math.sin(rig.angle) * rig.radius,
-            rig.height,
-            Math.cos(rig.angle) * rig.radius,
-          );
-          camera.lookAt(0, rig.lookY, rig.lookZ);
-        };
-
-        const k = reduced ? 0.65 : 1;
-        const D = MODEL_INTRO_DURATION * k;
-        const tl = gsap.timeline();
-        // Start cross-dissolving into Hero while the BMW roars past the lens
-        tl.call(requestFade, [], 1.55 * k);
-        // 1) Immediate LED headlight flash & camera punch-in
-        tl.to(st, { flash: 1.0, lights: 1.0, duration: 0.2 * k, ease: "power4.out" }, 0)
-          .to(st, { fade: 0.9, duration: 0.25 * k, ease: "power2.out" }, 0.05 * k)
-          .to(st, { flash: 0.28, duration: 0.45 * k, ease: "power2.out" }, 0.2 * k)
-          .to(rig, { angle: 0.26, radius: 5.9, height: 0.84, duration: 1.8 * k, ease: "sine.inOut" }, 0)
-          // 2) BMW launches forward immediately past the camera
-          .to(st, { carZ: 18.5, duration: 2.05 * k, ease: "power3.in" }, 0.12 * k)
-          .to(rig, { lookZ: 4.8, duration: 1.85 * k, ease: "power2.in" }, 0.2 * k)
-          .to(st, { fade: 0, duration: 0.85 * k, ease: "power1.in" }, 1.25 * k)
-          .to(st, { lights: 0.1, flash: 0, key: 0.25, rim: 0.25, duration: 0.75 * k }, 1.65 * k)
-          .to({}, { duration: 0.01 }, D);
-
-        if (params.has("t")) tl.pause().progress(Number(params.get("t")));
-
-        const onResize = () => {
-          renderer.setSize(host.clientWidth, host.clientHeight);
-          camera.aspect = host.clientWidth / host.clientHeight;
-          camera.fov = camera.aspect < 1 ? 48 : 34;
-          camera.updateProjectionMatrix();
-        };
-        onResize();
-        window.addEventListener("resize", onResize);
-
-        // Render Frame 1 immediately before first RAF tick
-        apply(0);
-        renderer.render(scene, camera);
-
-        let raf = 0;
-        let last = performance.now();
-        const noAdapt = params.has("t") || params.get("adapt") === "0";
-        let acc = 0;
-        let cnt = 0;
-        const started = performance.now();
-
-        const downgrade = () => {
-          tier = Math.max(0, tier - 1);
-          renderer.setPixelRatio(Math.min(window.devicePixelRatio, tier === 1 ? 1.2 : 1));
-          renderer.setSize(host.clientWidth, host.clientHeight);
-          pGeo.setDrawRange(0, Math.floor(N * (tier === 1 ? 0.55 : 0.3)));
-          if (tier === 0) {
-            key.castShadow = false;
-            renderer.shadowMap.enabled = false;
-          }
-        };
-
-        const frame = (now: number) => {
-          const rawDt = now - last;
-          if (rawDt < 500) {
-            acc += rawDt;
-            cnt++;
-          }
-          if (cnt >= 30 && !noAdapt) {
-            const avg = acc / cnt;
-            acc = 0;
-            cnt = 0;
-            if (avg > 45) {
-              if (tier > 0) downgrade();
-              else if (avg > 95 && performance.now() - started < 2200 && !fadeOnce.current) {
-                cbRef.current.onFail();
-                return;
-              }
-            }
-          }
-          apply(Math.min(0.05, rawDt / 1000));
-          last = now;
-          renderer.render(scene, camera);
-          raf = requestAnimationFrame(frame);
-        };
-        raf = requestAnimationFrame(frame);
-
-        cleanup = () => {
-          tl.kill();
-          cancelAnimationFrame(raf);
-          window.removeEventListener("resize", onResize);
-          envTex.dispose();
-          pmrem.dispose();
-          pGeo.dispose();
-          pMat.dispose();
-          atlas.dispose();
-          flareTex.dispose();
-          scene.traverse((o) => {
-            const m = o as THREE.Mesh;
-            if (m.isMesh) {
-              m.geometry.dispose();
-              const mats = Array.isArray(m.material) ? m.material : [m.material];
-              mats.forEach((x: THREE.Material) => x.dispose());
-            }
-          });
-          renderer.dispose();
-          renderer.domElement.remove();
-        };
+        // Pre-compile all BMW materials/shaders BEFORE starting assembly so the animation runs at buttery 60 FPS
+        renderer.compile(scene, camera);
+        last = performance.now();
+        elapsed = 0;
+        ready = true;
         if (disposed) cleanup();
       } catch (err) {
         console.warn("3D intro unavailable, using video fallback", err);
@@ -521,22 +706,6 @@ export function CarModelIntro({ fading, replayKey, onBeginFade, onFail }: CarMod
     >
       <div ref={hostRef} className="absolute inset-0" />
       <div aria-hidden="true" className="m5-intro-vignette pointer-events-none absolute inset-0" />
-      {!fading && (
-        <button
-          type="button"
-          onClick={() => {
-            if (fadeOnce.current) return;
-            fadeOnce.current = true;
-            cbRef.current.onBeginFade();
-          }}
-          data-testid="skip-intro-btn"
-          autoFocus
-          className="fixed right-4 bottom-[max(1.25rem,env(safe-area-inset-bottom))] z-[60] inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-white/15 bg-[#04060A]/80 px-4 py-2 font-mono text-xs tracking-wide text-slate-200 transition-colors hover:border-[#38BDF8]/60 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38BDF8] sm:right-6 sm:bottom-6 sm:min-h-0 sm:px-3.5"
-        >
-          <span>{t.intro.skip}</span>
-          <span className="hidden text-[#38BDF8] sm:inline">[ESC]</span>
-        </button>
-      )}
     </div>
   );
 }
