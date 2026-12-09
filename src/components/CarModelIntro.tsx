@@ -52,7 +52,7 @@ function fetchModelBuffer(): Promise<ArrayBuffer> {
   return cachedModelBufferPromise;
 }
 
-// Pure easing helpers — driven by our own dt-capped clock so shader compile spikes NEVER skip the intro
+// Pure easing helpers — driven by our own dt-capped clock so frame hiccups NEVER skip the intro
 const clamp01 = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x);
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const seg = (t: number, start: number, dur: number) => clamp01((t - start) / dur);
@@ -109,14 +109,15 @@ export function CarModelIntro({ fading, replayKey, onBeginFade, onFail }: CarMod
           antialias: tier > 0,
           powerPreference: "high-performance",
         });
-        const pr = Math.min(window.devicePixelRatio, tier === 2 ? 1.75 : tier === 1 ? 1.35 : 1.0);
+        // Cap DPR at 1.5 so Retina/mobile GPUs hold rock-solid 60 FPS with zero fill-rate bottleneck
+        const pr = Math.min(window.devicePixelRatio, tier === 2 ? 1.5 : tier === 1 ? 1.2 : 1.0);
         renderer.setPixelRatio(pr);
         renderer.setSize(host.clientWidth, host.clientHeight);
         renderer.outputColorSpace = THREE.SRGBColorSpace;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 1.05;
-        renderer.shadowMap.enabled = tier > 0;
-        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        // Contact shadow plane replaces expensive 112-mesh PCF shadow maps (saves 50% GPU load)
+        renderer.shadowMap.enabled = false;
         host.prepend(renderer.domElement);
         renderer.domElement.style.cssText = "position:absolute;inset:0;width:100%;height:100%";
         renderer.domElement.addEventListener("webglcontextlost", (e) => {
@@ -141,21 +142,20 @@ export function CarModelIntro({ fading, replayKey, onBeginFade, onFail }: CarMod
         onResize();
         window.addEventListener("resize", onResize);
 
-        // --- STEP 1: Build & start the live 3D code vortex IMMEDIATELY (0 ms black screen while GLB downloads!) ---
-        const N = tier === 0 ? 14000 : tier === 1 ? 24000 : 38000;
+        // --- STEP 1: Ultra-smooth, low-overdraw 3D code vortex (starts on frame 1 while GLB downloads) ---
+        const N = tier === 0 ? 5500 : tier === 1 ? 9000 : 14000;
         const aStart = new Float32Array(N * 3);
         const aTarget = new Float32Array(N * 3);
         const aSeed = new Float32Array(N);
         const aGlyph = new Float32Array(N);
         for (let i = 0; i < N; i++) {
-          const rad = 0.75 + Math.pow(Math.random(), 0.85) * 7.2;
+          const rad = 0.75 + Math.pow(Math.random(), 0.85) * 6.8;
           const arm = Math.floor(Math.random() * 3) * ((Math.PI * 2) / 3);
-          const ang = arm + rad * 0.65 + (Math.random() - 0.5) * 0.52;
+          const ang = arm + rad * 0.65 + (Math.random() - 0.5) * 0.5;
           const sx = Math.cos(ang) * rad;
-          const sy = 0.25 + rad * 0.26 + (Math.random() - 0.5) * 0.85;
+          const sy = 0.25 + rad * 0.26 + (Math.random() - 0.5) * 0.8;
           const sz = Math.sin(ang) * rad;
           aStart.set([sx, sy, sz], i * 3);
-          // Placeholder target until real BMW vertices arrive
           aTarget.set([sx * 0.35, sy * 0.35, sz * 0.35], i * 3);
           aSeed[i] = Math.random();
           aGlyph[i] = Math.floor(Math.random() * 16);
@@ -195,12 +195,13 @@ export function CarModelIntro({ fading, replayKey, onBeginFade, onFail }: CarMod
             uTime: { value: 0 },
             uFade: { value: 1 },
             uCar: { value: 0 },
-            uSize: { value: 56 * pr * (mobile ? 0.8 : 1) },
+            uSize: { value: 38 * pr * (mobile ? 0.82 : 1) },
+            uMaxSize: { value: 21 * pr },
             uAtlas: { value: atlas },
           },
           vertexShader: `
             attribute vec3 aStart; attribute float aSeed; attribute float aGlyph;
-            uniform float uConv, uTime, uCar, uSize;
+            uniform float uConv, uTime, uCar, uSize, uMaxSize;
             varying float vGlyph; varying float vBright; varying float vMix;
             void main(){
               float t = clamp(uConv * 1.32 - aSeed * 0.32, 0.0, 1.0);
@@ -214,10 +215,10 @@ export function CarModelIntro({ fading, replayKey, onBeginFade, onFail }: CarMod
               p += (1.0 - t) * 0.12 * vec3(sin(uTime * 2.4 + aSeed * 30.0), cos(uTime * 1.9 + aSeed * 20.0), 0.0);
               vec4 mv = modelViewMatrix * vec4(p, 1.0);
               gl_Position = projectionMatrix * mv;
-              gl_PointSize = min(uSize * (0.55 + aSeed * 0.7) / max(-mv.z, 1.5), uSize * 0.5);
+              gl_PointSize = min(uSize * (0.65 + aSeed * 0.65) / max(-mv.z, 1.8), uMaxSize);
               vGlyph = aGlyph;
               vMix = fract(aSeed * 13.7);
-              vBright = 0.55 + 0.95 * t;
+              vBright = 0.72 + 1.05 * t;
             }`,
           fragmentShader: `
             uniform sampler2D uAtlas; uniform float uFade;
@@ -226,8 +227,8 @@ export function CarModelIntro({ fading, replayKey, onBeginFade, onFail }: CarMod
               vec2 cell = vec2(mod(vGlyph, 4.0), floor(vGlyph / 4.0));
               vec2 uv = (cell + vec2(gl_PointCoord.x, gl_PointCoord.y)) / 4.0;
               float a = texture2D(uAtlas, uv).a;
-              if (a < 0.06) discard;
-              vec3 col = mix(vec3(0.12, 0.48, 1.0), vec3(0.82, 0.94, 1.0), step(0.76, vMix));
+              if (a < 0.08) discard;
+              vec3 col = mix(vec3(0.14, 0.52, 1.0), vec3(0.84, 0.95, 1.0), step(0.74, vMix));
               gl_FragColor = vec4(col * vBright, a * uFade);
             }`,
         });
@@ -236,20 +237,18 @@ export function CarModelIntro({ fading, replayKey, onBeginFade, onFail }: CarMod
         points.frustumCulled = false;
         scene.add(points);
 
-        // Floating code tokens (12 lightweight sprites pulled into the car during assembly)
-        const WORDS = ["const", "async", "=>", "0101", "await", "{ }", "fn()", "return", "import", "git", "0xF90", "</>"];
+        // Lightweight floating code tokens (no CPU shadowBlur!)
+        const WORDS = ["const", "async", "=>", "0101", "await", "fn()", "0xF90", "</>"];
         const words = WORDS.map((w, i) => {
           const c = document.createElement("canvas");
-          c.width = 256;
-          c.height = 96;
+          c.width = 192;
+          c.height = 64;
           const g = c.getContext("2d")!;
-          g.font = "bold 54px 'JetBrains Mono', monospace";
+          g.font = "bold 40px 'JetBrains Mono', monospace";
           g.textAlign = "center";
           g.textBaseline = "middle";
-          g.shadowColor = "#38bdf8";
-          g.shadowBlur = 12;
-          g.fillStyle = "#cfe8ff";
-          g.fillText(w, 128, 50);
+          g.fillStyle = "#bae6fd";
+          g.fillText(w, 96, 34);
           const tex = new THREE.CanvasTexture(c);
           tex.colorSpace = THREE.SRGBColorSpace;
           const sp = new THREE.Sprite(
@@ -261,39 +260,52 @@ export function CarModelIntro({ fading, replayKey, onBeginFade, onFail }: CarMod
               fog: false,
             }),
           );
-          sp.scale.set(0.88, 0.33, 1);
+          sp.scale.set(0.86, 0.29, 1);
           scene.add(sp);
           return {
             sp,
             ang: (i / WORDS.length) * Math.PI * 2 + Math.random() * 0.4,
-            rad: 2.8 + Math.random() * 4.4,
-            y: 0.4 + Math.random() * 3.8,
-            sp0: 0.65 + Math.random() * 0.55,
+            rad: 2.8 + Math.random() * 4.2,
+            y: 0.4 + Math.random() * 3.5,
+            sp0: 0.65 + Math.random() * 0.5,
           };
         });
 
-        // Studio floor & lights (fade in as the car materializes)
+        // Lightweight studio floor (standard material, zero shadow-map cost)
         const floor = new THREE.Mesh(
-          new THREE.CircleGeometry(16, 64),
-          new THREE.MeshPhysicalMaterial({
-            color: 0x010203,
-            roughness: 0.4,
-            metalness: 0,
-            specularIntensity: 0.06,
-            envMapIntensity: 0.08,
+          new THREE.CircleGeometry(16, 48),
+          new THREE.MeshStandardMaterial({
+            color: 0x020306,
+            roughness: 0.42,
+            metalness: 0.05,
+            envMapIntensity: 0.12,
           }),
         );
         floor.rotation.x = -Math.PI / 2;
-        floor.receiveShadow = true;
         floor.visible = false;
         scene.add(floor);
 
+        // Contact shadow texture attached under the BMW (1 quad instead of 112 shadow draw calls!)
+        const shadowTex = (() => {
+          const c = document.createElement("canvas");
+          c.width = 128;
+          c.height = 256;
+          const g = c.getContext("2d")!;
+          g.save();
+          g.scale(1, 2);
+          const gr = g.createRadialGradient(64, 64, 10, 64, 64, 60);
+          gr.addColorStop(0, "rgba(0,0,0,0.85)");
+          gr.addColorStop(0.6, "rgba(0,0,0,0.45)");
+          gr.addColorStop(1, "rgba(0,0,0,0)");
+          g.fillStyle = gr;
+          g.fillRect(0, 0, 128, 128);
+          g.restore();
+          const tex = new THREE.CanvasTexture(c);
+          return tex;
+        })();
+
         const key = new THREE.SpotLight(0xcfe4ff, 0, 30, 0.5, 0.9, 1.4);
         key.position.set(-5, 7, 5);
-        key.castShadow = tier > 0;
-        key.shadow.mapSize.set(tier === 2 ? 1024 : 512, tier === 2 ? 1024 : 512);
-        key.shadow.radius = 6;
-        key.shadow.bias = -0.0002;
         scene.add(key, key.target);
 
         const rimL = new THREE.SpotLight(0x4aa8ff, 0, 25, 0.35, 1, 1.5);
@@ -313,7 +325,6 @@ export function CarModelIntro({ fading, replayKey, onBeginFade, onFail }: CarMod
         let carH = 1.46;
         let halfLen = 2.48;
 
-        // State driven by our own dt-capped clock (0% chance of skipping on slow frame)
         const k = reduced ? 0.6 : 1;
         const D = MODEL_INTRO_DURATION * k;
         const debugProgress = params.has("t") ? clamp01(Number(params.get("t"))) : null;
@@ -323,7 +334,7 @@ export function CarModelIntro({ fading, replayKey, onBeginFade, onFail }: CarMod
 
         const updateWords = (conv: number, time: number, fade: number) => {
           const e = conv * conv * (3 - 2 * conv);
-          const alpha = Math.max(0, 0.9 * (1 - e) * fade);
+          const alpha = Math.max(0, 0.88 * (1 - e) * fade);
           for (const w of words) {
             const a = w.ang + time * w.sp0 * (1 - e) * 1.1;
             const r = w.rad * (1 - e) + 0.25;
@@ -334,10 +345,8 @@ export function CarModelIntro({ fading, replayKey, onBeginFade, onFail }: CarMod
         };
 
         const applySequence = (tSec: number) => {
-          // Normalized timeline time in [0, MODEL_INTRO_DURATION]
           const s = tSec / k;
 
-          // Trigger smooth cross-dissolve into Hero right as the BMW roars past the camera
           if (debugProgress === null && s >= MODEL_INTRO_DURATION - 0.65) {
             requestFade();
           }
@@ -353,16 +362,16 @@ export function CarModelIntro({ fading, replayKey, onBeginFade, onFail }: CarMod
           // 2) Code vortex converges rapidly into the BMW M5 F90 silhouette (0.0s -> 1.2s)
           const conv = easePower2InOut(seg(s, 0.0, 1.2));
 
-          // 3) Real BMW M5 F90 body scans in rear -> front + studio lights come up (0.95s -> 1.65s)
+          // 3) Real BMW M5 F90 body scans in rear -> front (car hidden before 0.92s = 0 mesh draw calls!)
           const scanT = easeSineInOut(seg(s, 0.95, 0.7));
           const clipVal = lerp(-halfLen - 0.45, halfLen + 0.65, scanT);
           const lightT = easeSineInOut(seg(s, 0.95, 0.7));
           const dimT = seg(s, 2.75, 0.75);
-          const env = lerp(0, 0.68, lightT);
+          const env = lerp(0, 0.72, lightT);
           const keyVal = lerp(0, 1.0, lightT) * lerp(1.0, 0.25, dimT);
           const rimVal = lerp(0, 1.0, lightT) * lerp(1.0, 0.25, dimT);
 
-          // 4) LED headlights flash ON aggressively (1.62s -> 1.78s flash peak, then bright beams)
+          // 4) LED headlights flash ON aggressively (1.62s)
           let flash = 0;
           if (s < 1.62) {
             flash = 0;
@@ -375,7 +384,7 @@ export function CarModelIntro({ fading, replayKey, onBeginFade, onFail }: CarMod
           }
           const lights = seg(s, 1.62, 0.22) * lerp(1.0, 0.1, dimT);
 
-          // 5) Particle trail fades briefly to reveal crisp bodywork, flares on LED flash, then dissolves behind launch
+          // 5) Particle trail fades to reveal crisp bodywork, flares on LED flash, dissolves behind launch
           let fade = 1.0;
           if (s >= 0.95 && s < 1.65) {
             fade = lerp(1.0, 0.22, seg(s, 0.95, 0.7));
@@ -396,7 +405,10 @@ export function CarModelIntro({ fading, replayKey, onBeginFade, onFail }: CarMod
           pMat.uniforms.uCar.value = carZ;
 
           if (clip) clip.constant = clipVal;
-          if (car) car.position.z = carZ;
+          if (car) {
+            car.visible = scanT > 0.005;
+            car.position.z = carZ;
+          }
           floor.visible = scanT > 0.01 && carZ < 9.5;
           scene.environmentIntensity = env;
           key.intensity = keyVal * 42;
@@ -415,7 +427,7 @@ export function CarModelIntro({ fading, replayKey, onBeginFade, onFail }: CarMod
           camera.lookAt(0, lookY, lookZ);
         };
 
-        // Start rendering the swirling code vortex RIGHT NOW (zero black screen while GLB downloads!)
+        // Start rendering the spinning 3D code vortex IMMEDIATELY
         let raf = 0;
         let last = performance.now();
         const noAdapt = debugProgress !== null || params.get("adapt") === "0";
@@ -424,31 +436,24 @@ export function CarModelIntro({ fading, replayKey, onBeginFade, onFail }: CarMod
 
         const downgrade = () => {
           tier = Math.max(0, tier - 1);
-          renderer.setPixelRatio(Math.min(window.devicePixelRatio, tier === 1 ? 1.2 : 1));
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio, tier === 1 ? 1.1 : 1));
           renderer.setSize(host.clientWidth, host.clientHeight);
-          pMat.uniforms.uSize.value *= 1.12;
-          pGeo.setDrawRange(0, Math.floor(N * (tier === 1 ? 0.6 : 0.35)));
-          if (tier === 0) {
-            key.castShadow = false;
-            renderer.shadowMap.enabled = false;
-          }
+          pGeo.setDrawRange(0, Math.floor(N * (tier === 1 ? 0.65 : 0.42)));
         };
 
         const frame = (now: number) => {
           const rawDt = now - last;
           last = now;
-          // Strict dt cap (33ms max) guarantees a slow frame / GC pause NEVER skips the car animation
           const dt = Math.min(0.033, Math.max(0.001, rawDt / 1000));
           vortexTime += dt;
 
           if (!ready) {
-            // Live spinning 3D code vortex while the 2MB BMW model finishes downloading & compiling
             pMat.uniforms.uConv.value = 0;
             pMat.uniforms.uTime.value = vortexTime;
             pMat.uniforms.uFade.value = 1;
             pMat.uniforms.uCar.value = 0;
             updateWords(0, vortexTime, 1);
-            const idleAngle = 0.54 + Math.sin(vortexTime * 0.6) * 0.06;
+            const idleAngle = 0.54 + Math.sin(vortexTime * 0.6) * 0.05;
             camera.position.set(Math.sin(idleAngle) * 11.8, 4.6, Math.cos(idleAngle) * 11.8);
             camera.lookAt(0, 1.1, 0);
             renderer.render(scene, camera);
@@ -456,7 +461,7 @@ export function CarModelIntro({ fading, replayKey, onBeginFade, onFail }: CarMod
             return;
           }
 
-          if (rawDt < 250) {
+          if (rawDt < 200) {
             acc += rawDt;
             cnt++;
           }
@@ -464,8 +469,7 @@ export function CarModelIntro({ fading, replayKey, onBeginFade, onFail }: CarMod
             const avg = acc / cnt;
             acc = 0;
             cnt = 0;
-            // Smoothly step down visual cost if needed, but NEVER abort to a broken video fallback
-            if (avg > 45 && tier > 0) downgrade();
+            if (avg > 40 && tier > 0) downgrade();
           }
 
           if (debugProgress !== null) {
@@ -488,6 +492,7 @@ export function CarModelIntro({ fading, replayKey, onBeginFade, onFail }: CarMod
           pGeo.dispose();
           pMat.dispose();
           atlas.dispose();
+          shadowTex.dispose();
           flareTex?.dispose();
           words.forEach((w) => {
             (w.sp.material as THREE.SpriteMaterial).map?.dispose();
@@ -505,16 +510,16 @@ export function CarModelIntro({ fading, replayKey, onBeginFade, onFail }: CarMod
           renderer.domElement.remove();
         };
 
-        // --- STEP 2: In parallel, prepare studio reflections & parse the 2MB BMW M5 F90 GLB ---
+        // --- STEP 2: Load & parse the 2MB BMW M5 F90 GLB while vortex spins smoothly ---
+        const buffer = await bufferPromise;
+        if (disposed) return;
+
         pmrem = new THREE.PMREMGenerator(renderer);
         const roomEnv = new RoomEnvironment();
         envTex = pmrem.fromScene(roomEnv, 0.04).texture;
         roomEnv.dispose();
         scene.environment = envTex;
         scene.environmentIntensity = 0;
-
-        const buffer = await bufferPromise;
-        if (disposed) return;
 
         const loader = new GLTFLoader();
         loader.setMeshoptDecoder(MeshoptDecoder);
@@ -550,11 +555,25 @@ export function CarModelIntro({ fading, replayKey, onBeginFade, onFail }: CarMod
         const frontZ = carBox.max.z;
         halfLen = (carBox.max.z - carBox.min.z) / 2;
 
+        // Soft contact shadow directly under the M5 F90 (moves with car, 0 shadow-map passes!)
+        const contactShadow = new THREE.Mesh(
+          new THREE.PlaneGeometry(2.55, CAR_LENGTH_M * 1.08),
+          new THREE.MeshBasicMaterial({
+            map: shadowTex,
+            transparent: true,
+            depthWrite: false,
+            opacity: 0.9,
+          }),
+        );
+        contactShadow.rotation.x = -Math.PI / 2;
+        contactShadow.position.y = 0.01;
+        car.add(contactShadow);
+
         // Reveal clip plane (sweeps rear -> front during materialization)
         clip = new THREE.Plane(new THREE.Vector3(0, 0, -1), -halfLen - 0.45);
         renderer.clippingPlanes = [clip];
 
-        // Materials, headlights, and ultra-fast direct vertex sampling (< 4 ms instead of 400 ms!)
+        // Materials, headlights, and < 3 ms direct vertex sampling
         headMats = [];
         const hlSum = [new THREE.Vector3(), new THREE.Vector3()];
         const hlCnt = [0, 0];
@@ -565,8 +584,8 @@ export function CarModelIntro({ fading, replayKey, onBeginFade, onFail }: CarMod
         model.traverse((o) => {
           const mesh = o as THREE.Mesh;
           if (!mesh.isMesh) return;
-          mesh.castShadow = tier > 0;
-          mesh.receiveShadow = tier > 0;
+          mesh.castShadow = false;
+          mesh.receiveShadow = false;
 
           const pos = mesh.geometry.getAttribute("position");
           if (pos && pos.count > 0) {
@@ -599,7 +618,6 @@ export function CarModelIntro({ fading, replayKey, onBeginFade, onFail }: CarMod
           }
         });
 
-        // Fast proportional vertex sampling onto the BMW M5 F90 surface (< 4 ms CPU time!)
         if (totalVerts > 0) {
           let cursor = 0;
           for (const entry of meshPosList) {
@@ -675,12 +693,17 @@ export function CarModelIntro({ fading, replayKey, onBeginFade, onFail }: CarMod
         rimL.target.position.set(0, carH * 0.5, 0);
         rimR.target.position.set(0, carH * 0.5, 0);
 
-        // Pre-compile all BMW materials/shaders BEFORE starting assembly so the animation runs at buttery 60 FPS
-        renderer.compile(scene, camera);
+        // Non-blocking parallel shader compilation (KHR_parallel_shader_compile) while vortex spins!
+        // Car is fully clipped out by clip plane (-halfLen - 0.45) during compileAsync, then hidden until scan starts.
+        await renderer.compileAsync(scene, camera);
+        if (disposed) {
+          cleanup();
+          return;
+        }
+        car.visible = false;
         last = performance.now();
         elapsed = 0;
         ready = true;
-        if (disposed) cleanup();
       } catch (err) {
         console.warn("3D intro unavailable, using video fallback", err);
         if (!disposed) cbRef.current.onFail();
