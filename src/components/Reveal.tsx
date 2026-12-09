@@ -30,7 +30,7 @@ export function Reveal({ children, delay = 0, className = "" }: RevealProps) {
           }
         }
       },
-      { threshold: 0.12, rootMargin: "0px 0px -6% 0px" },
+      { threshold: 0.01, rootMargin: "120px 0px 120px 0px" },
     );
     io.observe(el);
     return () => io.disconnect();

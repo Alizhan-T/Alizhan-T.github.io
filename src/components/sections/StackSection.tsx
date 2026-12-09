@@ -205,28 +205,7 @@ export function StackSection(_props: StackSectionProps) {
     };
   }, [renderOrbitFrame]);
 
-  // Subtle one-shot entrance reveal for header when scrolling into #stack
-  useEffect(() => {
-    const section = sectionRef.current;
-    if (!section) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    const ctx = gsap.context(() => {
-      gsap.from(".stack-header-reveal", {
-        y: 16,
-        opacity: 0,
-        duration: 0.65,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: section,
-          start: "top 82%",
-          once: true,
-        },
-      });
-    }, section);
-
-    return () => ctx.revert();
-  }, []);
+  // Keep header always visible (avoids invisible section headers when jumping directly via anchor scroll)
 
   const setPausedBoth = useCallback((value: boolean) => {
     pausedRef.current = value;

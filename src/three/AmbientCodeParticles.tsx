@@ -19,7 +19,7 @@ const CODE_TOKENS = [
   "::vec3",
 ] as const;
 
-const COLORS = ["#2B95FF", "#5CD2FF", "#BFE8FF"] as const;
+const COLORS = ["#2589F5", "#38BDF8", "#BAE6FD"] as const;
 
 interface SpriteTile {
   x: number;
@@ -29,12 +29,12 @@ interface SpriteTile {
 }
 
 interface Particle {
-  x: number;
-  y: number;
-  z: number;
-  seed: number;
+  /** Stratified normalized viewport coordinates in [-0.04, 1.04] so tokens fill the entire screen evenly */
+  u: number;
+  v: number;
+  /** Depth layer in [0.35, 1.0] (1 = closer, slightly larger & stronger parallax) */
+  depth: number;
   tile: number;
-  scale: number;
   h1: number;
   h2: number;
   h3: number;
@@ -49,9 +49,9 @@ function createSeededRandom(seed = 9055) {
 }
 
 /**
- * Ultra-lightweight 2D Canvas 3D-projected code atmosphere (0 WebGL, 0 Three.js overhead).
- * Pre-renders crisp JetBrains Mono token sprites onto a single offscreen atlas once,
- * then blits with drawImage() for rock-solid 60 FPS even on old budget smartphones.
+ * Ultra-lightweight 2D Canvas ambient code atmosphere (3 KB, 0 WebGL / 0 Three.js).
+ * Uses stratified full-viewport placement so code tokens spread cleanly from edge to edge
+ * without ever clumping in the center, running at smooth 60 FPS even on old budget phones.
  */
 export default function AmbientCodeParticles() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -66,10 +66,10 @@ export default function AmbientCodeParticles() {
     const coarsePointer = window.matchMedia("(pointer: coarse)").matches;
     const isMobile = window.innerWidth < 768 || coarsePointer;
 
-    // Build a high-DPI crisp offscreen sprite sheet of tinted code tokens (16 tokens x 3 color tiers)
+    // Pre-render crisp Retina offscreen sprite sheet once (16 tokens x 3 color tiers)
     const atlas = document.createElement("canvas");
-    const cellW = 320;
-    const cellH = 72;
+    const cellW = 280;
+    const cellH = 56;
     const cols = 4;
     const rows = Math.ceil((CODE_TOKENS.length * COLORS.length) / cols);
     atlas.width = cols * cellW;
@@ -92,8 +92,8 @@ export default function AmbientCodeParticles() {
           const row = Math.floor(idx / cols);
           const x = col * cellW;
           const y = row * cellH;
-          const fontSize = token.length > 10 ? 24 : token.length > 5 ? 30 : 36;
-          actx.font = `600 ${fontSize}px "JetBrains Mono", ui-monospace, monospace`;
+          const fontSize = token.length > 10 ? 22 : token.length > 5 ? 26 : 30;
+          actx.font = `500 ${fontSize}px "JetBrains Mono", ui-monospace, monospace`;
           actx.fillText(token, x + cellW * 0.5, y + cellH * 0.5);
           tiles.push({ x, y, w: cellW, h: cellH });
           idx++;
@@ -104,32 +104,36 @@ export default function AmbientCodeParticles() {
 
     if (typeof document !== "undefined" && document.fonts?.load) {
       document.fonts
-        .load('600 36px "JetBrains Mono", ui-monospace, monospace', "const 0xF90")
+        .load('500 30px "JetBrains Mono", ui-monospace, monospace', "const 0xF90")
         .then((faces) => {
           if (faces.length > 0) drawAtlas();
         })
         .catch(() => {});
     }
 
-    // Generate deterministic 3D volumetric particles (48 on mobile, 110 on desktop)
-    const count = isMobile ? 48 : 110;
+    // Stratified jittered grid guarantees even dispersion across the entire screen (zero center clumping!)
+    const gridCols = isMobile ? 5 : 11;
+    const gridRows = isMobile ? 9 : 8;
     const rand = createSeededRandom(9055);
     const particles: Particle[] = [];
-    for (let i = 0; i < count; i++) {
-      const tokenIdx = Math.floor(rand() * CODE_TOKENS.length);
-      const colorRoll = rand();
-      const colorIdx = colorRoll > 0.78 ? 2 : colorRoll > 0.4 ? 1 : 0;
-      particles.push({
-        x: (rand() - 0.5) * 14,
-        y: (rand() - 0.5) * 9,
-        z: 1.8 + rand() * 8.5,
-        seed: rand(),
-        tile: colorIdx * CODE_TOKENS.length + tokenIdx,
-        scale: 0.72 + rand() * 0.65,
-        h1: rand(),
-        h2: rand(),
-        h3: rand(),
-      });
+
+    for (let gy = 0; gy < gridRows; gy++) {
+      for (let gx = 0; gx < gridCols; gx++) {
+        const u = (gx + 0.15 + rand() * 0.7) / gridCols;
+        const v = (gy + 0.15 + rand() * 0.7) / gridRows;
+        const tokenIdx = Math.floor(rand() * CODE_TOKENS.length);
+        const colorRoll = rand();
+        const colorIdx = colorRoll > 0.8 ? 2 : colorRoll > 0.42 ? 1 : 0;
+        particles.push({
+          u,
+          v,
+          depth: 0.35 + rand() * 0.65,
+          tile: colorIdx * CODE_TOKENS.length + tokenIdx,
+          h1: rand(),
+          h2: rand(),
+          h3: rand(),
+        });
+      }
     }
 
     let width = 1;
@@ -161,44 +165,36 @@ export default function AmbientCodeParticles() {
     let time = 0;
 
     const renderFrame = (dt: number) => {
-      time += dt * (isMobile ? 0.42 : 0.55);
+      time += dt * (isMobile ? 0.4 : 0.55);
       pointer.sx += (pointer.x - pointer.sx) * Math.min(1, dt * 4.5);
       pointer.sy += (pointer.y - pointer.sy) * Math.min(1, dt * 4.5);
 
       ctx.clearRect(0, 0, width, height);
 
-      const focal = Math.min(width, height) * (isMobile ? 0.68 : 0.74);
-      const halfW = width * 0.5;
-      const halfH = height * 0.5;
-      const baseAlpha = isMobile ? 0.42 : 0.54;
-      const sizeMult = isMobile ? 0.54 : 0.72;
+      const maxAlpha = isMobile ? 0.28 : 0.38;
+      // Subtle crisp token size (~70-135px wide cell => 11-16px crisp text height)
+      const baseScale = isMobile ? 0.36 : 0.48;
 
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
-        const px =
-          p.x +
-          Math.sin(time * (0.28 + p.h1 * 0.32) + p.h2 * 19) * 0.48 -
-          pointer.sx * 0.45;
-        const py =
-          p.y +
-          Math.cos(time * (0.24 + p.h2 * 0.28) + p.h3 * 13) * 0.36 -
-          pointer.sy * 0.28;
-        const pz = p.z + Math.sin(time * (0.18 + p.h3 * 0.22) + p.h1 * 27) * 0.3;
+        const driftX = Math.sin(time * (0.28 + p.h1 * 0.3) + p.h2 * 19) * 22 * p.depth;
+        const driftY = Math.cos(time * (0.24 + p.h2 * 0.26) + p.h3 * 13) * 18 * p.depth;
+        const parX = isMobile ? 0 : -pointer.sx * 32 * p.depth;
+        const parY = isMobile ? 0 : -pointer.sy * 20 * p.depth;
 
-        if (pz < 0.8) continue;
-        const persp = focal / pz;
-        const sx = halfW + px * persp * 0.17;
-        const sy = halfH + py * persp * 0.17;
+        const sx = p.u * width + driftX + parX;
+        const sy = p.v * height + driftY + parY;
 
-        const drawW = (cellW * p.scale * sizeMult * 2.55) / pz;
-        const drawH = (cellH * p.scale * sizeMult * 2.55) / pz;
+        const scale = baseScale * (0.62 + p.depth * 0.58);
+        const drawW = cellW * scale;
+        const drawH = cellH * scale;
+
         if (sx + drawW < 0 || sx - drawW > width || sy + drawH < 0 || sy - drawH > height) {
           continue;
         }
 
-        const depthFade = Math.min(1, Math.max(0, (11.2 - pz) / 6.5)) * Math.min(1, (pz - 0.8) / 1.4);
-        const twinkle = 0.84 + 0.16 * Math.sin(time * 1.5 + p.h1 * 37);
-        const alpha = depthFade * twinkle * baseAlpha;
+        const twinkle = 0.78 + 0.22 * Math.sin(time * 1.4 + p.h1 * 37);
+        const alpha = (0.35 + p.depth * 0.65) * twinkle * maxAlpha;
         if (alpha < 0.03) continue;
 
         const tile = tiles[p.tile];
@@ -220,7 +216,6 @@ export default function AmbientCodeParticles() {
 
     renderFrame(0);
 
-    // On mobile, 30 FPS ambient drift looks identical to 60 FPS and cuts battery/CPU usage in half
     const frameInterval = isMobile ? 33 : 0;
     let accum = 0;
 

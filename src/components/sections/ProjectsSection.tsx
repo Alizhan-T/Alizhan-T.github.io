@@ -36,7 +36,7 @@ export function ProjectsSection({ projects, loading }: ProjectsSectionProps) {
   return (
     <section
       id="projects"
-      className="relative flex items-center py-14 sm:min-h-[115vh] sm:py-24"
+      className="relative flex scroll-mt-20 items-center py-14 sm:min-h-[115vh] sm:py-24"
     >
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="space-y-5 sm:space-y-8">

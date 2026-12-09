@@ -12,14 +12,16 @@ export const INTRO_FADE_DURATION_MS = 750;
 
 export const INTRO_DESKTOP_VIDEO_SRC = "/videos/m5-desktop.mp4";
 export const INTRO_MOBILE_VIDEO_SRC = "/videos/m5-mobile.mp4";
+export const INTRO_DESKTOP_POSTER_SRC = "/videos/m5-desktop-poster.jpg";
+export const INTRO_MOBILE_POSTER_SRC = "/videos/m5-mobile-poster.jpg";
 export const INTRO_VIDEO_SRC = INTRO_DESKTOP_VIDEO_SRC;
 export const INTRO_SEEN_STORAGE_KEY = "m5_f90_intro_seen";
 
-export function pickIntroVideoSrc(): string {
+export function pickIntroMedia(): { src: string; poster: string } {
   if (typeof window !== "undefined" && window.innerHeight > window.innerWidth) {
-    return INTRO_MOBILE_VIDEO_SRC;
+    return { src: INTRO_MOBILE_VIDEO_SRC, poster: INTRO_MOBILE_POSTER_SRC };
   }
-  return INTRO_DESKTOP_VIDEO_SRC;
+  return { src: INTRO_DESKTOP_VIDEO_SRC, poster: INTRO_DESKTOP_POSTER_SRC };
 }
 
 /**

@@ -23,7 +23,7 @@ export function AboutSection({ data, loading }: AboutSectionProps) {
   return (
     <section
       id="about"
-      className="relative flex items-center py-14 sm:min-h-[110vh] sm:py-24"
+      className="relative flex scroll-mt-20 items-center py-14 sm:min-h-[110vh] sm:py-24"
     >
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="m5-card max-w-xl rounded-2xl p-5 sm:p-8 space-y-5 sm:space-y-6">

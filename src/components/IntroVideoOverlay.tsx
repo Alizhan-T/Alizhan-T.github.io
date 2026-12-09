@@ -5,7 +5,7 @@ import {
   INTRO_PLAYBACK_RATE,
   INTRO_START_TIME,
   hasReachedIntroEnd,
-  pickIntroVideoSrc,
+  pickIntroMedia,
 } from "./introTiming";
 
 export { INTRO_START_TIME, INTRO_END_TIME, INTRO_PLAYBACK_RATE };
@@ -24,7 +24,7 @@ export function IntroVideoOverlay({
   const { t } = useLang();
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const fadeRequestedRef = useRef(false);
-  const videoSrc = useMemo(() => pickIntroVideoSrc(), []);
+  const { src: videoSrc, poster: videoPoster } = useMemo(() => pickIntroMedia(), []);
 
   const requestFadeOnce = useCallback(() => {
     if (fadeRequestedRef.current) return;
@@ -122,6 +122,7 @@ export function IntroVideoOverlay({
       <video
         ref={videoRef}
         src={videoSrc}
+        poster={videoPoster}
         autoPlay
         muted
         playsInline
