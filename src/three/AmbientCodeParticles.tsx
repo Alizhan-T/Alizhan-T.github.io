@@ -66,10 +66,10 @@ export default function AmbientCodeParticles() {
     const coarsePointer = window.matchMedia("(pointer: coarse)").matches;
     const isMobile = window.innerWidth < 768 || coarsePointer;
 
-    // Build a single offscreen sprite sheet of tinted code tokens (16 tokens x 3 color tiers)
+    // Build a high-DPI crisp offscreen sprite sheet of tinted code tokens (16 tokens x 3 color tiers)
     const atlas = document.createElement("canvas");
-    const cellW = 192;
-    const cellH = 44;
+    const cellW = 320;
+    const cellH = 72;
     const cols = 4;
     const rows = Math.ceil((CODE_TOKENS.length * COLORS.length) / cols);
     atlas.width = cols * cellW;
@@ -92,7 +92,7 @@ export default function AmbientCodeParticles() {
           const row = Math.floor(idx / cols);
           const x = col * cellW;
           const y = row * cellH;
-          const fontSize = token.length > 10 ? 15 : token.length > 5 ? 19 : 22;
+          const fontSize = token.length > 10 ? 24 : token.length > 5 ? 30 : 36;
           actx.font = `600 ${fontSize}px "JetBrains Mono", ui-monospace, monospace`;
           actx.fillText(token, x + cellW * 0.5, y + cellH * 0.5);
           tiles.push({ x, y, w: cellW, h: cellH });
@@ -104,7 +104,7 @@ export default function AmbientCodeParticles() {
 
     if (typeof document !== "undefined" && document.fonts?.load) {
       document.fonts
-        .load('600 22px "JetBrains Mono", ui-monospace, monospace', "const 0xF90")
+        .load('600 36px "JetBrains Mono", ui-monospace, monospace', "const 0xF90")
         .then((faces) => {
           if (faces.length > 0) drawAtlas();
         })
@@ -138,7 +138,7 @@ export default function AmbientCodeParticles() {
     const resize = () => {
       width = Math.max(1, window.innerWidth);
       height = Math.max(1, window.innerHeight);
-      dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.5);
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -190,8 +190,8 @@ export default function AmbientCodeParticles() {
         const sx = halfW + px * persp * 0.17;
         const sy = halfH + py * persp * 0.17;
 
-        const drawW = (cellW * p.scale * sizeMult * 4.2) / pz;
-        const drawH = (cellH * p.scale * sizeMult * 4.2) / pz;
+        const drawW = (cellW * p.scale * sizeMult * 2.55) / pz;
+        const drawH = (cellH * p.scale * sizeMult * 2.55) / pz;
         if (sx + drawW < 0 || sx - drawW > width || sy + drawH < 0 || sy - drawH > height) {
           continue;
         }
