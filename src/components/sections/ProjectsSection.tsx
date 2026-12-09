@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ArrowUpRight, GitFork, Star } from "lucide-react";
 import type { PortfolioProject } from "../../services/githubParser";
 import { Reveal } from "../Reveal";
@@ -24,6 +24,21 @@ export function ProjectsSection({ projects, loading }: ProjectsSectionProps) {
   const { t, lang } = useLang();
   const [filter, setFilter] = useState<ProjectFilter>("All");
   const catLabel = (c: string) => t.projects.categories[c] ?? (c === "Mobile (iOS / Flutter)" ? "Mobile" : c);
+
+  const visibleFilters = useMemo(
+    () =>
+      FILTERS.filter(
+        (item) =>
+          item === "All" || projects.some((project) => project.category === item),
+      ),
+    [projects],
+  );
+
+  useEffect(() => {
+    if (filter !== "All" && !visibleFilters.includes(filter)) {
+      setFilter("All");
+    }
+  }, [filter, visibleFilters]);
 
   const filtered = useMemo(() => {
     const list =
@@ -57,7 +72,7 @@ export function ProjectsSection({ projects, loading }: ProjectsSectionProps) {
                 aria-label={t.projects.filterLabel}
                 className="no-scrollbar flex w-full flex-nowrap items-center gap-1 overflow-x-auto rounded-xl border border-white/10 bg-white/[0.03] p-1 pr-6 sm:w-fit sm:flex-wrap sm:rounded-lg sm:pr-1"
               >
-                {FILTERS.map((item) => {
+                {visibleFilters.map((item) => {
                   const active = filter === item;
                   return (
                     <button
@@ -151,9 +166,9 @@ export function ProjectsSection({ projects, loading }: ProjectsSectionProps) {
                   </div>
 
                   {/* Unboxed Tech Stack + Direct Links */}
-                  <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
-                    <p className="font-mono text-[13px] leading-6 text-slate-400">
-                      {project.tags.join(" · ")}
+                  <div className="mt-5 flex items-center justify-between gap-3 border-t border-white/10 pt-4">
+                    <p className="min-w-0 truncate font-mono text-[13px] leading-6 text-slate-400">
+                      {project.tags.slice(0, 4).join(" · ")}
                     </p>
 
                     <div className="flex items-center gap-2 shrink-0 sm:gap-3">
