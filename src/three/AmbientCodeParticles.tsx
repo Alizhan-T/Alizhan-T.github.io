@@ -16,11 +16,15 @@ function ParticleLayerScene({
   const pointerRef = useRef({ x: 0, y: 0, smoothX: 0, smoothY: 0 });
   const timeAccumRef = useRef(0);
 
-  const particleCount = useMemo(
-    () => (typeof window !== "undefined" && window.innerWidth < 768 ? 800 : 1600),
+  const isMobileInit = useMemo(
+    () => typeof window !== "undefined" && window.innerWidth < 768,
     [],
   );
-  const field = useMemo(() => buildAmbientParticleField(particleCount), [particleCount]);
+  const particleCount = isMobileInit ? 750 : 1600;
+  const field = useMemo(
+    () => buildAmbientParticleField(particleCount, isMobileInit),
+    [particleCount, isMobileInit],
+  );
 
   useEffect(() => {
     field.setLightMode(isLight);
@@ -121,14 +125,14 @@ function ParticleLayerScene({
 
     const u = field.uniforms;
     u.uTime.value = timeAccumRef.current;
-    u.uSizeScale.value = isMobile ? 0.48 : 1.0;
-    u.uOpacity.value = isMobile ? 0.42 : 0.56;
+    u.uSizeScale.value = isMobile ? 0.86 : 1.0;
+    u.uOpacity.value = isMobile ? 0.62 : 0.56;
     u.uMouseReact.value = isMobile ? 0.25 : 1.0;
     u.uPointer.value.set(pointerRef.current.smoothX, pointerRef.current.smoothY);
 
     const px = pointerRef.current.smoothX * (isMobile ? 0.15 : 0.5);
     const py = pointerRef.current.smoothY * (isMobile ? 0.1 : 0.28);
-    const targetZ = isMobile ? 9.0 : 7.2;
+    const targetZ = isMobile ? 7.6 : 7.2;
     camera.position.x = THREE.MathUtils.damp(camera.position.x, px, 3.5, dt);
     camera.position.y = THREE.MathUtils.damp(camera.position.y, py, 3.5, dt);
     camera.position.z = isSoftwareGl

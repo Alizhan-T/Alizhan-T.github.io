@@ -122,6 +122,7 @@ function createSeededRandom(seed = 5902026) {
  */
 export function buildAmbientParticleField(
   particleCount = 1600,
+  isMobile = false,
 ): AmbientParticleField {
   const rand = createSeededRandom(9055);
   const basePositions = new Float32Array(particleCount * 3);
@@ -129,16 +130,19 @@ export function buildAmbientParticleField(
   const glyphAttr = new Float32Array(particleCount);
   const sizeAttr = new Float32Array(particleCount);
 
+  // Match portrait phone frustum so particles stay inside the narrow screen instead of clipping off-sides
+  const spreadX = isMobile ? 8.8 : 20.5;
+  const spreadY = isMobile ? 14.5 : 12.2;
+
   for (let i = 0; i < particleCount; i++) {
     const i3 = i * 3;
-    // Uniform volumetric distribution filling the entire desktop & mobile frustum
-    basePositions[i3] = (rand() - 0.5) * 20.5;
-    basePositions[i3 + 1] = (rand() - 0.5) * 12.2;
-    basePositions[i3 + 2] = -7.5 + rand() * 11.2;
+    basePositions[i3] = (rand() - 0.5) * spreadX;
+    basePositions[i3 + 1] = (rand() - 0.5) * spreadY;
+    basePositions[i3 + 2] = -6.8 + rand() * 10.6;
 
     seedAttr[i] = rand();
     glyphAttr[i] = Math.floor(rand() * CODE_TOKENS.length);
-    sizeAttr[i] = 0.24 + rand() * 0.26;
+    sizeAttr[i] = (isMobile ? 0.3 : 0.24) + rand() * 0.26;
   }
 
   // 2:1 aspect plane matches our 256x128 wide atlas cells so code strings never squash
@@ -256,8 +260,8 @@ export function buildAmbientParticleField(
         vec4 tex = texture2D(uAtlas, vUv);
         // Preserve sharp anti-aliased edges without hazy bloom washout
         float glyphAlpha = smoothstep(0.08, 0.85, tex.a);
-        float modeOpacity = mix(uOpacity, 0.46, uLightMode);
-        float alpha = clamp(glyphAlpha * vAlpha * modeOpacity, 0.0, 0.72);
+        float modeOpacity = mix(uOpacity, 0.56, uLightMode);
+        float alpha = clamp(glyphAlpha * vAlpha * modeOpacity, 0.0, 0.78);
         if (alpha < 0.02) discard;
 
         // Dark mode palette: glowing cyan & ice blue
