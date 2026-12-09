@@ -1,64 +1,55 @@
 /**
- * Настройки 3D-интро с GLB-моделью.
- * Положите свою модель (с подходящей лицензией) в public/models/ под именем MODEL_URL.
- * Если файла нет — сайт автоматически показывает видео-интро.
+ * Settings for the 3D BMW M5 F90 intro.
+ * The GLB model lives in public/models/m5_f90.glb (Meshopt + WebP compressed).
+ * If WebGL is unavailable or Data Saver is enabled, the site falls back to the lightweight video intro.
  */
 export const MODEL_URL = "/models/m5_f90.glb";
-/** Необязательный HDRI (.hdr). Если файла нет — используется встроенная студия. */
-export const HDRI_URL: string | null = null;
-/** Необязательная папка с Draco-декодером, если модель сжата Draco. */
-export const DRACO_PATH = "https://www.gstatic.com/draco/versioned/decoders/1.5.7/";
 
-/** Название на экране в финале интро */
-export const INTRO_TITLE = "BMW M5 F90";
-export const INTRO_SUBTITLE = "4.4L Twin-Turbo V8 · Black Metallic";
-
-/** Реальная длина автомобиля в метрах — модель масштабируется до неё */
+/** Real-world car length in meters — model is scaled to match */
 export const CAR_LENGTH_M = 4.97;
 
 /**
- * Куда «смотрит» перед модели в её исходных координатах.
- * Допустимо: "+z" | "-z" | "+x" | "-x". Можно переопределить через ?front=-z
+ * Forward axis in the model's native coordinates.
+ * Allowed: "+z" | "-z" | "+x" | "-x". Overridable via ?front=-z
  */
 export type FrontAxis = "+z" | "-z" | "+x" | "-x";
 export const MODEL_FRONT_AXIS: FrontAxis = "+x";
 
-/** Полная длительность интро в секундах */
-/** If the model has not downloaded in this time, fall back to the video intro */
-export const MODEL_LOAD_TIMEOUT_MS = 12000;
+/** If the model fails to load within this budget, fall back to the video intro */
+export const MODEL_LOAD_TIMEOUT_MS = 8000;
 
-export const MODEL_INTRO_DURATION = 6.7;
+/** Total instant BMW launch intro duration in seconds */
+export const MODEL_INTRO_DURATION = 2.4;
 
-/** Имена материалов, которые считаются передней оптикой (подсвечиваются при включении) */
+/** Material / mesh name patterns for front and rear lighting */
 export const HEADLIGHT_MATERIAL_RE = /LightEmissive|head|lamp|drl|^material_95$/i;
 export const REAR_LIGHT_MATERIAL_RE = /tail|rear|brake|back/i;
 
-export async function isModelAvailable(url = MODEL_URL): Promise<boolean> {
-  // Data saver / very slow connections: use the lightweight video intro
-  const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-  if (conn?.saveData || conn?.effectiveType === "slow-2g" || conn?.effectiveType === "2g") return false;
-  // WebGL must be available
-  try {
-    const c = document.createElement("canvas");
-    if (!(c.getContext("webgl2") || c.getContext("webgl"))) return false;
-  } catch {
+/**
+ * Synchronous capability check — avoids any blocking HEAD round-trip or loading screen.
+ */
+export function canUse3DIntro(): boolean {
+  if (typeof window === "undefined" || typeof document === "undefined") return false;
+  const conn = (
+    navigator as Navigator & {
+      connection?: { saveData?: boolean; effectiveType?: string };
+    }
+  ).connection;
+  if (conn?.saveData || conn?.effectiveType === "slow-2g" || conn?.effectiveType === "2g") {
     return false;
   }
-  const ctrl = new AbortController();
-  const timer = window.setTimeout(() => ctrl.abort(), 4000);
   try {
-    const res = await fetch(url, { method: "HEAD", signal: ctrl.signal });
-    if (!res.ok) return false;
-    const type = res.headers.get("content-type") ?? "";
-    return !type.includes("text/html");
+    const c = document.createElement("canvas");
+    const gl = c.getContext("webgl2") || c.getContext("webgl");
+    if (!gl) return false;
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    return true;
   } catch {
     return false;
-  } finally {
-    window.clearTimeout(timer);
   }
 }
 
-/** Атрибуция модели (лицензия CC-BY-4.0 требует указать автора) */
+/** Attribution (CC-BY-4.0 requires crediting the author) */
 export const MODEL_CREDIT = {
   title: "BMW M5 F90",
   author: "RES1N",

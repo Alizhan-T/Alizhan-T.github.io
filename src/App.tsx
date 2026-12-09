@@ -176,24 +176,53 @@ export default function App() {
       lenis.stop();
     }
 
+    // Cache section top offsets on resize instead of querying offsetTop on every scroll frame
+    let sectionOffsets: Array<{ id: string; top: number }> = [];
+    const measureSections = () => {
+      sectionOffsets = NAV_ITEMS.map((item) => {
+        const el = document.getElementById(item.id);
+        return { id: item.id, top: el ? el.offsetTop : Number.POSITIVE_INFINITY };
+      });
+    };
+
+    let activeNavId = NAV_ITEMS[0].id;
     const updateActiveNav = () => {
       const midY = window.scrollY + window.innerHeight * 0.42;
       let currentId = NAV_ITEMS[0].id;
-      for (const item of NAV_ITEMS) {
-        const el = document.getElementById(item.id);
-        if (el && el.offsetTop <= midY) {
-          currentId = item.id;
+      for (let i = 0; i < sectionOffsets.length; i++) {
+        if (sectionOffsets[i].top <= midY) {
+          currentId = sectionOffsets[i].id;
         }
       }
-      setActiveSection(currentId);
+      if (currentId !== activeNavId) {
+        activeNavId = currentId;
+        setActiveSection(currentId);
+      }
+    };
+
+    let navRaf = 0;
+    const scheduleNavUpdate = () => {
+      if (!navRaf) {
+        navRaf = requestAnimationFrame(() => {
+          navRaf = 0;
+          updateActiveNav();
+        });
+      }
     };
 
     lenis.on("scroll", () => {
       ScrollTrigger.update();
-      updateActiveNav();
+      scheduleNavUpdate();
     });
 
-    window.addEventListener("scroll", updateActiveNav, { passive: true });
+    const onResize = () => {
+      measureSections();
+      scheduleNavUpdate();
+    };
+    window.addEventListener("resize", onResize, { passive: true });
+    if (reducedMotion) {
+      window.addEventListener("scroll", scheduleNavUpdate, { passive: true });
+    }
 
     const tick = (time: number) => {
       lenis.raf(time * 1000);
@@ -204,16 +233,23 @@ export default function App() {
     const ro = new ResizeObserver(() => {
       lenis.resize();
       ScrollTrigger.refresh();
+      measureSections();
+      scheduleNavUpdate();
     });
     const mainEl = document.querySelector("main");
     if (mainEl) ro.observe(mainEl);
 
+    measureSections();
     updateActiveNav();
 
     return () => {
       ro.disconnect();
+      if (navRaf) cancelAnimationFrame(navRaf);
       gsap.ticker.remove(tick);
-      window.removeEventListener("scroll", updateActiveNav);
+      window.removeEventListener("resize", onResize);
+      if (reducedMotion) {
+        window.removeEventListener("scroll", scheduleNavUpdate);
+      }
       lenis.destroy();
       lenisRef.current = null;
     };
@@ -269,7 +305,7 @@ export default function App() {
 
       {/* Minimalist 3-Zone Top Navigation Bar */}
       <div
-        className={`transition-opacity duration-[1400ms] delay-300 ${
+        className={`transition-opacity duration-[900ms] delay-150 ${
           introPlaying ? "pointer-events-none opacity-0" : "opacity-100"
         }`}
       >
@@ -283,9 +319,9 @@ export default function App() {
       {/* Portfolio Content Sections (smooth entrance as intro dissolves) */}
       <main
         id="main"
-        className={`relative z-10 transition-all duration-[1400ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`relative z-10 transition-all duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
           introPlaying
-            ? "pointer-events-none translate-y-6 opacity-0"
+            ? "pointer-events-none translate-y-4 opacity-0"
             : "translate-y-0 opacity-100"
         }`}
       >

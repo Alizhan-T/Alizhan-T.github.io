@@ -39,8 +39,8 @@ export interface AmbientParticleField {
  * without mipmap blur so every floating code line and token renders razor-sharp.
  */
 const ATLAS_FONT_FAMILY = '"JetBrains Mono", ui-monospace, monospace';
-// 2x atlas (512x256 px per cell) keeps glyphs sharp on high-DPR screens and close-up particles
-const ATLAS_SCALE = 2;
+// 1024x512 crisp atlas (256x128 px per cell) — 4x less GPU VRAM while staying razor-sharp with mipmaps
+const ATLAS_SCALE = 1;
 
 function drawGlyphAtlas(canvas: HTMLCanvasElement) {
   const width = canvas.width;

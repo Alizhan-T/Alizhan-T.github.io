@@ -117,17 +117,34 @@ export function StackSection(_props: StackSectionProps) {
     }
   }, []);
 
-  // Main 60 FPS GSAP ticker loop driving calm circular revolution + smooth deceleration on hover + snap-to-click
+  // Main 60 FPS GSAP ticker loop — automatically pauses whenever #stack is off-screen or settled
   useEffect(() => {
     const reducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
 
+    let inView = true;
+    const sectionEl = sectionRef.current;
+    let io: IntersectionObserver | null = null;
+    if (sectionEl && typeof IntersectionObserver !== "undefined") {
+      io = new IntersectionObserver(
+        (entries) => {
+          inView = entries.some((e) => e.isIntersecting);
+          if (inView) {
+            lastTime = performance.now();
+            renderOrbitFrame();
+          }
+        },
+        { rootMargin: "160px 0px" },
+      );
+      io.observe(sectionEl);
+    }
+
     const handleResize = () => {
       orbitConfigRef.current = resolveOrbitConfig(window.innerWidth);
       renderOrbitFrame();
     };
-    window.addEventListener("resize", handleResize);
+    window.addEventListener("resize", handleResize, { passive: true });
 
     // Paint initial pose immediately
     renderOrbitFrame();
@@ -135,17 +152,18 @@ export function StackSection(_props: StackSectionProps) {
     let lastTime = performance.now();
 
     const tick = () => {
+      if (document.hidden || !inView) return;
+
       const now = performance.now();
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now;
-
-      if (document.hidden) return;
 
       if (isDraggingRef.current) {
         renderOrbitFrame();
         return;
       }
 
+      let moved = false;
       if (targetPhaseRef.current !== null) {
         // Smooth shortest-arc ease toward clicked / selected card
         const delta = shortestAngleDelta(phaseRef.current, targetPhaseRef.current);
@@ -156,6 +174,7 @@ export function StackSection(_props: StackSectionProps) {
         } else {
           phaseRef.current += delta * Math.min(1, dt * 6.5);
         }
+        moved = true;
       } else if (!reducedMotion) {
         // Brake to 0 while paused by a click, otherwise keep the calm orbit (hover never stops it)
         const desiredVelocity = pausedRef.current ? 0 : AUTO_ORBIT_SPEED_RAD_PER_SEC;
@@ -164,14 +183,23 @@ export function StackSection(_props: StackSectionProps) {
 
         if (Math.abs(velocityRef.current) > 0.0005) {
           phaseRef.current += velocityRef.current * dt;
+          moved = true;
         }
       }
 
-      renderOrbitFrame();
+      const tiltActive =
+        hoveredCardRef.current !== null ||
+        Math.abs(smoothTiltRef.current.x) > 0.02 ||
+        Math.abs(smoothTiltRef.current.y) > 0.02;
+
+      if (moved || tiltActive) {
+        renderOrbitFrame();
+      }
     };
 
     gsap.ticker.add(tick);
     return () => {
+      io?.disconnect();
       gsap.ticker.remove(tick);
       window.removeEventListener("resize", handleResize);
     };

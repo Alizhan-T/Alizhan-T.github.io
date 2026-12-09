@@ -1,8 +1,7 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { CarModelIntro } from "./CarModelIntro";
 import { IntroVideoOverlay } from "./IntroVideoOverlay";
-import { isModelAvailable } from "./modelIntroConfig";
-import { useLang } from "../i18n/LangContext";
+import { canUse3DIntro } from "./modelIntroConfig";
 
 interface IntroOverlayProps {
   fading: boolean;
@@ -10,31 +9,15 @@ interface IntroOverlayProps {
   onBeginFade: () => void;
 }
 
-type Mode = "checking" | "model" | "video";
+type Mode = "model" | "video";
 
-/** Uses the 3D GLB intro when /models/m5_f90.glb exists, otherwise the video intro. */
+/**
+ * Launches the 3D BMW M5 F90 intro directly without any checking phase or loading screen.
+ * Falls back transparently to the lightweight video intro only if WebGL or model loading fails.
+ */
 export function IntroOverlay(props: IntroOverlayProps) {
-  const { t } = useLang();
-  const [mode, setMode] = useState<Mode>("checking");
+  const [mode, setMode] = useState<Mode>(() => (canUse3DIntro() ? "model" : "video"));
 
-  useEffect(() => {
-    let alive = true;
-    isModelAvailable().then((ok) => alive && setMode(ok ? "model" : "video"));
-    return () => {
-      alive = false;
-    };
-  }, []);
-
-  if (mode === "checking") {
-    return (
-      <div
-        className="fixed inset-0 z-50 flex items-center justify-center bg-[#04060A] font-mono text-xs tracking-[0.35em] text-[#38BDF8]/70"
-        aria-hidden="true"
-      >
-        <span className="animate-pulse">{t.intro.loading}</span>
-      </div>
-    );
-  }
   if (mode === "model") {
     return <CarModelIntro {...props} onFail={() => setMode("video")} />;
   }

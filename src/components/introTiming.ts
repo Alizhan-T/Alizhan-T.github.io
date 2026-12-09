@@ -1,14 +1,14 @@
-/** Start timestamp in seconds for the intro clip */
+/** Start timestamp in seconds for the intro fallback video clip */
 export const INTRO_START_TIME = 0;
 
-/** End timestamp in seconds at which the intro smoothly fades out and unmounts */
-export const INTRO_END_TIME = 4.5;
+/** End timestamp in seconds at which the intro fallback video smoothly fades out */
+export const INTRO_END_TIME = 2.4;
 
 /** Native 1.0x playback speed without frame jitter */
 export const INTRO_PLAYBACK_RATE = 1.0;
 
-/** Cinematic cross-dissolve from the intro into the page (ms) */
-export const INTRO_FADE_DURATION_MS = 1400;
+/** Snappy cross-dissolve from the intro into the page (ms) */
+export const INTRO_FADE_DURATION_MS = 900;
 
 export const INTRO_VIDEO_SRC = "/videos/intro_code_gt_1080p.mp4";
 export const INTRO_SEEN_STORAGE_KEY = "m5_f90_intro_seen";

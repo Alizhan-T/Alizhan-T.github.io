@@ -9,7 +9,11 @@ function ParticleLayerScene({ isSoftwareGl }: { isSoftwareGl: boolean }) {
   const pointerRef = useRef({ x: 0, y: 0, smoothX: 0, smoothY: 0 });
   const timeAccumRef = useRef(0);
 
-  const field = useMemo(() => buildAmbientParticleField(1600), []);
+  const particleCount = useMemo(
+    () => (typeof window !== "undefined" && window.innerWidth < 768 ? 550 : 1100),
+    [],
+  );
+  const field = useMemo(() => buildAmbientParticleField(particleCount), [particleCount]);
 
   useEffect(() => {
     return () => {
@@ -126,9 +130,26 @@ function ParticleLayerScene({ isSoftwareGl }: { isSoftwareGl: boolean }) {
 
 export default function AmbientCodeParticles() {
   const [contextLost, setContextLost] = useState(false);
+  const [tabHidden, setTabHidden] = useState(
+    () => typeof document !== "undefined" && document.hidden,
+  );
   const isSoftwareGl = useMemo(() => detectSoftwareGl(), []);
+  const reducedMotion = useMemo(
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    [],
+  );
+
+  useEffect(() => {
+    const onVis = () => setTabHidden(document.hidden);
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, []);
 
   if (contextLost) return null;
+
+  const pauseLoop = isSoftwareGl || tabHidden || reducedMotion;
 
   return (
     <div
@@ -136,12 +157,12 @@ export default function AmbientCodeParticles() {
       className="pointer-events-none fixed inset-0 z-[1]"
     >
       <Canvas
-        frameloop={isSoftwareGl ? "demand" : "always"}
-        dpr={isSoftwareGl ? 1 : [1, 2]}
+        frameloop={pauseLoop ? "demand" : "always"}
+        dpr={isSoftwareGl ? 1 : [1, 1.5]}
         camera={{ position: [0, 0, 7.2], fov: 48, near: 0.1, far: 45 }}
         gl={{
           alpha: true,
-          antialias: true,
+          antialias: false,
           powerPreference: "high-performance",
         }}
         onCreated={({ gl }) => {
