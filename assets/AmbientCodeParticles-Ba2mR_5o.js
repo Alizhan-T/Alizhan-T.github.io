@@ -1,4 +1,4 @@
-import{a as Pc,b as Gt,c as Gm,r as X,j as _t,s as xs}from"./react-runtime-DUze3OTc.js";import{W as Xm,R as Vm,O as xm,P as Zm,S as Km,a as Hc,V as Jm,b as Lm,B as Wm,L as Fm,c as Xu,N as Pm,A as wm,d as Zs,C as Im,e as $m,U as km,f as Du,g as oo,h as tp,i as ep,T as lp,j as ap,I as up,k as Uu,l as np,m as Ks,M as cp,n as ip,o as fp,p as sp,q as op,r as Ca}from"./three-engine-BAgccTFA.js";import{g as vo}from"./index-DnC4bF5A.js";import{u as vp,d as mp}from"./index-BwWK-zXg.js";var bc={exports:{}},qe={};/**
+import{a as Pc,b as Gt,c as Gm,r as X,j as _t,s as xs}from"./react-runtime-DUze3OTc.js";import{W as Xm,R as Vm,O as xm,P as Zm,S as Km,a as Hc,V as Jm,b as Lm,B as Wm,L as Fm,c as Xu,N as Pm,A as wm,d as Zs,C as Im,e as $m,U as km,f as Du,g as oo,h as tp,i as ep,T as lp,j as ap,I as up,k as Uu,l as np,m as Ks,M as cp,n as ip,o as fp,p as sp,q as op,r as Ca}from"./three-engine-BAgccTFA.js";import{g as vo}from"./index-DnC4bF5A.js";import{u as vp,d as mp}from"./index-CRmWKD0d.js";var bc={exports:{}},qe={};/**
  * @license React
  * react-reconciler-constants.production.js
  *
@@ -110,8 +110,8 @@ No matching component was found for:
         vec4 tex = texture2D(uAtlas, vUv);
         // Preserve sharp anti-aliased edges without hazy bloom washout
         float glyphAlpha = smoothstep(0.08, 0.85, tex.a);
-        float modeOpacity = mix(uOpacity, uOpacity * 0.46, uLightMode);
-        float alpha = clamp(glyphAlpha * vAlpha * modeOpacity, 0.0, 0.72);
+        float modeOpacity = mix(uOpacity, 0.92, uLightMode);
+        float alpha = clamp(glyphAlpha * vAlpha * modeOpacity, 0.0, 0.9);
         if (alpha < 0.02) discard;
 
         // Dark mode palette: glowing cyan & ice blue
@@ -121,12 +121,12 @@ No matching component was found for:
         vec3 darkTint = mix(darkBlue, darkCyan, vAccent);
         darkTint = mix(darkTint, darkIce, smoothstep(0.78, 1.0, vAccent) * 0.45) * tex.rgb;
 
-        // Light mode palette: crisp royal blue & deep slate on #F4F7FB
-        vec3 lightBlue = vec3(0.0, 0.32, 0.65);
-        vec3 lightCyan = vec3(0.01, 0.48, 0.74);
-        vec3 lightSlate = vec3(0.28, 0.36, 0.48);
-        vec3 lightTint = mix(lightBlue, lightCyan, vAccent);
-        lightTint = mix(lightTint, lightSlate, smoothstep(0.68, 1.0, vAccent) * 0.65);
+        // Light mode palette (warm bone #EBE6DC): crisp luminous white code + subtle warm stone depth
+        vec3 lightPureWhite = vec3(1.0, 0.996, 0.988);
+        vec3 lightIvoryGlow = vec3(0.985, 0.978, 0.962);
+        vec3 lightWarmStone = vec3(0.75, 0.71, 0.64);
+        vec3 lightTint = mix(lightPureWhite, lightIvoryGlow, vAccent);
+        lightTint = mix(lightTint, lightWarmStone, smoothstep(0.8, 1.0, vAccent) * 0.55);
 
         vec3 finalColor = mix(darkTint, lightTint, uLightMode);
         gl_FragColor = vec4(finalColor, alpha);

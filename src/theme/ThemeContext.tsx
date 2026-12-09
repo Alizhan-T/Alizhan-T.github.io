@@ -58,7 +58,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      meta.setAttribute("content", theme === "light" ? "#F4F7FB" : "#04060A");
+      meta.setAttribute("content", theme === "light" ? "#EBE6DC" : "#04060A");
     }
   }, [theme]);
 

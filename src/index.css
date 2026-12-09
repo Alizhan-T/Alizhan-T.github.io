@@ -182,55 +182,55 @@ html.gpu-blur .m5-bar {
 }
 
 /* ==========================================================================
-   APPLE / LINEAR LIGHT THEME (html.light) — keeps dark intro overlay untouched
+   WARM BONE / IVORY LIGHT THEME (html.light) — keeps dark intro untouched
    ========================================================================== */
 html.light,
 html.light body {
-  background-color: #F4F7FB !important;
-  color: #0F172A !important;
+  background-color: #EBE6DC !important;
+  color: #1C1917 !important;
 }
 
 html.light ::-webkit-scrollbar-track {
-  background: #F4F7FB;
+  background: #EBE6DC;
 }
 html.light ::-webkit-scrollbar-thumb {
-  background: rgba(0, 82, 165, 0.25);
+  background: rgba(28, 25, 23, 0.22);
 }
 html.light ::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 82, 165, 0.5);
+  background: rgba(0, 82, 165, 0.55);
 }
 
 html.light [data-intro-phase] {
-  background-color: #F4F7FB !important;
-  color: #0F172A !important;
+  background-color: #EBE6DC !important;
+  color: #1C1917 !important;
 }
 
 html.light .m5-bar {
-  background: rgba(255, 255, 255, 0.86) !important;
-  border-color: rgba(15, 23, 42, 0.08) !important;
-  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+  background: rgba(250, 248, 243, 0.88) !important;
+  border-color: rgba(28, 25, 23, 0.09) !important;
+  box-shadow: 0 4px 20px rgba(28, 25, 23, 0.05);
 }
 html.light.gpu-blur .m5-bar {
-  background: rgba(255, 255, 255, 0.8) !important;
+  background: rgba(250, 248, 243, 0.82) !important;
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
 }
 
 html.light .m5-card,
 html.light.gpu-blur .m5-card {
-  background: rgba(255, 255, 255, 0.88) !important;
-  border-color: rgba(15, 23, 42, 0.09) !important;
+  background: rgba(250, 248, 243, 0.92) !important;
+  border-color: rgba(28, 25, 23, 0.09) !important;
   box-shadow:
-    0 14px 36px rgba(15, 23, 42, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    0 14px 36px rgba(28, 25, 23, 0.06),
+    inset 0 1px 0 rgba(255, 253, 249, 0.95);
 }
 
 html.light .m5-hero-scrim {
-  background: linear-gradient(165deg, rgba(255, 255, 255, 0.94) 0%, rgba(244, 247, 251, 0.96) 100%);
-  border-color: rgba(0, 82, 165, 0.14);
+  background: linear-gradient(165deg, rgba(250, 248, 243, 0.95) 0%, rgba(242, 238, 229, 0.96) 100%);
+  border-color: rgba(28, 25, 23, 0.1);
   box-shadow:
-    0 16px 40px rgba(15, 23, 42, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    0 16px 40px rgba(28, 25, 23, 0.08),
+    inset 0 1px 0 rgba(255, 253, 249, 0.95);
 }
 
 @media (min-width: 640px) {
@@ -242,26 +242,26 @@ html.light .m5-hero-scrim {
   html.light .m5-hero-scrim::before {
     background: radial-gradient(
       ellipse 62% 58% at 42% 50%,
-      rgba(244, 247, 251, 0.92) 0%,
-      rgba(244, 247, 251, 0.68) 52%,
-      rgba(244, 247, 251, 0) 100%
+      rgba(235, 230, 220, 0.92) 0%,
+      rgba(235, 230, 220, 0.65) 52%,
+      rgba(235, 230, 220, 0) 100%
     );
   }
 }
 
-/* Typography & subtle borders in light mode (exclude primary blue CTA buttons & intro video dialog) */
+/* Warm editorial charcoal typography & subtle warm borders in bone light mode */
 html.light [data-intro-phase] :is(header, main, [data-testid="replay-intro-btn"]) .text-white:not(.bg-\[\#0052A5\]):not(.bg-\[\#0052A5\] *) {
-  color: #0F172A;
+  color: #1C1917;
 }
 html.light [data-intro-phase] :is(header, main, [data-testid="replay-intro-btn"]) .text-slate-100,
 html.light [data-intro-phase] :is(header, main, [data-testid="replay-intro-btn"]) .text-slate-200 {
-  color: #1E293B;
+  color: #292524;
 }
 html.light [data-intro-phase] :is(header, main, [data-testid="replay-intro-btn"]) .text-slate-300 {
-  color: #334155;
+  color: #44403C;
 }
 html.light [data-intro-phase] :is(header, main, [data-testid="replay-intro-btn"]) .text-slate-400 {
-  color: #475569;
+  color: #57534E;
 }
 html.light [data-intro-phase] :is(header, main, [data-testid="replay-intro-btn"]) .text-\[\#38BDF8\]:not(.bg-\[\#0052A5\] *) {
   color: #0052A5;
@@ -270,35 +270,35 @@ html.light [data-intro-phase] :is(header, main, [data-testid="replay-intro-btn"]
   background-color: #0052A5;
 }
 html.light [data-intro-phase] :is(header, main, [data-testid="replay-intro-btn"]) :is(.border-white\/10, .border-white\/12, .border-white\/15, .border-white\/\[0\.07\]) {
-  border-color: rgba(15, 23, 42, 0.11);
+  border-color: rgba(28, 25, 23, 0.11);
 }
 html.light [data-intro-phase] :is(header, main, [data-testid="replay-intro-btn"]) :is(.bg-white\/5, .bg-white\/10, .bg-white\/\[0\.03\], .bg-white\/\[0\.04\], .bg-white\/\[0\.05\]) {
-  background-color: rgba(15, 23, 42, 0.045);
+  background-color: rgba(28, 25, 23, 0.045);
 }
 html.light [data-testid="replay-intro-btn"] {
-  background-color: rgba(255, 255, 255, 0.92) !important;
-  color: #334155 !important;
-  border-color: rgba(15, 23, 42, 0.12) !important;
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+  background-color: rgba(250, 248, 243, 0.94) !important;
+  color: #44403C !important;
+  border-color: rgba(28, 25, 23, 0.12) !important;
+  box-shadow: 0 8px 24px rgba(28, 25, 23, 0.08);
 }
 html.light header nav[aria-label*="Mobile"],
 html.light header nav[aria-label*="Мобильн"] {
-  background-color: rgba(255, 255, 255, 0.97) !important;
-  border-color: rgba(15, 23, 42, 0.1) !important;
-  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.12) !important;
+  background-color: rgba(250, 248, 243, 0.98) !important;
+  border-color: rgba(28, 25, 23, 0.1) !important;
+  box-shadow: 0 20px 50px rgba(28, 25, 23, 0.12) !important;
 }
 html.light .from-\[\#090E18\] {
-  --tw-gradient-from: #FFFFFF;
+  --tw-gradient-from: #FAF8F3;
 }
 html.light .hover\:text-white:hover:not(.bg-\[\#0052A5\]) {
-  color: #0F172A;
+  color: #1C1917;
 }
 html.light .hover\:text-slate-100:hover {
-  color: #0F172A;
+  color: #1C1917;
 }
 html.light .m5-project-card:hover {
   border-color: rgba(0, 82, 165, 0.35) !important;
-  box-shadow: 0 18px 44px rgba(0, 82, 165, 0.12) !important;
+  box-shadow: 0 18px 44px rgba(28, 25, 23, 0.1) !important;
 }
 html.light .group:hover .group-hover\:text-\[\#38BDF8\] {
   color: #0052A5;

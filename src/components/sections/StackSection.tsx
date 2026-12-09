@@ -353,7 +353,7 @@ export function StackSection(_props: StackSectionProps) {
           data-testid="stack-glass-backdrop"
           className={`flex w-full flex-col items-center overflow-hidden rounded-3xl border px-4 py-10 backdrop-blur-xl transition-colors duration-300 sm:px-8 sm:py-12 ${
             isLight
-              ? "border-slate-900/10 bg-white/88 shadow-[0_24px_64px_rgba(15,23,42,0.08)]"
+              ? "border-stone-900/10 bg-[#FAF8F3]/92 shadow-[0_24px_64px_rgba(28,25,23,0.08)]"
               : "border-white/10 bg-[#05080F]/90 shadow-2xl"
           }`}
         >
@@ -422,18 +422,18 @@ export function StackSection(_props: StackSectionProps) {
                     borderColor: isFront
                       ? `rgba(${card.glowRgb}, ${isLight ? 0.75 : 0.85})`
                       : isLight
-                        ? "rgba(15, 23, 42, 0.1)"
+                        ? "rgba(28, 25, 23, 0.1)"
                         : "rgba(255, 255, 255, 0.16)",
                     boxShadow: isFront
                       ? isLight
-                        ? `0 18px 42px rgba(${card.glowRgb}, 0.24), 0 6px 18px rgba(15, 23, 42, 0.08)`
+                        ? `0 18px 42px rgba(${card.glowRgb}, 0.22), 0 6px 18px rgba(28, 25, 23, 0.08)`
                         : `0 0 28px rgba(${card.glowRgb}, 0.44), 0 0 64px rgba(${card.glowRgb}, 0.22), inset 0 1px 0 rgba(255,255,255,0.24)`
                       : isLight
-                        ? "0 12px 28px rgba(15, 23, 42, 0.08)"
+                        ? "0 12px 28px rgba(28, 25, 23, 0.07)"
                         : "0 18px 38px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255,255,255,0.06)",
                   }}
                   className={`preserve-3d group absolute flex h-[240px] w-[148px] cursor-pointer select-none flex-col items-center justify-between overflow-hidden rounded-2xl border p-5 text-center transition-[border-color,box-shadow,background-color] duration-500 ease-out pointer-events-auto focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#38BDF8] md:h-[300px] md:w-[180px] md:p-6 ${
-                    isLight ? "bg-white" : "border-white/15 bg-[#0B101B]"
+                    isLight ? "bg-[#FFFDF9]" : "border-white/15 bg-[#0B101B]"
                   }`}
                 >
                   {/* Dynamic specular cursor sheen on front card */}
@@ -535,13 +535,13 @@ export function StackSection(_props: StackSectionProps) {
             <div
               aria-hidden="true"
               className={`pointer-events-none absolute inset-y-0 left-0 z-[110] w-8 bg-gradient-to-r to-transparent sm:hidden ${
-                isLight ? "from-white" : "from-[#05080F]"
+                isLight ? "from-[#FAF8F3]" : "from-[#05080F]"
               }`}
             />
             <div
               aria-hidden="true"
               className={`pointer-events-none absolute inset-y-0 right-0 z-[110] w-8 bg-gradient-to-l to-transparent sm:hidden ${
-                isLight ? "from-white" : "from-[#05080F]"
+                isLight ? "from-[#FAF8F3]" : "from-[#05080F]"
               }`}
             />
           </div>
