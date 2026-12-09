@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   Activity,
   ArrowUpRight,
@@ -399,30 +400,33 @@ export function ProjectsSection({
         </div>
       </div>
 
-      {/* Case Study / Project Preview Modal */}
-      {activeModalProject && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={activeModalProject.name}
-          data-testid="project-case-modal"
-          className="fixed inset-0 z-[75] flex items-center justify-center p-4 sm:p-6"
-        >
+      {/* Case Study / Project Preview Modal (portaled to body so viewport centering is never trapped by ancestor transforms) */}
+      {activeModalProject &&
+        typeof document !== "undefined" &&
+        createPortal(
           <div
-            aria-hidden="true"
-            onClick={() => onOpenModalProject(null)}
-            className={`fixed inset-0 backdrop-blur-md transition-opacity ${
-              isLight ? "bg-stone-900/45" : "bg-black/75"
-            }`}
-          />
-
-          <div
-            className={`relative z-10 max-h-[88vh] w-full max-w-3xl overflow-y-auto rounded-2xl border shadow-2xl ${
-              isLight
-                ? "border-stone-900/12 bg-[#FAF8F3] text-stone-900 shadow-[0_28px_80px_rgba(28,25,23,0.28)]"
-                : "border-white/15 bg-[#0B0F17] text-slate-100 shadow-[0_28px_80px_rgba(0,0,0,0.9)]"
-            }`}
+            role="dialog"
+            aria-modal="true"
+            aria-label={activeModalProject.name}
+            data-testid="project-case-modal"
+            className="fixed inset-0 z-[90] flex items-center justify-center p-4 sm:p-6"
           >
+            <div
+              aria-hidden="true"
+              onClick={() => onOpenModalProject(null)}
+              className={`fixed inset-0 backdrop-blur-md transition-opacity ${
+                isLight ? "bg-stone-900/45" : "bg-black/75"
+              }`}
+            />
+
+            <div
+              data-lenis-prevent
+              className={`relative z-10 max-h-[88vh] w-full max-w-3xl overflow-y-auto rounded-2xl border shadow-2xl ${
+                isLight
+                  ? "border-stone-900/12 bg-[#FAF8F3] text-stone-900 shadow-[0_28px_80px_rgba(28,25,23,0.28)]"
+                  : "border-white/15 bg-[#0B0F17] text-slate-100 shadow-[0_28px_80px_rgba(0,0,0,0.9)]"
+              }`}
+            >
             <button
               type="button"
               onClick={() => onOpenModalProject(null)}
@@ -595,7 +599,8 @@ export function ProjectsSection({
               </div>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </section>
   );

@@ -110,8 +110,9 @@ export default function App() {
     };
   }, []);
 
-  // Lock page scroll strictly while the intro video is actively playing; unlock immediately on dissolve
-  const scrollLocked = introPhase === "playing";
+  // Lock page scroll while intro is playing or an overlay modal/palette is open
+  const scrollLocked =
+    introPhase === "playing" || Boolean(selectedProject) || paletteOpen;
   useEffect(() => {
     if (scrollLocked) {
       document.body.style.overflow = "hidden";
@@ -343,10 +344,10 @@ export default function App() {
       {/* Portfolio Content Sections (smooth entrance as intro dissolves) */}
       <main
         id="main"
-        className={`relative z-10 transition-all duration-[750ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`relative z-10 transition-[opacity,transform] duration-[750ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
           introPlaying
             ? "pointer-events-none translate-y-4 opacity-0"
-            : "translate-y-0 opacity-100"
+            : "opacity-100"
         }`}
       >
         <HeroSection
