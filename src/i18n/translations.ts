@@ -8,7 +8,7 @@ export interface Dict {
   about: { label: string; title: string; focus: string; repos: string; stars: string; followers: string; p2pTitle: string; p2pText: string; languages: string; live: string; cache: string; snapshot: string; openProfile: string; highlights: string[]; summary: string };
   stack: { hintIdle: string; hintPaused: string; roles: Record<string, string>; focus: string };
   projects: { label: string; title: string; filterLabel: string; all: string; loading: string; empty: string; showAll: string; demo: string; code: string; viewCode: string; categories: Record<string, string> };
-  contact: { label: string; title: string; text: string; copied: string; mail: string; footerNote: string; modelLead: string; modelBy: string; modelUnder: string };
+  contact: { label: string; title: string; text: string; copied: string; mail: string; footerNote: string };
 }
 
 export const DICT: Record<Lang, Dict> = {
@@ -20,7 +20,7 @@ export const DICT: Record<Lang, Dict> = {
     about: { label: "01. About", title: "About & Experience", focus: "Engineering Focus", repos: "Repositories", stars: "Total Stars", followers: "Followers", p2pTitle: "P2P Trading & Crypto", p2pText: "Hands-on experience in P2P crypto markets and USDT liquidity operations — focused on operational discipline, market analytics, and risk management.", languages: "Repository Languages", live: "GitHub API", cache: "GitHub Cached", snapshot: "Synced Snapshot", openProfile: "Open GitHub profile", highlights: [], summary: "" },
     stack: { hintIdle: "Click a card to pause", hintPaused: "Paused · click the card again to resume", roles: {}, focus: "Focus" },
     projects: { label: "03. Selected Works · GitHub Alizhan-T", title: "Selected Projects", filterLabel: "Filter projects by discipline", all: "All", loading: "Loading Alizhan-T repositories from GitHub API...", empty: "No public repositories in this category yet.", showAll: "Show all projects", demo: "Demo", code: "Code", viewCode: "View source code on GitHub", categories: {} },
-    contact: { label: "04. Contact", title: "Let's build together", text: "Open to engineering opportunities across iOS (SwiftUI), cross-platform mobile (Flutter), Full-Stack, Web3, AI/CV, and interactive 3D/WebGL products.", copied: "Copied", mail: "Mail", footerNote: "BMW M5 F90 · Astana, KZ", modelLead: "3D model", modelBy: "by", modelUnder: "licensed under" },
+    contact: { label: "04. Contact", title: "Let's build together", text: "Open to engineering opportunities across iOS (SwiftUI), cross-platform mobile (Flutter), Full-Stack, Web3, AI/CV, and interactive 3D/WebGL products.", copied: "Copied", mail: "Mail", footerNote: "Astana, Kazakhstan" },
   },
   ru: {
     skipToContent: "Перейти к содержимому",
@@ -30,7 +30,7 @@ export const DICT: Record<Lang, Dict> = {
     about: { label: "01. Обо мне", title: "Обо мне и опыт", focus: "Чем занимаюсь", repos: "Репозитории", stars: "Звёзды", followers: "Подписчики", p2pTitle: "P2P-трейдинг и крипто", p2pText: "Практический опыт на P2P-рынках криптовалют и операциях с ликвидностью USDT: операционная дисциплина, рыночная аналитика и управление рисками.", languages: "Языки в репозиториях", live: "GitHub API", cache: "Кэш GitHub", snapshot: "Сохранённый снимок", openProfile: "Открыть профиль GitHub", summary: "iOS и Full-Stack разработка · создаю ИИ-инструменты и нативные приложения", highlights: ["Нативная iOS-разработка (SwiftUI, MVVM, Core Data, MapKit, AVPlayer)", "Кроссплатформенная мобильная разработка (Flutter/Dart) и full-stack веб (TypeScript, React, Node.js, Three.js)", "Пайплайны компьютерного зрения (YOLOv8, FastAPI) и Web3-смарт-контракты (Solidity)", "Упор на плавные 60 FPS, чистую архитектуру и визуальную точность"] },
     stack: { hintIdle: "Нажмите на карточку, чтобы остановить", hintPaused: "Пауза · нажмите на карточку ещё раз, чтобы продолжить", roles: { python: "ИИ · CV", swift: "iOS", nodejs: "БЭКЕНД", flutter: "МОБАЙЛ", solidity: "WEB3", docker: "DEVOPS" }, focus: "Выбрать" },
     projects: { label: "03. Избранные работы · GitHub Alizhan-T", title: "Избранные проекты", filterLabel: "Фильтр проектов по направлению", all: "Все", loading: "Загружаю репозитории Alizhan-T из GitHub API...", empty: "В этой категории пока нет публичных репозиториев.", showAll: "Показать все проекты", demo: "Демо", code: "Код", viewCode: "Открыть исходный код на GitHub", categories: { "AI & Vision": "ИИ и CV", "Web3 & Blockchain": "Web3 и блокчейн", "Mobile (iOS / Flutter)": "Мобильные", "Full-Stack Web": "Full-Stack веб" } },
-    contact: { label: "04. Контакты", title: "Давайте создавать вместе", text: "Открыт к инженерным предложениям: iOS (SwiftUI), кроссплатформенная мобильная разработка (Flutter), Full-Stack, Web3, ИИ/CV и интерактивные 3D/WebGL-продукты.", copied: "Скопировано", mail: "Почта", footerNote: "BMW M5 F90 · Астана, KZ", modelLead: "3D-модель", modelBy: "автор", modelUnder: "лицензия" },
+    contact: { label: "04. Контакты", title: "Давайте создавать вместе", text: "Открыт к инженерным предложениям: iOS (SwiftUI), кроссплатформенная мобильная разработка (Flutter), Full-Stack, Web3, ИИ/CV и интерактивные 3D/WebGL-продукты.", copied: "Скопировано", mail: "Почта", footerNote: "Астана, Казахстан" },
   },
 };
 

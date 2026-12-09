@@ -55,13 +55,13 @@ export function HeroSection({
               ·
             </span>
             <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0">
-              Three.js &amp; GLSL
+              Node.js &amp; FastAPI
             </span>
             <span aria-hidden="true" className="hidden text-slate-600 sm:inline">
               ·
             </span>
-            <span className="rounded-full border border-[#38BDF8]/25 bg-[#004282]/25 px-2.5 py-1 text-sky-200 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:text-slate-400">
-              Monte Carlo Blue #004282
+            <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0">
+              Web3 &amp; AI/CV
             </span>
           </div>
 
