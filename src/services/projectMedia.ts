@@ -8,6 +8,7 @@ export type ProjectGlyph =
   | "cloud"
   | "bag"
   | "globe"
+  | "snowflake"
   | "activity"
   | "file"
   | "terminal"
@@ -155,34 +156,88 @@ const LOCAL_COVERS: Record<string, ProjectCaseMeta> = {
       "Безопасный рендер DOM без XSS и автотесты на Node.js",
     ],
   },
+  alisnow: {
+    badge: {
+      glyph: "snowflake",
+      background: "linear-gradient(135deg, #0C4A6E 0%, #38BDF8 100%)",
+    },
+    highlightsEn: [
+      "Native Apple-platform project in active development with Xcode workspace setup",
+      "Clean repository structure prepared for Swift / SwiftUI feature modules",
+    ],
+    highlightsRu: [
+      "Нативный проект под экосистему Apple в активной разработке",
+      "Чистая структура репозитория, подготовленная под модули Swift / SwiftUI",
+    ],
+  },
 };
 
-const REMOTE_SHOWCASE_BADGES: Record<string, ProjectIconBadge> = {
+const REMOTE_SHOWCASE_META: Record<string, ProjectCaseMeta> = {
   "bmi-calculator-node": {
-    glyph: "activity",
-    background: "linear-gradient(135deg, #9F1239 0%, #F97316 100%)",
+    badge: {
+      glyph: "activity",
+      background: "linear-gradient(135deg, #9F1239 0%, #F97316 100%)",
+    },
+    highlightsEn: [
+      "Express web app computing BMI metrics with instant category classification",
+      "Clean server-side validation and responsive minimalist interface",
+    ],
+    highlightsRu: [
+      "Веб-приложение на Node.js + Express для расчёта индекса массы тела и категорий",
+      "Серверная валидация ввода и аккуратный адаптивный интерфейс",
+    ],
   },
   "crud-blog-api": {
-    glyph: "file",
-    background: "linear-gradient(135deg, #1E293B 0%, #4F46E5 100%)",
+    badge: {
+      glyph: "file",
+      background: "linear-gradient(135deg, #1E293B 0%, #4F46E5 100%)",
+    },
+    highlightsEn: [
+      "Full CRUD REST API built with Node.js, Express, and MongoDB",
+      "Structured controllers, schema validation, and clean error handling",
+    ],
+    highlightsRu: [
+      "Полноценный CRUD REST API на Node.js, Express и MongoDB",
+      "Структурированные контроллеры, валидация схем и обработка ошибок",
+    ],
   },
   "swift-coursework": {
-    glyph: "terminal",
-    background: "linear-gradient(135deg, #C2410C 0%, #FB923C 100%)",
+    badge: {
+      glyph: "terminal",
+      background: "linear-gradient(135deg, #C2410C 0%, #FB923C 100%)",
+    },
+    highlightsEn: [
+      "Collection of Swift algorithms, value-type modeling, and iOS foundations",
+      "Protocol-oriented design patterns and clean unit-tested exercises",
+    ],
+    highlightsRu: [
+      "Подборка практических задач и алгоритмов на Swift и основах iOS",
+      "Протокольно-ориентированный подход и чистая архитектура кода",
+    ],
   },
   "numerical-methods-python": {
-    glyph: "chart",
-    background: "linear-gradient(135deg, #0F172A 0%, #2563EB 100%)",
+    badge: {
+      glyph: "chart",
+      background: "linear-gradient(135deg, #0F172A 0%, #2563EB 100%)",
+    },
+    highlightsEn: [
+      "Numerical analysis algorithms in Python for root finding, interpolation, and integration",
+      "Clear mathematical implementations with reproducible verification scripts",
+    ],
+    highlightsRu: [
+      "Реализация численных методов на Python: поиск корней, интерполяция и интегрирование",
+      "Наглядные математические алгоритмы и воспроизводимые расчёты",
+    ],
   },
 };
 
 export function getProjectMedia(repoName: string): ProjectCaseMeta | null {
   const key = repoName.toLowerCase();
   if (LOCAL_COVERS[key]) return LOCAL_COVERS[key];
-  if (REMOTE_SHOWCASE_BADGES[key]) {
+  if (REMOTE_SHOWCASE_META[key]) {
     return {
+      ...REMOTE_SHOWCASE_META[key],
       cover: `https://raw.githubusercontent.com/Alizhan-T/${encodeURIComponent(repoName)}/main/assets/showcase.jpg`,
-      badge: REMOTE_SHOWCASE_BADGES[key],
     };
   }
   return null;

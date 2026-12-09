@@ -264,6 +264,10 @@ export function rankAndFilterRepos(
     if (r.size === 0 && !r.description) {
       return false;
     }
+    // Skip freshly initialized skeleton repos without code or description
+    if (r.size <= 5 && !r.description && !r.language && r.stargazers_count === 0) {
+      return false;
+    }
     if (r.archived) {
       return false;
     }

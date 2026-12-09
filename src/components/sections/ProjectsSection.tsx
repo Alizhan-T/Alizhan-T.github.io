@@ -16,6 +16,7 @@ import {
   LineChart,
   ShoppingBag,
   Smartphone,
+  Snowflake,
   Sparkles,
   Star,
   Terminal,
@@ -55,6 +56,8 @@ function renderGlyph(glyph: ProjectGlyph, className: string) {
       return <ShoppingBag {...props} />;
     case "globe":
       return <Globe {...props} />;
+    case "snowflake":
+      return <Snowflake {...props} />;
     case "activity":
       return <Activity {...props} />;
     case "file":
@@ -98,14 +101,14 @@ function ProjectAppIcon({
       ? "h-12 w-12 rounded-[13px]"
       : "h-14 w-14 rounded-[15px]";
   const glyphClass = size === "modal" ? "h-5 w-5" : "h-6 w-6";
-  const ringClass = isLight
-    ? "ring-1 ring-inset ring-black/10 shadow-[0_6px_16px_rgba(28,25,23,0.12)]"
-    : "ring-1 ring-inset ring-white/15 shadow-[0_8px_20px_rgba(0,0,0,0.45)]";
+  const frameClass = isLight
+    ? "border border-black/10 shadow-[0_6px_16px_rgba(28,25,23,0.12)]"
+    : "border border-white/15 shadow-[0_8px_20px_rgba(0,0,0,0.48)]";
 
   if (showImage && media?.icon) {
     return (
       <div
-        className={`relative shrink-0 overflow-hidden bg-[#090D16] transition-transform duration-300 group-hover:scale-[1.04] ${boxClass} ${ringClass}`}
+        className={`relative shrink-0 overflow-hidden bg-[#090D16] transition-transform duration-300 group-hover:scale-[1.04] ${boxClass} ${frameClass}`}
       >
         <img
           src={media.icon}
@@ -115,6 +118,12 @@ function ProjectAppIcon({
           onError={onError}
           className="h-full w-full object-cover"
         />
+        <span
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-inset ${
+            isLight ? "ring-black/5" : "ring-white/12"
+          }`}
+        />
       </div>
     );
   }
@@ -122,7 +131,7 @@ function ProjectAppIcon({
   return (
     <div
       style={{ background: badge.background }}
-      className={`relative flex shrink-0 items-center justify-center overflow-hidden transition-transform duration-300 group-hover:scale-[1.04] ${boxClass} ${ringClass}`}
+      className={`relative flex shrink-0 items-center justify-center overflow-hidden transition-transform duration-300 group-hover:scale-[1.04] ${boxClass} ${frameClass}`}
     >
       <span
         aria-hidden="true"
@@ -165,6 +174,13 @@ export function ProjectsSection({
 
   const catLabel = (c: string) =>
     t.projects.categories[c] ?? (c === "Mobile (iOS / Flutter)" ? "Mobile" : c);
+
+  const mobileFilterLabel = (item: ProjectFilter) => {
+    if (item === "All") return t.projects.all;
+    if (item === "Full-Stack Web") return lang === "ru" ? "Веб" : "Web";
+    if (item === "Web3 & Blockchain") return "Web3";
+    return catLabel(item);
+  };
 
   const visibleFilters = useMemo(
     () =>
@@ -229,14 +245,16 @@ export function ProjectsSection({
               </h2>
             </div>
 
-            <div className="relative w-full sm:w-fit">
+            <div className="w-full sm:w-fit">
               <div
                 role="tablist"
                 aria-label={t.projects.filterLabel}
-                className="no-scrollbar flex w-full flex-nowrap items-center gap-1 overflow-x-auto rounded-xl border border-white/10 bg-white/[0.03] p-1 pr-6 sm:w-fit sm:flex-wrap sm:rounded-lg sm:pr-1"
+                className="flex w-full flex-wrap items-center gap-1 rounded-xl border border-white/10 bg-white/[0.03] p-1 sm:w-fit sm:rounded-lg"
               >
                 {visibleFilters.map((item) => {
                   const active = filter === item;
+                  const fullLabel = item === "All" ? t.projects.all : catLabel(item);
+                  const shortLabel = mobileFilterLabel(item);
                   return (
                     <button
                       key={item}
@@ -244,21 +262,18 @@ export function ProjectsSection({
                       role="tab"
                       aria-selected={active}
                       onClick={() => setFilter(item)}
-                      className={`min-h-[38px] rounded-lg px-3.5 py-1.5 font-mono text-xs whitespace-nowrap shrink-0 transition-all focus-visible:outline-2 focus-visible:outline-[#38BDF8] sm:min-h-0 sm:rounded-md sm:px-2.5 ${
+                      className={`min-h-[36px] flex-1 rounded-lg px-2.5 py-1.5 text-center font-mono text-[11.5px] whitespace-nowrap transition-all focus-visible:outline-2 focus-visible:outline-[#38BDF8] sm:min-h-0 sm:flex-none sm:rounded-md sm:px-2.5 sm:text-xs ${
                         active
                           ? "bg-[#0052A5] text-white shadow-[0_4px_14px_rgba(0,82,165,0.45)] sm:shadow-none"
                           : "text-slate-400 hover:bg-white/5 hover:text-slate-100"
                       }`}
                     >
-                      {item === "All" ? t.projects.all : catLabel(item)}
+                      <span className="sm:hidden">{shortLabel}</span>
+                      <span className="hidden sm:inline">{fullLabel}</span>
                     </button>
                   );
                 })}
               </div>
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-y-1 right-1 w-7 rounded-r-lg bg-gradient-to-l from-[#090E18] to-transparent sm:hidden"
-              />
             </div>
           </div>
 
@@ -358,16 +373,14 @@ export function ProjectsSection({
                           className="flex items-center gap-2 shrink-0 sm:gap-3"
                           onClick={(e) => e.stopPropagation()}
                         >
-                          {media?.cover && (
-                            <button
-                              type="button"
-                              onClick={() => onOpenModalProject(project)}
-                              className="hidden items-center gap-1 font-mono text-xs text-slate-400 transition-colors hover:text-[#38BDF8] sm:inline-flex"
-                            >
-                              <Expand className="h-3 w-3" aria-hidden="true" />
-                              <span>{t.projects.preview}</span>
-                            </button>
-                          )}
+                          <button
+                            type="button"
+                            onClick={() => onOpenModalProject(project)}
+                            className="hidden items-center gap-1 font-mono text-xs text-slate-400 transition-colors hover:text-[#38BDF8] sm:inline-flex"
+                          >
+                            <Expand className="h-3 w-3" aria-hidden="true" />
+                            <span>{t.projects.preview}</span>
+                          </button>
                           {project.demoUrl && (
                             <a
                               href={project.demoUrl}
@@ -420,43 +433,43 @@ export function ProjectsSection({
             />
 
             <div
-              data-lenis-prevent
-              className={`relative z-10 max-h-[88vh] w-full max-w-3xl overflow-y-auto rounded-2xl border shadow-2xl ${
+              className={`relative z-10 flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border shadow-2xl ${
                 isLight
                   ? "border-stone-900/12 bg-[#FAF8F3] text-stone-900 shadow-[0_28px_80px_rgba(28,25,23,0.28)]"
                   : "border-white/15 bg-[#0B0F17] text-slate-100 shadow-[0_28px_80px_rgba(0,0,0,0.9)]"
               }`}
             >
-            <button
-              type="button"
-              onClick={() => onOpenModalProject(null)}
-              aria-label={t.projects.close}
-              className={`absolute top-3.5 right-3.5 z-20 inline-flex h-9 w-9 items-center justify-center rounded-full border backdrop-blur-md transition-colors ${
-                isLight
-                  ? "border-stone-900/15 bg-[#FAF8F3]/90 text-stone-700 hover:bg-stone-900 hover:text-white"
-                  : "border-white/15 bg-black/65 text-slate-200 hover:bg-white/15 hover:text-white"
-              }`}
-            >
-              <X className="h-4 w-4" aria-hidden="true" />
-            </button>
+              <button
+                type="button"
+                onClick={() => onOpenModalProject(null)}
+                aria-label={t.projects.close}
+                className={`absolute top-3.5 right-3.5 z-20 inline-flex h-9 w-9 items-center justify-center rounded-full border backdrop-blur-md transition-colors ${
+                  isLight
+                    ? "border-stone-900/15 bg-[#FAF8F3]/90 text-stone-700 hover:bg-stone-900 hover:text-white"
+                    : "border-white/15 bg-black/65 text-slate-200 hover:bg-white/15 hover:text-white"
+                }`}
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
 
-            {modalMedia?.cover && !failedCovers[activeModalProject.id] && (
-              <div className="aspect-[16/9] w-full overflow-hidden border-b border-white/10 bg-[#05080F]">
-                <img
-                  src={modalMedia.cover}
-                  alt={`${activeModalProject.name} showcase`}
-                  onError={() =>
-                    setFailedCovers((prev) => ({
-                      ...prev,
-                      [activeModalProject.id]: true,
-                    }))
-                  }
-                  className="h-full w-full object-cover"
-                />
-              </div>
-            )}
+              <div data-lenis-prevent className="overflow-y-auto">
+                {modalMedia?.cover && !failedCovers[activeModalProject.id] && (
+                  <div className="flex h-[200px] w-full items-center justify-center overflow-hidden border-b border-white/10 bg-[#05080F] sm:h-[285px]">
+                    <img
+                      src={modalMedia.cover}
+                      alt={`${activeModalProject.name} showcase`}
+                      onError={() =>
+                        setFailedCovers((prev) => ({
+                          ...prev,
+                          [activeModalProject.id]: true,
+                        }))
+                      }
+                      className="h-full w-full object-contain"
+                    />
+                  </div>
+                )}
 
-            <div className="space-y-5 p-6 sm:p-8">
+                <div className="space-y-4 p-5 sm:p-6">
               <div
                 className={`flex items-center gap-4 ${
                   !modalMedia?.cover || failedCovers[activeModalProject.id]
@@ -598,6 +611,7 @@ export function ProjectsSection({
                 )}
               </div>
             </div>
+          </div>
           </div>
         </div>,
         document.body,
