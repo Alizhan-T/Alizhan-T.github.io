@@ -1,11 +1,136 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowUpRight, Expand, GitFork, Star, X } from "lucide-react";
+import {
+  Activity,
+  ArrowUpRight,
+  CloudSun,
+  Code2,
+  Cpu,
+  Expand,
+  FileText,
+  Flame,
+  GitFork,
+  Globe,
+  GraduationCap,
+  Layers,
+  LineChart,
+  ShoppingBag,
+  Smartphone,
+  Sparkles,
+  Star,
+  Terminal,
+  UtensilsCrossed,
+  X,
+} from "lucide-react";
 import type { PortfolioProject } from "../../services/githubParser";
-import { getProjectMedia } from "../../services/projectMedia";
+import {
+  getFallbackBadge,
+  getProjectMedia,
+  type ProjectGlyph,
+} from "../../services/projectMedia";
 import { Reveal } from "../Reveal";
 import { useLang } from "../../i18n/LangContext";
 import { useTheme } from "../../theme/ThemeContext";
 import { RU_PROJECT_DESCRIPTIONS } from "../../i18n/translations";
+
+function renderGlyph(glyph: ProjectGlyph, className: string) {
+  const props = {
+    className,
+    style: { color: "#FFFFFF" },
+    strokeWidth: 1.9,
+    "aria-hidden": true as const,
+  };
+  switch (glyph) {
+    case "flame":
+      return <Flame {...props} />;
+    case "utensils":
+      return <UtensilsCrossed {...props} />;
+    case "sparkles":
+      return <Sparkles {...props} />;
+    case "graduation":
+      return <GraduationCap {...props} />;
+    case "cloud":
+      return <CloudSun {...props} />;
+    case "bag":
+      return <ShoppingBag {...props} />;
+    case "globe":
+      return <Globe {...props} />;
+    case "activity":
+      return <Activity {...props} />;
+    case "file":
+      return <FileText {...props} />;
+    case "terminal":
+      return <Terminal {...props} />;
+    case "chart":
+      return <LineChart {...props} />;
+    case "cpu":
+      return <Cpu {...props} />;
+    case "layers":
+      return <Layers {...props} />;
+    case "smartphone":
+      return <Smartphone {...props} />;
+    default:
+      return <Code2 {...props} />;
+  }
+}
+
+interface ProjectAppIconProps {
+  project: PortfolioProject;
+  size?: "card" | "modal";
+  isLight: boolean;
+  failed: boolean;
+  onError: () => void;
+}
+
+function ProjectAppIcon({
+  project,
+  size = "card",
+  isLight,
+  failed,
+  onError,
+}: ProjectAppIconProps) {
+  const media = getProjectMedia(project.name);
+  const badge = media?.badge ?? getFallbackBadge(project.category);
+  const showImage = Boolean(media?.icon && !failed);
+
+  const boxClass =
+    size === "modal"
+      ? "h-12 w-12 rounded-[13px]"
+      : "h-14 w-14 rounded-[15px]";
+  const glyphClass = size === "modal" ? "h-5 w-5" : "h-6 w-6";
+  const ringClass = isLight
+    ? "ring-1 ring-inset ring-black/10 shadow-[0_6px_16px_rgba(28,25,23,0.12)]"
+    : "ring-1 ring-inset ring-white/15 shadow-[0_8px_20px_rgba(0,0,0,0.45)]";
+
+  if (showImage && media?.icon) {
+    return (
+      <div
+        className={`relative shrink-0 overflow-hidden bg-[#090D16] transition-transform duration-300 group-hover:scale-[1.04] ${boxClass} ${ringClass}`}
+      >
+        <img
+          src={media.icon}
+          alt={`${project.name} app icon`}
+          loading="lazy"
+          decoding="async"
+          onError={onError}
+          className="h-full w-full object-cover"
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div
+      style={{ background: badge.background }}
+      className={`relative flex shrink-0 items-center justify-center overflow-hidden transition-transform duration-300 group-hover:scale-[1.04] ${boxClass} ${ringClass}`}
+    >
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/15 to-transparent"
+      />
+      {renderGlyph(badge.glyph, `relative z-10 ${glyphClass}`)}
+    </div>
+  );
+}
 
 type ProjectFilter = "All" | PortfolioProject["category"];
 
@@ -34,6 +159,7 @@ export function ProjectsSection({
   const { theme } = useTheme();
   const isLight = theme === "light";
   const [filter, setFilter] = useState<ProjectFilter>("All");
+  const [failedIcons, setFailedIcons] = useState<Record<string, boolean>>({});
   const [failedCovers, setFailedCovers] = useState<Record<string, boolean>>({});
 
   const catLabel = (c: string) =>
@@ -155,7 +281,6 @@ export function ProjectsSection({
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {filtered.map((project, i) => {
                 const media = getProjectMedia(project.name);
-                const showCover = Boolean(media && !failedCovers[project.id]);
                 const desc =
                   (lang === "ru" && RU_PROJECT_DESCRIPTIONS[project.name]) ||
                   project.description;
@@ -164,7 +289,7 @@ export function ProjectsSection({
                   <Reveal key={project.id} delay={(i % 2) * 90} className="h-full">
                     <article
                       onClick={() => onOpenModalProject(project)}
-                      className="m5-card m5-project-card group relative flex h-full cursor-pointer flex-col justify-between overflow-hidden rounded-2xl transition-[border-color,transform,box-shadow] duration-300 hover:-translate-y-1 hover:border-[#38BDF8]/45 hover:shadow-[0_18px_44px_rgba(0,82,165,0.22)]"
+                      className="m5-card m5-project-card group relative flex h-full cursor-pointer flex-col justify-between overflow-hidden rounded-2xl p-5 transition-[border-color,transform,box-shadow] duration-300 hover:-translate-y-1 hover:border-[#38BDF8]/45 hover:shadow-[0_18px_44px_rgba(0,82,165,0.22)] sm:p-6"
                     >
                       <span
                         aria-hidden="true"
@@ -172,71 +297,59 @@ export function ProjectsSection({
                       />
 
                       <div>
-                        {/* Optional crisp studio showcase cover */}
-                        {showCover && media && (
-                          <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-white/10 bg-[#05080F]">
-                            <img
-                              src={media.cover}
-                              alt={`${project.name} preview`}
-                              loading="lazy"
-                              decoding="async"
-                              onError={() =>
-                                setFailedCovers((prev) => ({
-                                  ...prev,
-                                  [project.id]: true,
-                                }))
-                              }
-                              className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-                            />
-                            <span
-                              aria-hidden="true"
-                              style={{ color: "#FFFFFF" }}
-                              className="pointer-events-none absolute right-3 bottom-3 inline-flex items-center gap-1 rounded-md border border-white/15 bg-black/70 px-2.5 py-1 font-mono text-[11px] opacity-0 backdrop-blur-md transition-opacity duration-200 group-hover:opacity-100"
-                            >
-                              <Expand className="h-3 w-3" style={{ color: "#38BDF8" }} />
-                              <span>{t.projects.preview}</span>
-                            </span>
-                          </div>
-                        )}
+                        {/* Compact App-Store-style Header: Squircle Icon + Metadata + Title */}
+                        <div className="flex items-start gap-4">
+                          <ProjectAppIcon
+                            project={project}
+                            isLight={isLight}
+                            failed={Boolean(failedIcons[project.id])}
+                            onError={() =>
+                              setFailedIcons((prev) => ({
+                                ...prev,
+                                [project.id]: true,
+                              }))
+                            }
+                          />
 
-                        <div className="space-y-3 p-5 pb-0 sm:p-6 sm:pb-0">
-                          <div className="flex items-center justify-between gap-3 font-mono text-xs text-slate-400 tabular-nums">
-                            <span className="truncate">
-                              <span className="text-[#38BDF8]">
-                                {catLabel(project.category)}
-                              </span>
-                              <span className="mx-1.5 text-slate-600" aria-hidden="true">
-                                ·
-                              </span>
-                              <span>{project.language}</span>
-                            </span>
-
-                            <span className="inline-flex items-center gap-3 shrink-0">
-                              <span className="inline-flex items-center gap-1">
-                                <Star className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-                                {project.stars}
-                              </span>
-                              {project.forks > 0 && (
-                                <span className="inline-flex items-center gap-1">
-                                  <GitFork className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-                                  {project.forks}
+                          <div className="min-w-0 flex-1 pt-0.5">
+                            <div className="flex items-center justify-between gap-2 font-mono text-[11px] text-slate-400 tabular-nums">
+                              <span className="truncate">
+                                <span className="text-[#38BDF8]">
+                                  {catLabel(project.category)}
                                 </span>
-                              )}
-                            </span>
+                                <span className="mx-1.5 text-slate-600" aria-hidden="true">
+                                  ·
+                                </span>
+                                <span>{project.language}</span>
+                              </span>
+
+                              <span className="inline-flex items-center gap-2.5 shrink-0">
+                                <span className="inline-flex items-center gap-1">
+                                  <Star className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                                  {project.stars}
+                                </span>
+                                {project.forks > 0 && (
+                                  <span className="inline-flex items-center gap-1">
+                                    <GitFork className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                                    {project.forks}
+                                  </span>
+                                )}
+                              </span>
+                            </div>
+
+                            <h3 className="mt-1 truncate font-display text-lg font-bold tracking-tight text-white transition-colors group-hover:text-[#38BDF8] sm:text-xl">
+                              {project.name}
+                            </h3>
                           </div>
-
-                          <h3 className="font-display text-xl font-bold tracking-tight text-white transition-colors group-hover:text-[#38BDF8]">
-                            {project.name}
-                          </h3>
-
-                          <p className="text-[15px] leading-7 text-slate-300">
-                            {desc}
-                          </p>
                         </div>
+
+                        <p className="mt-4 line-clamp-3 text-[14.5px] leading-6 text-slate-300 sm:text-[15px] sm:leading-7">
+                          {desc}
+                        </p>
                       </div>
 
-                      <div className="mt-5 flex items-center justify-between gap-3 border-t border-white/10 px-5 py-4 sm:px-6">
-                        <p className="min-w-0 truncate font-mono text-[13px] leading-6 text-slate-400">
+                      <div className="mt-5 flex items-center justify-between gap-3 border-t border-white/10 pt-3.5">
+                        <p className="min-w-0 truncate font-mono text-[12.5px] leading-6 text-slate-400">
                           {project.tags.slice(0, 4).join(" · ")}
                         </p>
 
@@ -244,6 +357,16 @@ export function ProjectsSection({
                           className="flex items-center gap-2 shrink-0 sm:gap-3"
                           onClick={(e) => e.stopPropagation()}
                         >
+                          {media?.cover && (
+                            <button
+                              type="button"
+                              onClick={() => onOpenModalProject(project)}
+                              className="hidden items-center gap-1 font-mono text-xs text-slate-400 transition-colors hover:text-[#38BDF8] sm:inline-flex"
+                            >
+                              <Expand className="h-3 w-3" aria-hidden="true" />
+                              <span>{t.projects.preview}</span>
+                            </button>
+                          )}
                           {project.demoUrl && (
                             <a
                               href={project.demoUrl}
@@ -313,46 +436,75 @@ export function ProjectsSection({
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
 
-            {modalMedia && !failedCovers[activeModalProject.id] && (
+            {modalMedia?.cover && !failedCovers[activeModalProject.id] && (
               <div className="aspect-[16/9] w-full overflow-hidden border-b border-white/10 bg-[#05080F]">
                 <img
                   src={modalMedia.cover}
                   alt={`${activeModalProject.name} showcase`}
+                  onError={() =>
+                    setFailedCovers((prev) => ({
+                      ...prev,
+                      [activeModalProject.id]: true,
+                    }))
+                  }
                   className="h-full w-full object-cover"
                 />
               </div>
             )}
 
             <div className="space-y-5 p-6 sm:p-8">
-              <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-xs tabular-nums">
-                <span className={isLight ? "text-[#0052A5]" : "text-[#38BDF8]"}>
-                  {catLabel(activeModalProject.category)} · {activeModalProject.language}
-                </span>
-                <span
-                  className={`inline-flex items-center gap-3 ${
-                    isLight ? "text-stone-500" : "text-slate-400"
-                  }`}
-                >
-                  <span className="inline-flex items-center gap-1">
-                    <Star className="h-3.5 w-3.5" aria-hidden="true" />
-                    {activeModalProject.stars}
-                  </span>
-                  {activeModalProject.forks > 0 && (
-                    <span className="inline-flex items-center gap-1">
-                      <GitFork className="h-3.5 w-3.5" aria-hidden="true" />
-                      {activeModalProject.forks}
-                    </span>
-                  )}
-                </span>
-              </div>
-
-              <h3
-                className={`font-display text-2xl font-bold tracking-tight sm:text-3xl ${
-                  isLight ? "text-stone-900" : "text-white"
+              <div
+                className={`flex items-center gap-4 ${
+                  !modalMedia?.cover || failedCovers[activeModalProject.id]
+                    ? "pr-11"
+                    : ""
                 }`}
               >
-                {activeModalProject.name}
-              </h3>
+                <ProjectAppIcon
+                  project={activeModalProject}
+                  size="modal"
+                  isLight={isLight}
+                  failed={Boolean(failedIcons[activeModalProject.id])}
+                  onError={() =>
+                    setFailedIcons((prev) => ({
+                      ...prev,
+                      [activeModalProject.id]: true,
+                    }))
+                  }
+                />
+
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs tabular-nums">
+                    <span className={isLight ? "text-[#0052A5]" : "text-[#38BDF8]"}>
+                      {catLabel(activeModalProject.category)} · {activeModalProject.language}
+                    </span>
+                    <span
+                      className={`inline-flex items-center gap-3 ${
+                        isLight ? "text-stone-500" : "text-slate-400"
+                      }`}
+                    >
+                      <span className="inline-flex items-center gap-1">
+                        <Star className="h-3.5 w-3.5" aria-hidden="true" />
+                        {activeModalProject.stars}
+                      </span>
+                      {activeModalProject.forks > 0 && (
+                        <span className="inline-flex items-center gap-1">
+                          <GitFork className="h-3.5 w-3.5" aria-hidden="true" />
+                          {activeModalProject.forks}
+                        </span>
+                      )}
+                    </span>
+                  </div>
+
+                  <h3
+                    className={`mt-1 truncate font-display text-2xl font-bold tracking-tight sm:text-3xl ${
+                      isLight ? "text-stone-900" : "text-white"
+                    }`}
+                  >
+                    {activeModalProject.name}
+                  </h3>
+                </div>
+              </div>
 
               <p
                 className={`text-[15px] leading-7 sm:text-base ${

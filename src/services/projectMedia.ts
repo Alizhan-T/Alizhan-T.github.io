@@ -1,5 +1,31 @@
+import type { PortfolioProject } from "./githubParser";
+
+export type ProjectGlyph =
+  | "flame"
+  | "utensils"
+  | "sparkles"
+  | "graduation"
+  | "cloud"
+  | "bag"
+  | "globe"
+  | "activity"
+  | "file"
+  | "terminal"
+  | "chart"
+  | "cpu"
+  | "layers"
+  | "smartphone"
+  | "code";
+
+export interface ProjectIconBadge {
+  glyph: ProjectGlyph;
+  background: string;
+}
+
 export interface ProjectCaseMeta {
-  cover: string;
+  cover?: string;
+  icon?: string;
+  badge?: ProjectIconBadge;
   highlightsEn?: string[];
   highlightsRu?: string[];
 }
@@ -7,6 +33,11 @@ export interface ProjectCaseMeta {
 const LOCAL_COVERS: Record<string, ProjectCaseMeta> = {
   "firewatch-ai": {
     cover: "/projects/firewatch-ai.jpg",
+    icon: "/projects/icons/firewatch-ai.png",
+    badge: {
+      glyph: "flame",
+      background: "linear-gradient(135deg, #111827 0%, #EA580C 100%)",
+    },
     highlightsEn: [
       "Native SwiftUI + MapKit interface covering live public cameras across Kazakhstan",
       "Low-latency HLS streaming via AVPlayer with automatic stream health probing",
@@ -20,6 +51,11 @@ const LOCAL_COVERS: Record<string, ProjectCaseMeta> = {
   },
   kitchenapp: {
     cover: "/projects/kitchenapp.jpg",
+    icon: "/projects/icons/kitchenapp.png",
+    badge: {
+      glyph: "utensils",
+      background: "linear-gradient(135deg, #291B0E 0%, #EA580C 100%)",
+    },
     highlightsEn: [
       "Clean MVVM architecture in SwiftUI with reactive Combine state flows",
       "Offline-first Core Data persistence for saved recipes and collections",
@@ -33,6 +69,11 @@ const LOCAL_COVERS: Record<string, ProjectCaseMeta> = {
   },
   multiversewiki: {
     cover: "/projects/multiversewiki.jpg",
+    icon: "/projects/icons/multiversewiki.png",
+    badge: {
+      glyph: "sparkles",
+      background: "linear-gradient(135deg, #061A2B 0%, #10B981 100%)",
+    },
     highlightsEn: [
       "Native iOS explorer with async/await API client and instant character filtering",
       "Core Data local cache so browsed characters and favorites stay available offline",
@@ -46,6 +87,11 @@ const LOCAL_COVERS: Record<string, ProjectCaseMeta> = {
   },
   smartcampus: {
     cover: "/projects/smartcampus.jpg",
+    icon: "/projects/icons/smartcampus.png",
+    badge: {
+      glyph: "graduation",
+      background: "linear-gradient(135deg, #172554 0%, #3B82F6 100%)",
+    },
     highlightsEn: [
       "Modular campus utility suite built for Astana IT University students",
       "Clean role-based access and structured schedule/facility workflows",
@@ -59,6 +105,11 @@ const LOCAL_COVERS: Record<string, ProjectCaseMeta> = {
   },
   weatherapp_aitu: {
     cover: "/projects/weatherapp_aitu.jpg",
+    icon: "/projects/icons/weatherapp_aitu.png",
+    badge: {
+      glyph: "cloud",
+      background: "linear-gradient(135deg, #0284C7 0%, #1D4ED8 100%)",
+    },
     highlightsEn: [
       "Native SwiftUI weather app with 7-day forecast, WMO weather icons, and km/h–mph toggle",
       "Offline snapshot caching so the last forecast loads instantly without network",
@@ -72,6 +123,10 @@ const LOCAL_COVERS: Record<string, ProjectCaseMeta> = {
   },
   alizhmarket: {
     cover: "/projects/alizhmarket.jpg",
+    badge: {
+      glyph: "bag",
+      background: "linear-gradient(135deg, #065F46 0%, #10B981 100%)",
+    },
     highlightsEn: [
       "Full-stack marketplace connecting local farmers directly with buyers",
       "Vendor dashboard, product catalog management, shopping cart, and order workflow",
@@ -85,6 +140,10 @@ const LOCAL_COVERS: Record<string, ProjectCaseMeta> = {
   },
   "city-dashboard": {
     cover: "/projects/city-dashboard.jpg",
+    badge: {
+      glyph: "globe",
+      background: "linear-gradient(135deg, #1E3A8A 0%, #0EA5E9 100%)",
+    },
     highlightsEn: [
       "Live city explorer combining weather, currency, news, and interactive Leaflet/OSM map",
       "Parallel Promise.allSettled loading with zero-config OpenStreetMap fallback",
@@ -98,20 +157,58 @@ const LOCAL_COVERS: Record<string, ProjectCaseMeta> = {
   },
 };
 
-const REMOTE_SHOWCASE_REPOS = new Set([
-  "bmi-calculator-node",
-  "crud-blog-api",
-  "swift-coursework",
-  "numerical-methods-python",
-]);
+const REMOTE_SHOWCASE_BADGES: Record<string, ProjectIconBadge> = {
+  "bmi-calculator-node": {
+    glyph: "activity",
+    background: "linear-gradient(135deg, #9F1239 0%, #F97316 100%)",
+  },
+  "crud-blog-api": {
+    glyph: "file",
+    background: "linear-gradient(135deg, #1E293B 0%, #4F46E5 100%)",
+  },
+  "swift-coursework": {
+    glyph: "terminal",
+    background: "linear-gradient(135deg, #C2410C 0%, #FB923C 100%)",
+  },
+  "numerical-methods-python": {
+    glyph: "chart",
+    background: "linear-gradient(135deg, #0F172A 0%, #2563EB 100%)",
+  },
+};
 
 export function getProjectMedia(repoName: string): ProjectCaseMeta | null {
   const key = repoName.toLowerCase();
   if (LOCAL_COVERS[key]) return LOCAL_COVERS[key];
-  if (REMOTE_SHOWCASE_REPOS.has(key)) {
+  if (REMOTE_SHOWCASE_BADGES[key]) {
     return {
       cover: `https://raw.githubusercontent.com/Alizhan-T/${encodeURIComponent(repoName)}/main/assets/showcase.jpg`,
+      badge: REMOTE_SHOWCASE_BADGES[key],
     };
   }
   return null;
+}
+
+export function getFallbackBadge(category: PortfolioProject["category"]): ProjectIconBadge {
+  switch (category) {
+    case "AI & Vision":
+      return {
+        glyph: "cpu",
+        background: "linear-gradient(135deg, #111827 0%, #EA580C 100%)",
+      };
+    case "Web3 & Blockchain":
+      return {
+        glyph: "layers",
+        background: "linear-gradient(135deg, #312E81 0%, #7C3AED 100%)",
+      };
+    case "Mobile (iOS / Flutter)":
+      return {
+        glyph: "smartphone",
+        background: "linear-gradient(135deg, #0C4A6E 0%, #0284C7 100%)",
+      };
+    default:
+      return {
+        glyph: "code",
+        background: "linear-gradient(135deg, #0F172A 0%, #0052A5 100%)",
+      };
+  }
 }
