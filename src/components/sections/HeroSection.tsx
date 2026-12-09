@@ -6,9 +6,6 @@ import { CONTACT_LINKS } from "../../services/github";
 interface HeroSectionProps {
   name: string;
   bio: string;
-  publicRepos: number;
-  totalStars: number;
-  loading: boolean;
   onScrollToProjects: () => void;
   onScrollToAbout: () => void;
 }
@@ -29,9 +26,6 @@ function formatAstanaTime(): string {
 export function HeroSection({
   name,
   bio,
-  publicRepos,
-  totalStars,
-  loading,
   onScrollToProjects,
   onScrollToAbout,
 }: HeroSectionProps) {
@@ -78,19 +72,19 @@ export function HeroSection({
             {/* Specification Note */}
             <div className="flex flex-wrap items-center gap-2 font-mono text-[11.5px] text-slate-300 tabular-nums sm:gap-x-4 sm:gap-y-1.5 sm:text-[13px] sm:text-slate-400">
               <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0">
-                SwiftUI · Flutter · Python
+                SwiftUI · TypeScript
               </span>
               <span aria-hidden="true" className="hidden text-slate-600 sm:inline">
                 ·
               </span>
               <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0">
-                Node.js &amp; FastAPI
+                Python · Node.js
               </span>
               <span aria-hidden="true" className="hidden text-slate-600 sm:inline">
                 ·
               </span>
               <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0">
-                Web3 &amp; AI/CV
+                FastAPI &amp; YOLOv8
               </span>
             </div>
 
@@ -116,14 +110,14 @@ export function HeroSection({
             </div>
           </div>
 
-          {/* Desktop Right-Side Compact Status & Telemetry Card (balances wide viewports) */}
+          {/* Desktop Right-Side Editorial Status Card (calm, zero duplication with About) */}
           <aside className="m5-card hidden flex-col gap-5 rounded-2xl p-6 lg:flex">
             <div className="flex items-center justify-between gap-3">
               <span className="inline-flex items-center gap-2 font-mono text-xs text-slate-200">
-                <span className="relative flex h-2 w-2" aria-hidden="true">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-                </span>
+                <span
+                  aria-hidden="true"
+                  className="h-2 w-2 rounded-full bg-emerald-500 shrink-0"
+                />
                 <span>{t.hero.statusOpen}</span>
               </span>
               {astanaTime && (
@@ -141,16 +135,16 @@ export function HeroSection({
               <span>{t.hero.basedIn}</span>
             </div>
 
-            <div className="space-y-2 border-y border-white/10 py-4">
+            <div className="space-y-2.5 border-y border-white/10 py-4">
               <p className="font-mono text-[11px] uppercase tracking-wider text-slate-400">
                 {t.hero.focusLabel}
               </p>
-              <ul className="space-y-1.5 text-sm text-slate-200">
+              <ul className="space-y-2 text-[13.5px] leading-5 text-slate-200">
                 {t.hero.focusItems.map((item) => (
-                  <li key={item} className="flex items-center gap-2">
+                  <li key={item} className="flex items-start gap-2.5">
                     <span
                       aria-hidden="true"
-                      className="h-1 w-1 rounded-full bg-[#38BDF8] shrink-0"
+                      className="mt-2 h-1 w-1 rounded-full bg-[#38BDF8] shrink-0"
                     />
                     <span>{item}</span>
                   </li>
@@ -158,21 +152,16 @@ export function HeroSection({
               </ul>
             </div>
 
-            <div className="flex items-center justify-between gap-4 font-mono tabular-nums">
-              <div className="flex items-center gap-5">
-                <div>
-                  <p className="text-lg font-semibold text-white">
-                    {loading ? "—" : publicRepos}
-                  </p>
-                  <p className="text-[11px] text-slate-400">{t.hero.repos}</p>
-                </div>
-                <div>
-                  <p className="text-lg font-semibold text-white">
-                    {loading ? "—" : totalStars}
-                  </p>
-                  <p className="text-[11px] text-slate-400">{t.hero.stars}</p>
-                </div>
-              </div>
+            <div className="flex items-center justify-between gap-3 font-mono text-xs">
+              <a
+                href={CONTACT_LINKS.github}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 text-slate-300 transition-colors hover:text-[#38BDF8]"
+              >
+                <span>GitHub</span>
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
               <a
                 href={CONTACT_LINKS.telegram}
                 target="_blank"

@@ -454,7 +454,7 @@ export function ProjectsSection({
 
               <div data-lenis-prevent className="overflow-y-auto">
                 {modalMedia?.cover && !failedCovers[activeModalProject.id] && (
-                  <div className="flex h-[200px] w-full items-center justify-center overflow-hidden border-b border-white/10 bg-[#05080F] sm:h-[285px]">
+                  <div className="flex h-[195px] w-full items-center justify-center overflow-hidden border-b border-white/10 bg-[#05080F] sm:h-[248px]">
                     <img
                       src={modalMedia.cover}
                       alt={`${activeModalProject.name} showcase`}

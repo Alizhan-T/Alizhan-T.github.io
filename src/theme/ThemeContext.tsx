@@ -11,7 +11,7 @@ function detectInitialTheme(): Theme {
   } catch {
     // Ignore restricted storage contexts
   }
-  return "dark";
+  return "light";
 }
 
 interface ThemeCtx {
@@ -21,7 +21,7 @@ interface ThemeCtx {
 }
 
 const Ctx = createContext<ThemeCtx>({
-  theme: "dark",
+  theme: "light",
   setTheme: () => {},
   toggleTheme: () => {},
 });

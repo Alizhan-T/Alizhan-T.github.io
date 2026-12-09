@@ -353,9 +353,6 @@ export default function App() {
         <HeroSection
           name={githubData.profile.name}
           bio={githubData.profile.bio}
-          publicRepos={githubData.profile.publicRepos}
-          totalStars={githubData.profile.totalStars}
-          loading={githubLoading}
           onScrollToAbout={() => scrollToSection("about")}
           onScrollToProjects={() => scrollToSection("projects")}
         />

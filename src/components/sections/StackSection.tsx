@@ -366,11 +366,11 @@ export function StackSection(_props: StackSectionProps) {
               }`}
             />
             <h2
-              className={`font-mono text-xs font-medium uppercase tracking-[0.34em] whitespace-nowrap sm:text-sm sm:tracking-[0.58em] ${
+              className={`font-mono text-xs font-medium uppercase tracking-[0.28em] whitespace-nowrap sm:text-sm sm:tracking-[0.42em] ${
                 isLight ? "text-slate-900" : "text-slate-100"
               }`}
             >
-              TECH STACK
+              {t.stack.label}
             </h2>
             <span
               aria-hidden="true"
