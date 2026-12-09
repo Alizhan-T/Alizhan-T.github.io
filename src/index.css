@@ -66,15 +66,15 @@ html.gpu-blur .m5-card {
   html.gpu-blur .m5-card {
     background: linear-gradient(
       165deg,
-      rgba(12, 18, 30, 0.9) 0%,
-      rgba(6, 9, 16, 0.94) 100%
+      rgba(12, 18, 30, 0.94) 0%,
+      rgba(6, 9, 16, 0.97) 100%
     );
     border-color: rgba(255, 255, 255, 0.11);
     box-shadow:
-      0 18px 42px rgba(0, 0, 0, 0.52),
+      0 12px 28px rgba(0, 0, 0, 0.45),
       inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 }
 
@@ -84,20 +84,18 @@ html.gpu-blur .m5-card {
   }
 }
 
-/* Soft readability scrim behind Hero text on small screens so floating code never fights typography */
+/* Soft readability scrim behind Hero text on small screens (zero GPU blur cost on old phones) */
 .m5-hero-scrim {
   background: linear-gradient(
     165deg,
-    rgba(11, 18, 32, 0.88) 0%,
-    rgba(5, 8, 15, 0.94) 100%
+    rgba(11, 18, 32, 0.92) 0%,
+    rgba(5, 8, 15, 0.96) 100%
   );
   border: 1px solid rgba(56, 189, 248, 0.18);
   box-shadow:
-    0 24px 60px rgba(0, 0, 0, 0.65),
-    0 0 38px rgba(0, 82, 165, 0.16),
+    0 16px 40px rgba(0, 0, 0, 0.55),
+    0 0 28px rgba(0, 82, 165, 0.16),
     inset 0 1px 0 rgba(56, 189, 248, 0.24);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
 }
 
 @media (min-width: 640px) {

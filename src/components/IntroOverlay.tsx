@@ -1,7 +1,4 @@
-import { useState } from "react";
-import { CarModelIntro } from "./CarModelIntro";
 import { IntroVideoOverlay } from "./IntroVideoOverlay";
-import { canUse3DIntro } from "./modelIntroConfig";
 
 interface IntroOverlayProps {
   fading: boolean;
@@ -9,17 +6,11 @@ interface IntroOverlayProps {
   onBeginFade: () => void;
 }
 
-type Mode = "model" | "video";
-
 /**
- * Launches the 3D BMW M5 F90 intro directly without any checking phase or loading screen.
- * Falls back transparently to the lightweight video intro only if WebGL or model loading fails.
+ * Plays the pre-rendered studio 60 FPS BMW M5 F90 code-assembly video directly via
+ * hardware H.264 decoding — 0 shader compile stutter, 0 Three.js download, buttery smooth
+ * on everything from old budget phones to high-refresh desktops.
  */
 export function IntroOverlay(props: IntroOverlayProps) {
-  const [mode, setMode] = useState<Mode>(() => (canUse3DIntro() ? "model" : "video"));
-
-  if (mode === "model") {
-    return <CarModelIntro {...props} onFail={() => setMode("video")} />;
-  }
   return <IntroVideoOverlay {...props} />;
 }

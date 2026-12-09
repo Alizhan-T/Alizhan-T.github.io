@@ -1,17 +1,26 @@
-/** Start timestamp in seconds for the intro fallback video clip */
+/** Start timestamp in seconds for the intro clip */
 export const INTRO_START_TIME = 0;
 
-/** End timestamp in seconds at which the intro fallback video smoothly fades out */
-export const INTRO_END_TIME = 2.4;
+/** End timestamp in seconds at which the intro smoothly dissolves into the Hero */
+export const INTRO_END_TIME = 2.85;
 
 /** Native 1.0x playback speed without frame jitter */
 export const INTRO_PLAYBACK_RATE = 1.0;
 
 /** Snappy cross-dissolve from the intro into the page (ms) */
-export const INTRO_FADE_DURATION_MS = 900;
+export const INTRO_FADE_DURATION_MS = 750;
 
-export const INTRO_VIDEO_SRC = "/videos/intro_code_gt_1080p.mp4";
+export const INTRO_DESKTOP_VIDEO_SRC = "/videos/m5-desktop.mp4";
+export const INTRO_MOBILE_VIDEO_SRC = "/videos/m5-mobile.mp4";
+export const INTRO_VIDEO_SRC = INTRO_DESKTOP_VIDEO_SRC;
 export const INTRO_SEEN_STORAGE_KEY = "m5_f90_intro_seen";
+
+export function pickIntroVideoSrc(): string {
+  if (typeof window !== "undefined" && window.innerHeight > window.innerWidth) {
+    return INTRO_MOBILE_VIDEO_SRC;
+  }
+  return INTRO_DESKTOP_VIDEO_SRC;
+}
 
 /**
  * Pure check determining whether the intro video has reached its configured cut point

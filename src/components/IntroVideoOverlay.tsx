@@ -1,22 +1,18 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useLang } from "../i18n/LangContext";
 import {
   INTRO_END_TIME,
   INTRO_PLAYBACK_RATE,
   INTRO_START_TIME,
-  INTRO_VIDEO_SRC,
   hasReachedIntroEnd,
+  pickIntroVideoSrc,
 } from "./introTiming";
 
-// Re-export trimming constants at top of component for effortless tweaking
 export { INTRO_START_TIME, INTRO_END_TIME, INTRO_PLAYBACK_RATE };
 
 interface IntroVideoOverlayProps {
-  /** Whether the intro overlay is currently fading out (opacity: 0 over 500ms, no scale) */
   fading: boolean;
-  /** Incremented each time Replay Intro is pressed so the clip cleanly restarts at INTRO_START_TIME */
   replayKey: number;
-  /** Triggered once video.currentTime >= INTRO_END_TIME, onEnded, or when user clicks SKIP [ESC] */
   onBeginFade: () => void;
 }
 
@@ -28,6 +24,7 @@ export function IntroVideoOverlay({
   const { t } = useLang();
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const fadeRequestedRef = useRef(false);
+  const videoSrc = useMemo(() => pickIntroVideoSrc(), []);
 
   const requestFadeOnce = useCallback(() => {
     if (fadeRequestedRef.current) return;
@@ -40,10 +37,14 @@ export function IntroVideoOverlay({
     const video = videoRef.current;
     if (!video) return;
 
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const rate = reduced ? 1.45 : INTRO_PLAYBACK_RATE;
+
     video.muted = true;
+    video.defaultMuted = true;
     video.loop = false;
-    video.playbackRate = INTRO_PLAYBACK_RATE;
-    video.defaultPlaybackRate = INTRO_PLAYBACK_RATE;
+    video.playbackRate = rate;
+    video.defaultPlaybackRate = rate;
 
     try {
       video.currentTime = INTRO_START_TIME;
@@ -51,14 +52,29 @@ export function IntroVideoOverlay({
       // Metadata not yet loaded; handled in onLoadedMetadata
     }
 
-    const playPromise = video.play();
-    if (playPromise && typeof playPromise.catch === "function") {
-      playPromise.catch(() => {
-        window.setTimeout(requestFadeOnce, 500);
-      });
-    }
+    let safetyTimer = 0;
+    const tryPlay = () => {
+      const p = video.play();
+      if (p && typeof p.catch === "function") {
+        p.catch(() => {
+          // Only dismiss if browser low-power mode truly blocks muted autoplay
+          safetyTimer = window.setTimeout(() => {
+            if (video.paused && video.currentTime < 0.05) {
+              requestFadeOnce();
+            }
+          }, 900);
+        });
+      }
+    };
+    tryPlay();
 
-    // Sub-frame RAF check ensures exact cut at INTRO_END_TIME without waiting for coarse timeupdate ticks
+    // Hard safety ceiling so a stalled network never traps the visitor
+    const maxWaitTimer = window.setTimeout(() => {
+      if (video.currentTime < 0.05) {
+        requestFadeOnce();
+      }
+    }, 6000);
+
     let rafId = 0;
     const watch = () => {
       if (fadeRequestedRef.current) return;
@@ -71,6 +87,8 @@ export function IntroVideoOverlay({
     rafId = window.requestAnimationFrame(watch);
 
     return () => {
+      window.clearTimeout(safetyTimer);
+      window.clearTimeout(maxWaitTimer);
       window.cancelAnimationFrame(rafId);
       video.pause();
     };
@@ -79,7 +97,8 @@ export function IntroVideoOverlay({
   const handleLoadedMetadata = () => {
     const video = videoRef.current;
     if (!video) return;
-    video.playbackRate = INTRO_PLAYBACK_RATE;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    video.playbackRate = reduced ? 1.45 : INTRO_PLAYBACK_RATE;
     if (INTRO_START_TIME > 0 && video.currentTime < INTRO_START_TIME) {
       try {
         video.currentTime = INTRO_START_TIME;
@@ -96,17 +115,17 @@ export function IntroVideoOverlay({
       aria-label={t.intro.label}
       data-testid="intro-video-overlay"
       data-intro-fading={fading ? "true" : "false"}
-      className={`fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-[#04060A] transition-opacity duration-[900ms] ease-[cubic-bezier(0.4,0,0.2,1)] ${
+      className={`fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-[#04060A] transition-opacity duration-[750ms] ease-[cubic-bezier(0.4,0,0.2,1)] ${
         fading ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
     >
-      {/* Pure original video quality: full-width uncropped cinema on portrait mobile, full-bleed cover on desktop */}
       <video
         ref={videoRef}
-        src={INTRO_VIDEO_SRC}
+        src={videoSrc}
         autoPlay
         muted
         playsInline
+        disablePictureInPicture
         loop={false}
         preload="auto"
         onLoadedMetadata={handleLoadedMetadata}
@@ -118,10 +137,8 @@ export function IntroVideoOverlay({
         }}
         onEnded={requestFadeOnce}
         onError={requestFadeOnce}
-        className="h-auto max-h-full w-full object-contain md:h-full md:object-cover"
+        className="h-full w-full object-cover"
       />
-
-      {/* Ultra-thin edge feathering strictly along the outer 10% border — center car 100% untouched */}
       <div
         aria-hidden="true"
         className="m5-intro-vignette pointer-events-none absolute inset-0"

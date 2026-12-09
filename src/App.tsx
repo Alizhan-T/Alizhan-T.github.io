@@ -164,15 +164,19 @@ export default function App() {
     const reducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
+    const isTouchDevice = window.matchMedia("(pointer: coarse)").matches;
+    const useLenis = !reducedMotion && !isTouchDevice;
 
-    const lenis = new Lenis({
-      duration: reducedMotion ? 0 : 1.05,
-      smoothWheel: !reducedMotion,
-      wheelMultiplier: 0.95,
-    });
+    const lenis = useLenis
+      ? new Lenis({
+          duration: 1.0,
+          smoothWheel: true,
+          wheelMultiplier: 0.95,
+        })
+      : null;
     lenisRef.current = lenis;
 
-    if (scrollLocked) {
+    if (scrollLocked && lenis) {
       lenis.stop();
     }
 
@@ -210,28 +214,29 @@ export default function App() {
       }
     };
 
-    lenis.on("scroll", () => {
-      ScrollTrigger.update();
-      scheduleNavUpdate();
-    });
+    const tick = (time: number) => {
+      lenis?.raf(time * 1000);
+    };
+
+    if (lenis) {
+      lenis.on("scroll", () => {
+        ScrollTrigger.update();
+        scheduleNavUpdate();
+      });
+      gsap.ticker.add(tick);
+      gsap.ticker.lagSmoothing(500, 33);
+    } else {
+      window.addEventListener("scroll", scheduleNavUpdate, { passive: true });
+    }
 
     const onResize = () => {
       measureSections();
       scheduleNavUpdate();
     };
     window.addEventListener("resize", onResize, { passive: true });
-    if (reducedMotion) {
-      window.addEventListener("scroll", scheduleNavUpdate, { passive: true });
-    }
-
-    const tick = (time: number) => {
-      lenis.raf(time * 1000);
-    };
-    gsap.ticker.add(tick);
-    gsap.ticker.lagSmoothing(500, 33);
 
     const ro = new ResizeObserver(() => {
-      lenis.resize();
+      lenis?.resize();
       ScrollTrigger.refresh();
       measureSections();
       scheduleNavUpdate();
@@ -245,12 +250,13 @@ export default function App() {
     return () => {
       ro.disconnect();
       if (navRaf) cancelAnimationFrame(navRaf);
-      gsap.ticker.remove(tick);
       window.removeEventListener("resize", onResize);
-      if (reducedMotion) {
+      if (lenis) {
+        gsap.ticker.remove(tick);
+        lenis.destroy();
+      } else {
         window.removeEventListener("scroll", scheduleNavUpdate);
       }
-      lenis.destroy();
       lenisRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -305,7 +311,7 @@ export default function App() {
 
       {/* Minimalist 3-Zone Top Navigation Bar */}
       <div
-        className={`transition-opacity duration-[900ms] delay-150 ${
+        className={`transition-opacity duration-[750ms] delay-100 ${
           introPlaying ? "pointer-events-none opacity-0" : "opacity-100"
         }`}
       >
@@ -319,7 +325,7 @@ export default function App() {
       {/* Portfolio Content Sections (smooth entrance as intro dissolves) */}
       <main
         id="main"
-        className={`relative z-10 transition-all duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`relative z-10 transition-all duration-[750ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
           introPlaying
             ? "pointer-events-none translate-y-4 opacity-0"
             : "translate-y-0 opacity-100"
