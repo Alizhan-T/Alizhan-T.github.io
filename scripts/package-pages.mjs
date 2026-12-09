@@ -22,6 +22,11 @@ try {
   // Optional videos folder
 }
 try {
+  await cp("dist/projects", "projects", { recursive: true });
+} catch {
+  // Optional project preview covers
+}
+try {
   await cp("dist/models", "models", { recursive: true });
 } catch {
   // Optional 3D models folder (public/models/m5_f90.glb)

@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowUpRight, GitFork, Star } from "lucide-react";
+import { ArrowUpRight, Expand, GitFork, Star, X } from "lucide-react";
 import type { PortfolioProject } from "../../services/githubParser";
+import { getProjectMedia } from "../../services/projectMedia";
 import { Reveal } from "../Reveal";
 import { useLang } from "../../i18n/LangContext";
+import { useTheme } from "../../theme/ThemeContext";
 import { RU_PROJECT_DESCRIPTIONS } from "../../i18n/translations";
 
 type ProjectFilter = "All" | PortfolioProject["category"];
@@ -18,12 +20,24 @@ const FILTERS: ReadonlyArray<ProjectFilter> = [
 interface ProjectsSectionProps {
   projects: PortfolioProject[];
   loading: boolean;
+  activeModalProject: PortfolioProject | null;
+  onOpenModalProject: (project: PortfolioProject | null) => void;
 }
 
-export function ProjectsSection({ projects, loading }: ProjectsSectionProps) {
+export function ProjectsSection({
+  projects,
+  loading,
+  activeModalProject,
+  onOpenModalProject,
+}: ProjectsSectionProps) {
   const { t, lang } = useLang();
+  const { theme } = useTheme();
+  const isLight = theme === "light";
   const [filter, setFilter] = useState<ProjectFilter>("All");
-  const catLabel = (c: string) => t.projects.categories[c] ?? (c === "Mobile (iOS / Flutter)" ? "Mobile" : c);
+  const [failedCovers, setFailedCovers] = useState<Record<string, boolean>>({});
+
+  const catLabel = (c: string) =>
+    t.projects.categories[c] ?? (c === "Mobile (iOS / Flutter)" ? "Mobile" : c);
 
   const visibleFilters = useMemo(
     () =>
@@ -40,6 +54,21 @@ export function ProjectsSection({ projects, loading }: ProjectsSectionProps) {
     }
   }, [filter, visibleFilters]);
 
+  // Close Case Study modal on Escape & lock scroll while open
+  useEffect(() => {
+    if (!activeModalProject) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onOpenModalProject(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [activeModalProject, onOpenModalProject]);
+
   const filtered = useMemo(() => {
     const list =
       filter === "All"
@@ -47,6 +76,13 @@ export function ProjectsSection({ projects, loading }: ProjectsSectionProps) {
         : projects.filter((p) => p.category === filter);
     return list.slice(0, 8);
   }, [projects, filter]);
+
+  const modalMedia = activeModalProject ? getProjectMedia(activeModalProject.name) : null;
+  const modalHighlights =
+    modalMedia &&
+    (lang === "ru"
+      ? modalMedia.highlightsRu ?? modalMedia.highlightsEn
+      : modalMedia.highlightsEn);
 
   return (
     <section
@@ -99,7 +135,7 @@ export function ProjectsSection({ projects, loading }: ProjectsSectionProps) {
             </div>
           </div>
 
-          {/* Loading State */}
+          {/* Loading / Empty / Grid */}
           {loading && filtered.length === 0 ? (
             <div className="m5-card rounded-2xl p-6 font-mono text-sm text-slate-400 sm:p-8">
               {t.projects.loading}
@@ -116,92 +152,299 @@ export function ProjectsSection({ projects, loading }: ProjectsSectionProps) {
               </button>
             </div>
           ) : (
-            /* 2-Column Clean Minimalist Project Grid */
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              {filtered.map((project, i) => (
-                <Reveal key={project.id} delay={(i % 2) * 90} className="h-full">
-                <article
-                  className="m5-card m5-project-card group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl p-5 transition-[border-color,transform,box-shadow] duration-300 hover:-translate-y-1 hover:border-[#38BDF8]/45 hover:shadow-[0_18px_44px_rgba(0,82,165,0.22)] sm:p-6"
-                >
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#38BDF8]/70 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-                  />
-                  <div className="space-y-3">
-                    {/* Quiet unboxed metadata kicker (zero pill sandwiches) */}
-                    <div className="flex items-center justify-between gap-3 font-mono text-xs text-slate-400 tabular-nums">
-                      <span className="truncate">
-                        <span className="text-[#38BDF8]">
-                          {catLabel(project.category)}
-                        </span>
-                        <span className="mx-1.5 text-slate-600" aria-hidden="true">
-                          ·
-                        </span>
-                        <span>{project.language}</span>
-                      </span>
+              {filtered.map((project, i) => {
+                const media = getProjectMedia(project.name);
+                const showCover = Boolean(media && !failedCovers[project.id]);
+                const desc =
+                  (lang === "ru" && RU_PROJECT_DESCRIPTIONS[project.name]) ||
+                  project.description;
 
-                      <span className="inline-flex items-center gap-3 shrink-0">
-                        <span className="inline-flex items-center gap-1">
-                          <Star className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-                          {project.stars}
-                        </span>
-                        {project.forks > 0 && (
-                          <span className="inline-flex items-center gap-1">
-                            <GitFork className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-                            {project.forks}
-                          </span>
+                return (
+                  <Reveal key={project.id} delay={(i % 2) * 90} className="h-full">
+                    <article
+                      onClick={() => onOpenModalProject(project)}
+                      className="m5-card m5-project-card group relative flex h-full cursor-pointer flex-col justify-between overflow-hidden rounded-2xl transition-[border-color,transform,box-shadow] duration-300 hover:-translate-y-1 hover:border-[#38BDF8]/45 hover:shadow-[0_18px_44px_rgba(0,82,165,0.22)]"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-x-0 top-0 z-10 h-px bg-gradient-to-r from-transparent via-[#38BDF8]/70 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                      />
+
+                      <div>
+                        {/* Optional crisp studio showcase cover */}
+                        {showCover && media && (
+                          <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-white/10 bg-[#05080F]">
+                            <img
+                              src={media.cover}
+                              alt={`${project.name} preview`}
+                              loading="lazy"
+                              decoding="async"
+                              onError={() =>
+                                setFailedCovers((prev) => ({
+                                  ...prev,
+                                  [project.id]: true,
+                                }))
+                              }
+                              className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                            />
+                            <span
+                              aria-hidden="true"
+                              style={{ color: "#FFFFFF" }}
+                              className="pointer-events-none absolute right-3 bottom-3 inline-flex items-center gap-1 rounded-md border border-white/15 bg-black/70 px-2.5 py-1 font-mono text-[11px] opacity-0 backdrop-blur-md transition-opacity duration-200 group-hover:opacity-100"
+                            >
+                              <Expand className="h-3 w-3" style={{ color: "#38BDF8" }} />
+                              <span>{t.projects.preview}</span>
+                            </span>
+                          </div>
                         )}
-                      </span>
-                    </div>
 
-                    {/* Project Title */}
-                    <h3 className="font-display text-xl font-bold tracking-tight text-white transition-colors group-hover:text-[#38BDF8]">
-                      {project.name}
-                    </h3>
+                        <div className="space-y-3 p-5 pb-0 sm:p-6 sm:pb-0">
+                          <div className="flex items-center justify-between gap-3 font-mono text-xs text-slate-400 tabular-nums">
+                            <span className="truncate">
+                              <span className="text-[#38BDF8]">
+                                {catLabel(project.category)}
+                              </span>
+                              <span className="mx-1.5 text-slate-600" aria-hidden="true">
+                                ·
+                              </span>
+                              <span>{project.language}</span>
+                            </span>
 
-                    {/* Project Description */}
-                    <p className="text-[15px] leading-7 text-slate-300">
-                      {(lang === "ru" && RU_PROJECT_DESCRIPTIONS[project.name]) || project.description}
-                    </p>
-                  </div>
+                            <span className="inline-flex items-center gap-3 shrink-0">
+                              <span className="inline-flex items-center gap-1">
+                                <Star className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                                {project.stars}
+                              </span>
+                              {project.forks > 0 && (
+                                <span className="inline-flex items-center gap-1">
+                                  <GitFork className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                                  {project.forks}
+                                </span>
+                              )}
+                            </span>
+                          </div>
 
-                  {/* Unboxed Tech Stack + Direct Links */}
-                  <div className="mt-5 flex items-center justify-between gap-3 border-t border-white/10 pt-4">
-                    <p className="min-w-0 truncate font-mono text-[13px] leading-6 text-slate-400">
-                      {project.tags.slice(0, 4).join(" · ")}
-                    </p>
+                          <h3 className="font-display text-xl font-bold tracking-tight text-white transition-colors group-hover:text-[#38BDF8]">
+                            {project.name}
+                          </h3>
 
-                    <div className="flex items-center gap-2 shrink-0 sm:gap-3">
-                      {project.demoUrl && (
-                        <a
-                          href={project.demoUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-[#38BDF8]/30 bg-[#0052A5]/20 px-3 py-1.5 font-mono text-xs text-[#38BDF8] whitespace-nowrap transition-colors active:scale-95 hover:text-white sm:min-h-0 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0"
+                          <p className="text-[15px] leading-7 text-slate-300">
+                            {desc}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="mt-5 flex items-center justify-between gap-3 border-t border-white/10 px-5 py-4 sm:px-6">
+                        <p className="min-w-0 truncate font-mono text-[13px] leading-6 text-slate-400">
+                          {project.tags.slice(0, 4).join(" · ")}
+                        </p>
+
+                        <div
+                          className="flex items-center gap-2 shrink-0 sm:gap-3"
+                          onClick={(e) => e.stopPropagation()}
                         >
-                          <span>{t.projects.demo}</span>
-                          <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                        </a>
-                      )}
-                      <a
-                        href={project.repoUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        aria-label={`${project.name}: ${t.projects.viewCode}`}
-                        className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-white/12 bg-white/[0.04] px-3 py-1.5 font-mono text-xs text-slate-200 whitespace-nowrap transition-colors active:scale-95 hover:text-[#38BDF8] sm:min-h-0 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0"
-                      >
-                        <span>{t.projects.code}</span>
-                        <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                      </a>
-                    </div>
-                  </div>
-                </article>
-                </Reveal>
-              ))}
+                          {project.demoUrl && (
+                            <a
+                              href={project.demoUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-[#38BDF8]/30 bg-[#0052A5]/20 px-3 py-1.5 font-mono text-xs text-[#38BDF8] whitespace-nowrap transition-colors active:scale-95 hover:text-white sm:min-h-0 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0"
+                            >
+                              <span>{t.projects.demo}</span>
+                              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                            </a>
+                          )}
+                          <a
+                            href={project.repoUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            aria-label={`${project.name}: ${t.projects.viewCode}`}
+                            className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-white/12 bg-white/[0.04] px-3 py-1.5 font-mono text-xs text-slate-200 whitespace-nowrap transition-colors active:scale-95 hover:text-[#38BDF8] sm:min-h-0 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0"
+                          >
+                            <span>{t.projects.code}</span>
+                            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                          </a>
+                        </div>
+                      </div>
+                    </article>
+                  </Reveal>
+                );
+              })}
             </div>
           )}
         </div>
       </div>
+
+      {/* Case Study / Project Preview Modal */}
+      {activeModalProject && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={activeModalProject.name}
+          data-testid="project-case-modal"
+          className="fixed inset-0 z-[75] flex items-center justify-center p-4 sm:p-6"
+        >
+          <div
+            aria-hidden="true"
+            onClick={() => onOpenModalProject(null)}
+            className={`fixed inset-0 backdrop-blur-md transition-opacity ${
+              isLight ? "bg-stone-900/45" : "bg-black/75"
+            }`}
+          />
+
+          <div
+            className={`relative z-10 max-h-[88vh] w-full max-w-3xl overflow-y-auto rounded-2xl border shadow-2xl ${
+              isLight
+                ? "border-stone-900/12 bg-[#FAF8F3] text-stone-900 shadow-[0_28px_80px_rgba(28,25,23,0.28)]"
+                : "border-white/15 bg-[#0B0F17] text-slate-100 shadow-[0_28px_80px_rgba(0,0,0,0.9)]"
+            }`}
+          >
+            <button
+              type="button"
+              onClick={() => onOpenModalProject(null)}
+              aria-label={t.projects.close}
+              className={`absolute top-3.5 right-3.5 z-20 inline-flex h-9 w-9 items-center justify-center rounded-full border backdrop-blur-md transition-colors ${
+                isLight
+                  ? "border-stone-900/15 bg-[#FAF8F3]/90 text-stone-700 hover:bg-stone-900 hover:text-white"
+                  : "border-white/15 bg-black/65 text-slate-200 hover:bg-white/15 hover:text-white"
+              }`}
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+
+            {modalMedia && !failedCovers[activeModalProject.id] && (
+              <div className="aspect-[16/9] w-full overflow-hidden border-b border-white/10 bg-[#05080F]">
+                <img
+                  src={modalMedia.cover}
+                  alt={`${activeModalProject.name} showcase`}
+                  className="h-full w-full object-cover"
+                />
+              </div>
+            )}
+
+            <div className="space-y-5 p-6 sm:p-8">
+              <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-xs tabular-nums">
+                <span className={isLight ? "text-[#0052A5]" : "text-[#38BDF8]"}>
+                  {catLabel(activeModalProject.category)} · {activeModalProject.language}
+                </span>
+                <span
+                  className={`inline-flex items-center gap-3 ${
+                    isLight ? "text-stone-500" : "text-slate-400"
+                  }`}
+                >
+                  <span className="inline-flex items-center gap-1">
+                    <Star className="h-3.5 w-3.5" aria-hidden="true" />
+                    {activeModalProject.stars}
+                  </span>
+                  {activeModalProject.forks > 0 && (
+                    <span className="inline-flex items-center gap-1">
+                      <GitFork className="h-3.5 w-3.5" aria-hidden="true" />
+                      {activeModalProject.forks}
+                    </span>
+                  )}
+                </span>
+              </div>
+
+              <h3
+                className={`font-display text-2xl font-bold tracking-tight sm:text-3xl ${
+                  isLight ? "text-stone-900" : "text-white"
+                }`}
+              >
+                {activeModalProject.name}
+              </h3>
+
+              <p
+                className={`text-[15px] leading-7 sm:text-base ${
+                  isLight ? "text-stone-700" : "text-slate-300"
+                }`}
+              >
+                {(lang === "ru" && RU_PROJECT_DESCRIPTIONS[activeModalProject.name]) ||
+                  activeModalProject.description}
+              </p>
+
+              {modalHighlights && modalHighlights.length > 0 && (
+                <div
+                  className={`space-y-2.5 border-t pt-4 ${
+                    isLight ? "border-stone-900/10" : "border-white/10"
+                  }`}
+                >
+                  <p
+                    className={`font-mono text-xs uppercase tracking-wider ${
+                      isLight ? "text-stone-500" : "text-slate-400"
+                    }`}
+                  >
+                    {t.projects.keyHighlights}
+                  </p>
+                  <ul
+                    className={`space-y-2 text-sm leading-6 ${
+                      isLight ? "text-stone-700" : "text-slate-300"
+                    }`}
+                  >
+                    {modalHighlights.map((line) => (
+                      <li key={line} className="flex items-start gap-2.5">
+                        <span
+                          aria-hidden="true"
+                          className={`mt-2 h-1.5 w-1.5 rounded-full shrink-0 ${
+                            isLight ? "bg-[#0052A5]" : "bg-[#38BDF8]"
+                          }`}
+                        />
+                        <span>{line}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              <div className="flex flex-wrap gap-2">
+                {activeModalProject.tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className={`rounded-md border px-2.5 py-1 font-mono text-xs ${
+                      isLight
+                        ? "border-stone-900/10 bg-stone-900/[0.04] text-stone-700"
+                        : "border-white/10 bg-white/[0.04] text-slate-300"
+                    }`}
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+
+              <div
+                className={`flex flex-wrap items-center gap-3 border-t pt-5 ${
+                  isLight ? "border-stone-900/10" : "border-white/10"
+                }`}
+              >
+                <a
+                  href={activeModalProject.repoUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#0052A5] px-5 py-2.5 font-mono text-xs font-medium text-white transition-colors hover:bg-[#1E90FF]"
+                >
+                  <span>{t.projects.viewCode}</span>
+                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                </a>
+                {activeModalProject.demoUrl && (
+                  <a
+                    href={activeModalProject.demoUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={`inline-flex min-h-[44px] items-center gap-2 rounded-lg border px-4 py-2.5 font-mono text-xs font-medium transition-colors ${
+                      isLight
+                        ? "border-stone-900/15 bg-stone-900/[0.04] text-stone-800 hover:border-[#0052A5]"
+                        : "border-white/15 bg-white/[0.05] text-slate-100 hover:border-[#38BDF8]"
+                    }`}
+                  >
+                    <span>{t.projects.demo}</span>
+                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  </a>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

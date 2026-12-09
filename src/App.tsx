@@ -17,6 +17,8 @@ import {
   loadGitHubPortfolio,
   type GitHubPortfolioData,
 } from "./services/github";
+import type { PortfolioProject } from "./services/githubParser";
+import { CommandPalette } from "./components/CommandPalette";
 import { Navbar, NAV_ITEMS } from "./components/Navbar";
 import { HeroSection } from "./components/sections/HeroSection";
 import { AboutSection } from "./components/sections/AboutSection";
@@ -67,6 +69,21 @@ export default function App() {
     createFallbackPortfolioData(),
   );
   const [githubLoading, setGithubLoading] = useState(true);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [selectedProject, setSelectedProject] = useState<PortfolioProject | null>(null);
+
+  // Global Cmd+K / Ctrl+K shortcut for Command Palette
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        if (introPhase === "playing") return;
+        e.preventDefault();
+        setPaletteOpen((v) => !v);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [introPhase]);
 
   // Start the WebGL code background once the intro hands over (and keep it afterwards)
   useEffect(() => {
@@ -319,6 +336,7 @@ export default function App() {
           activeSection={activeSection}
           onNavigate={scrollToSection}
           onReplayIntro={handleReplayIntro}
+          onOpenPalette={() => setPaletteOpen(true)}
         />
       </div>
 
@@ -350,10 +368,24 @@ export default function App() {
         <ProjectsSection
           projects={githubData.projects}
           loading={githubLoading}
+          activeModalProject={selectedProject}
+          onOpenModalProject={setSelectedProject}
         />
 
         <ContactSection onReplayIntro={handleReplayIntro} />
       </main>
+
+      <CommandPalette
+        open={paletteOpen}
+        onClose={() => setPaletteOpen(false)}
+        projects={githubData.projects}
+        onNavigate={scrollToSection}
+        onSelectProject={(project) => {
+          scrollToSection("projects");
+          setSelectedProject(project);
+        }}
+        onReplayIntro={handleReplayIntro}
+      />
 
       {introPhase === "done" && <ScrollProgress />}
 

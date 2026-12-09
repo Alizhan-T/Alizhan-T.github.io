@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowUpRight, Menu, RotateCcw, X } from "lucide-react";
+import { ArrowUpRight, Command, Menu, RotateCcw, X } from "lucide-react";
 import { useLang } from "../i18n/LangContext";
 import { LangSwitch } from "./LangSwitch";
 import { ThemeSwitch } from "./ThemeSwitch";
@@ -21,12 +21,14 @@ interface NavbarProps {
   activeSection: string;
   onNavigate: (sectionId: string) => void;
   onReplayIntro: () => void;
+  onOpenPalette: () => void;
 }
 
 export function Navbar({
   activeSection,
   onNavigate,
   onReplayIntro,
+  onOpenPalette,
 }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { t } = useLang();
@@ -88,8 +90,19 @@ export function Navbar({
           })}
         </nav>
 
-        {/* Zone 3: Theme Toggle + Language Switch + Desktop Contact CTA + Mobile Hamburger Toggle */}
+        {/* Zone 3: Command Palette + Theme Toggle + Language Switch + Desktop Contact CTA + Mobile Hamburger Toggle */}
         <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={onOpenPalette}
+            data-testid="palette-trigger"
+            aria-label={t.palette.open}
+            title={`${t.palette.open} (⌘K)`}
+            className="hidden h-[34px] items-center gap-1 rounded-md border border-white/15 bg-white/5 px-2.5 font-mono text-xs text-slate-300 transition-colors hover:border-[#38BDF8]/60 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38BDF8] sm:inline-flex"
+          >
+            <Command className="h-3.5 w-3.5 text-[#38BDF8]" aria-hidden="true" />
+            <span>K</span>
+          </button>
           <ThemeSwitch />
           <LangSwitch />
           <a
