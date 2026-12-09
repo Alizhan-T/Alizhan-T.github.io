@@ -26,11 +26,13 @@ export interface AmbientParticleUniforms {
   uSizeScale: { value: number };
   uPointer: { value: THREE.Vector2 };
   uMouseReact: { value: number };
+  uLightMode: { value: number };
 }
 
 export interface AmbientParticleField {
   mesh: THREE.Mesh;
   uniforms: AmbientParticleUniforms;
+  setLightMode: (isLight: boolean) => void;
   dispose: () => void;
 }
 
@@ -175,6 +177,7 @@ export function buildAmbientParticleField(
     uSizeScale: { value: 1.0 },
     uPointer: { value: new THREE.Vector2(0, 0) },
     uMouseReact: { value: 1.0 },
+    uLightMode: { value: 0.0 },
     uAtlas: { value: atlasTex },
   };
 
@@ -243,6 +246,7 @@ export function buildAmbientParticleField(
     fragmentShader: /* glsl */ `
       uniform sampler2D uAtlas;
       uniform float uOpacity;
+      uniform float uLightMode;
 
       varying vec2 vUv;
       varying float vAlpha;
@@ -252,17 +256,26 @@ export function buildAmbientParticleField(
         vec4 tex = texture2D(uAtlas, vUv);
         // Preserve sharp anti-aliased edges without hazy bloom washout
         float glyphAlpha = smoothstep(0.08, 0.85, tex.a);
-        float alpha = clamp(glyphAlpha * vAlpha * uOpacity, 0.0, 0.72);
+        float modeOpacity = mix(uOpacity, uOpacity * 0.46, uLightMode);
+        float alpha = clamp(glyphAlpha * vAlpha * modeOpacity, 0.0, 0.72);
         if (alpha < 0.02) discard;
 
-        vec3 monteCarloBlue = vec3(0.16, 0.58, 1.0);
-        vec3 electricCyan = vec3(0.36, 0.82, 1.0);
-        vec3 iceWhite = vec3(0.75, 0.92, 1.0);
+        // Dark mode palette: glowing cyan & ice blue
+        vec3 darkBlue = vec3(0.16, 0.58, 1.0);
+        vec3 darkCyan = vec3(0.36, 0.82, 1.0);
+        vec3 darkIce = vec3(0.75, 0.92, 1.0);
+        vec3 darkTint = mix(darkBlue, darkCyan, vAccent);
+        darkTint = mix(darkTint, darkIce, smoothstep(0.78, 1.0, vAccent) * 0.45) * tex.rgb;
 
-        vec3 tint = mix(monteCarloBlue, electricCyan, vAccent);
-        tint = mix(tint, iceWhite, smoothstep(0.78, 1.0, vAccent) * 0.45);
+        // Light mode palette: crisp royal blue & deep slate on #F4F7FB
+        vec3 lightBlue = vec3(0.0, 0.32, 0.65);
+        vec3 lightCyan = vec3(0.01, 0.48, 0.74);
+        vec3 lightSlate = vec3(0.28, 0.36, 0.48);
+        vec3 lightTint = mix(lightBlue, lightCyan, vAccent);
+        lightTint = mix(lightTint, lightSlate, smoothstep(0.68, 1.0, vAccent) * 0.65);
 
-        gl_FragColor = vec4(tint * tex.rgb, alpha);
+        vec3 finalColor = mix(darkTint, lightTint, uLightMode);
+        gl_FragColor = vec4(finalColor, alpha);
       }
     `,
   });
@@ -274,6 +287,14 @@ export function buildAmbientParticleField(
   return {
     mesh,
     uniforms,
+    setLightMode(isLight: boolean) {
+      uniforms.uLightMode.value = isLight ? 1.0 : 0.0;
+      const nextBlend = isLight ? THREE.NormalBlending : THREE.AdditiveBlending;
+      if (material.blending !== nextBlend) {
+        material.blending = nextBlend;
+        material.needsUpdate = true;
+      }
+    },
     dispose() {
       instancedGeo.dispose();
       material.dispose();

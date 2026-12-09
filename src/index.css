@@ -180,3 +180,126 @@ html.gpu-blur .m5-bar {
 @media (prefers-reduced-motion: reduce) {
   .m5-reveal { opacity: 1; transform: none; transition: none; }
 }
+
+/* ==========================================================================
+   APPLE / LINEAR LIGHT THEME (html.light) — keeps dark intro overlay untouched
+   ========================================================================== */
+html.light,
+html.light body {
+  background-color: #F4F7FB !important;
+  color: #0F172A !important;
+}
+
+html.light ::-webkit-scrollbar-track {
+  background: #F4F7FB;
+}
+html.light ::-webkit-scrollbar-thumb {
+  background: rgba(0, 82, 165, 0.25);
+}
+html.light ::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 82, 165, 0.5);
+}
+
+html.light [data-intro-phase] {
+  background-color: #F4F7FB !important;
+  color: #0F172A !important;
+}
+
+html.light .m5-bar {
+  background: rgba(255, 255, 255, 0.86) !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+}
+html.light.gpu-blur .m5-bar {
+  background: rgba(255, 255, 255, 0.8) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+html.light .m5-card,
+html.light.gpu-blur .m5-card {
+  background: rgba(255, 255, 255, 0.88) !important;
+  border-color: rgba(15, 23, 42, 0.09) !important;
+  box-shadow:
+    0 14px 36px rgba(15, 23, 42, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+}
+
+html.light .m5-hero-scrim {
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.94) 0%, rgba(244, 247, 251, 0.96) 100%);
+  border-color: rgba(0, 82, 165, 0.14);
+  box-shadow:
+    0 16px 40px rgba(15, 23, 42, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+@media (min-width: 640px) {
+  html.light .m5-hero-scrim {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+  }
+  html.light .m5-hero-scrim::before {
+    background: radial-gradient(
+      ellipse 62% 58% at 42% 50%,
+      rgba(244, 247, 251, 0.92) 0%,
+      rgba(244, 247, 251, 0.68) 52%,
+      rgba(244, 247, 251, 0) 100%
+    );
+  }
+}
+
+/* Typography & subtle borders in light mode (exclude primary blue CTA buttons & intro video dialog) */
+html.light [data-intro-phase] :is(header, main, [data-testid="replay-intro-btn"]) .text-white:not(.bg-\[\#0052A5\]):not(.bg-\[\#0052A5\] *) {
+  color: #0F172A;
+}
+html.light [data-intro-phase] :is(header, main, [data-testid="replay-intro-btn"]) .text-slate-100,
+html.light [data-intro-phase] :is(header, main, [data-testid="replay-intro-btn"]) .text-slate-200 {
+  color: #1E293B;
+}
+html.light [data-intro-phase] :is(header, main, [data-testid="replay-intro-btn"]) .text-slate-300 {
+  color: #334155;
+}
+html.light [data-intro-phase] :is(header, main, [data-testid="replay-intro-btn"]) .text-slate-400 {
+  color: #475569;
+}
+html.light [data-intro-phase] :is(header, main, [data-testid="replay-intro-btn"]) .text-\[\#38BDF8\]:not(.bg-\[\#0052A5\] *) {
+  color: #0052A5;
+}
+html.light [data-intro-phase] :is(header, main, [data-testid="replay-intro-btn"]) .bg-\[\#38BDF8\] {
+  background-color: #0052A5;
+}
+html.light [data-intro-phase] :is(header, main, [data-testid="replay-intro-btn"]) :is(.border-white\/10, .border-white\/12, .border-white\/15, .border-white\/\[0\.07\]) {
+  border-color: rgba(15, 23, 42, 0.11);
+}
+html.light [data-intro-phase] :is(header, main, [data-testid="replay-intro-btn"]) :is(.bg-white\/5, .bg-white\/10, .bg-white\/\[0\.03\], .bg-white\/\[0\.04\], .bg-white\/\[0\.05\]) {
+  background-color: rgba(15, 23, 42, 0.045);
+}
+html.light [data-testid="replay-intro-btn"] {
+  background-color: rgba(255, 255, 255, 0.92) !important;
+  color: #334155 !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+}
+html.light header nav[aria-label*="Mobile"],
+html.light header nav[aria-label*="Мобильн"] {
+  background-color: rgba(255, 255, 255, 0.97) !important;
+  border-color: rgba(15, 23, 42, 0.1) !important;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.12) !important;
+}
+html.light .from-\[\#090E18\] {
+  --tw-gradient-from: #FFFFFF;
+}
+html.light .hover\:text-white:hover:not(.bg-\[\#0052A5\]) {
+  color: #0F172A;
+}
+html.light .hover\:text-slate-100:hover {
+  color: #0F172A;
+}
+html.light .m5-project-card:hover {
+  border-color: rgba(0, 82, 165, 0.35) !important;
+  box-shadow: 0 18px 44px rgba(0, 82, 165, 0.12) !important;
+}
+html.light .group:hover .group-hover\:text-\[\#38BDF8\] {
+  color: #0052A5;
+}

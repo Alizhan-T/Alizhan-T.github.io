@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ArrowUpRight, Menu, RotateCcw, X } from "lucide-react";
 import { useLang } from "../i18n/LangContext";
 import { LangSwitch } from "./LangSwitch";
+import { ThemeSwitch } from "./ThemeSwitch";
 
 export interface NavItem {
   id: string;
@@ -87,8 +88,9 @@ export function Navbar({
           })}
         </nav>
 
-        {/* Zone 3: Desktop Contact CTA + Mobile Hamburger Toggle */}
+        {/* Zone 3: Theme Toggle + Language Switch + Desktop Contact CTA + Mobile Hamburger Toggle */}
         <div className="flex items-center gap-2 shrink-0">
+          <ThemeSwitch />
           <LangSwitch />
           <a
             href="#contact"

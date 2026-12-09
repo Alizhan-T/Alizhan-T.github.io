@@ -3,8 +3,15 @@ import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { detectSoftwareGl } from "./glCaps";
 import { buildAmbientParticleField } from "./ambientParticles";
+import { useTheme } from "../theme/ThemeContext";
 
-function ParticleLayerScene({ isSoftwareGl }: { isSoftwareGl: boolean }) {
+function ParticleLayerScene({
+  isSoftwareGl,
+  isLight,
+}: {
+  isSoftwareGl: boolean;
+  isLight: boolean;
+}) {
   const { gl, camera, size, invalidate } = useThree();
   const pointerRef = useRef({ x: 0, y: 0, smoothX: 0, smoothY: 0 });
   const timeAccumRef = useRef(0);
@@ -14,6 +21,11 @@ function ParticleLayerScene({ isSoftwareGl }: { isSoftwareGl: boolean }) {
     [],
   );
   const field = useMemo(() => buildAmbientParticleField(particleCount), [particleCount]);
+
+  useEffect(() => {
+    field.setLightMode(isLight);
+    if (isSoftwareGl) invalidate();
+  }, [field, isLight, isSoftwareGl, invalidate]);
 
   useEffect(() => {
     return () => {
@@ -129,6 +141,8 @@ function ParticleLayerScene({ isSoftwareGl }: { isSoftwareGl: boolean }) {
 }
 
 export default function AmbientCodeParticles() {
+  const { theme } = useTheme();
+  const isLight = theme === "light";
   const [contextLost, setContextLost] = useState(false);
   const [tabHidden, setTabHidden] = useState(
     () => typeof document !== "undefined" && document.hidden,
@@ -174,7 +188,7 @@ export default function AmbientCodeParticles() {
           });
         }}
       >
-        <ParticleLayerScene isSoftwareGl={isSoftwareGl} />
+        <ParticleLayerScene isSoftwareGl={isSoftwareGl} isLight={isLight} />
       </Canvas>
     </div>
   );

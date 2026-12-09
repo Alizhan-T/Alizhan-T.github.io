@@ -2,7 +2,7 @@ export type Lang = "en" | "ru";
 
 export interface Dict {
   skipToContent: string;
-  nav: { hero: string; about: string; stack: string; projects: string; contact: string; getInTouch: string; openMenu: string; closeMenu: string; replay: string; primary: string; mobile: string; language: string };
+  nav: { hero: string; about: string; stack: string; projects: string; contact: string; getInTouch: string; openMenu: string; closeMenu: string; replay: string; primary: string; mobile: string; language: string; themeToLight: string; themeToDark: string };
   intro: { loading: string; skip: string; label: string };
   hero: { kicker: string; lead: string; viewProjects: string; aboutStack: string };
   about: { label: string; title: string; focus: string; repos: string; stars: string; followers: string; p2pTitle: string; p2pText: string; languages: string; live: string; cache: string; snapshot: string; openProfile: string; highlights: string[]; summary: string };
@@ -14,7 +14,7 @@ export interface Dict {
 export const DICT: Record<Lang, Dict> = {
   en: {
     skipToContent: "Skip to content",
-    nav: { hero: "Hero", about: "About", stack: "Stack", projects: "Projects", contact: "Contact", getInTouch: "Get in Touch", openMenu: "Open menu", closeMenu: "Close menu", replay: "Replay Intro", primary: "Primary navigation", mobile: "Mobile navigation", language: "Language" },
+    nav: { hero: "Hero", about: "About", stack: "Stack", projects: "Projects", contact: "Contact", getInTouch: "Get in Touch", openMenu: "Open menu", closeMenu: "Close menu", replay: "Replay Intro", primary: "Primary navigation", mobile: "Mobile navigation", language: "Language", themeToLight: "Switch to light theme", themeToDark: "Switch to dark theme" },
     intro: { loading: "LOADING", skip: "SKIP", label: "Intro animation" },
     hero: { kicker: "iOS, Full-Stack & Web3 Engineer · Astana, KZ", lead: "", viewProjects: "View Projects", aboutStack: "About & Stack" },
     about: { label: "01. About", title: "About & Experience", focus: "Engineering Focus", repos: "Repositories", stars: "Total Stars", followers: "Followers", p2pTitle: "P2P Trading & Crypto", p2pText: "Hands-on experience in P2P crypto markets and USDT liquidity operations — focused on operational discipline, market analytics, and risk management.", languages: "Repository Languages", live: "GitHub API", cache: "GitHub Cached", snapshot: "Synced Snapshot", openProfile: "Open GitHub profile", highlights: [], summary: "" },
@@ -24,7 +24,7 @@ export const DICT: Record<Lang, Dict> = {
   },
   ru: {
     skipToContent: "Перейти к содержимому",
-    nav: { hero: "Главная", about: "Обо мне", stack: "Стек", projects: "Проекты", contact: "Контакты", getInTouch: "Связаться", openMenu: "Открыть меню", closeMenu: "Закрыть меню", replay: "Повторить интро", primary: "Основная навигация", mobile: "Мобильная навигация", language: "Язык" },
+    nav: { hero: "Главная", about: "Обо мне", stack: "Стек", projects: "Проекты", contact: "Контакты", getInTouch: "Связаться", openMenu: "Открыть меню", closeMenu: "Закрыть меню", replay: "Повторить интро", primary: "Основная навигация", mobile: "Мобильная навигация", language: "Язык", themeToLight: "Включить светлую тему", themeToDark: "Включить тёмную тему" },
     intro: { loading: "ЗАГРУЗКА", skip: "ПРОПУСТИТЬ", label: "Анимация-интро" },
     hero: { kicker: "iOS, Full-Stack и Web3 инженер · Астана, KZ", lead: "iOS и Full-Stack разработка · создаю ИИ-инструменты и нативные приложения", viewProjects: "Смотреть проекты", aboutStack: "Обо мне и стек" },
     about: { label: "01. Обо мне", title: "Обо мне и опыт", focus: "Чем занимаюсь", repos: "Репозитории", stars: "Звёзды", followers: "Подписчики", p2pTitle: "P2P-трейдинг и крипто", p2pText: "Практический опыт на P2P-рынках криптовалют и операциях с ликвидностью USDT: операционная дисциплина, рыночная аналитика и управление рисками.", languages: "Языки в репозиториях", live: "GitHub API", cache: "Кэш GitHub", snapshot: "Сохранённый снимок", openProfile: "Открыть профиль GitHub", summary: "iOS и Full-Stack разработка · создаю ИИ-инструменты и нативные приложения", highlights: ["Нативная iOS-разработка (SwiftUI, MVVM, Core Data, MapKit, AVPlayer)", "Кроссплатформенная мобильная разработка (Flutter/Dart) и full-stack веб (TypeScript, React, Node.js, Three.js)", "Пайплайны компьютерного зрения (YOLOv8, FastAPI) и Web3-смарт-контракты (Solidity)", "Упор на плавные 60 FPS, чистую архитектуру и визуальную точность"] },

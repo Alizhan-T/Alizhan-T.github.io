@@ -12,6 +12,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { TechIcon } from "./TechIcons";
 import { useLang } from "../../i18n/LangContext";
+import { useTheme } from "../../theme/ThemeContext";
 import {
   DEFAULT_ACTIVE_STACK_INDEX,
   DESKTOP_ORBIT_CONFIG,
@@ -46,6 +47,10 @@ interface StackSectionProps {
 
 export function StackSection(_props: StackSectionProps) {
   const { t } = useLang();
+  const { theme } = useTheme();
+  const isLight = theme === "light";
+  const isLightRef = useRef(isLight);
+  isLightRef.current = isLight;
   const roleOf = (card: { id: string; role: string }) => t.stack.roles[card.id] ?? card.role;
   const sectionRef = useRef<HTMLElement | null>(null);
   const cardRefs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -110,7 +115,9 @@ export function StackSection(_props: StackSectionProps) {
       const pose = computeOrbitPose(i, CARD_COUNT, phase, config, cardTilt);
 
       el.style.transform = `translate3d(${pose.x}px, ${pose.y}px, ${pose.z}px) rotateY(${pose.rotateY}deg) rotateX(${pose.rotateX}deg) scale(${pose.scale})`;
-      el.style.filter = `brightness(${pose.brightness})`;
+      el.style.filter = isLightRef.current
+        ? `brightness(${0.94 + pose.brightness * 0.06})`
+        : `brightness(${pose.brightness})`;
       el.style.opacity = String(pose.opacity);
       el.style.pointerEvents = pose.opacity < 0.15 ? "none" : "auto";
       el.style.zIndex = String(pose.zIndex);
@@ -204,6 +211,11 @@ export function StackSection(_props: StackSectionProps) {
       window.removeEventListener("resize", handleResize);
     };
   }, [renderOrbitFrame]);
+
+  // Repaint card filters immediately on theme switch even if orbit is paused
+  useEffect(() => {
+    renderOrbitFrame();
+  }, [isLight, renderOrbitFrame]);
 
   // Keep header always visible (avoids invisible section headers when jumping directly via anchor scroll)
 
@@ -336,23 +348,35 @@ export function StackSection(_props: StackSectionProps) {
       className="relative flex min-h-[78vh] flex-col items-center justify-center py-20 sm:min-h-[88vh] sm:py-28"
     >
       <div className="mx-auto flex w-full max-w-[1320px] flex-col items-center px-3 sm:px-6 lg:px-8">
-        {/* Dark glass showcase backdrop isolating the 3D orbital carousel cleanly from background code */}
+        {/* Showcase backdrop isolating the 3D orbital carousel cleanly from background code */}
         <div
           data-testid="stack-glass-backdrop"
-          className="flex w-full flex-col items-center overflow-hidden rounded-3xl border border-white/10 bg-[#05080F]/90 px-4 py-10 shadow-2xl backdrop-blur-xl sm:px-8 sm:py-12"
+          className={`flex w-full flex-col items-center overflow-hidden rounded-3xl border px-4 py-10 backdrop-blur-xl transition-colors duration-300 sm:px-8 sm:py-12 ${
+            isLight
+              ? "border-slate-900/10 bg-white/88 shadow-[0_24px_64px_rgba(15,23,42,0.08)]"
+              : "border-white/10 bg-[#05080F]/90 shadow-2xl"
+          }`}
         >
           {/* Centered Header: T E C H   S T A C K with thin flanking hairlines */}
           <div className="stack-header-reveal mb-4 flex w-full max-w-2xl items-center justify-center gap-4 sm:mb-6 sm:gap-6">
             <span
               aria-hidden="true"
-              className="h-px flex-1 bg-gradient-to-r from-transparent via-white/25 to-white/40"
+              className={`h-px flex-1 bg-gradient-to-r from-transparent ${
+                isLight ? "via-slate-900/15 to-slate-900/30" : "via-white/25 to-white/40"
+              }`}
             />
-            <h2 className="font-mono text-xs font-medium uppercase tracking-[0.34em] text-slate-100 whitespace-nowrap sm:text-sm sm:tracking-[0.58em]">
+            <h2
+              className={`font-mono text-xs font-medium uppercase tracking-[0.34em] whitespace-nowrap sm:text-sm sm:tracking-[0.58em] ${
+                isLight ? "text-slate-900" : "text-slate-100"
+              }`}
+            >
               TECH STACK
             </h2>
             <span
               aria-hidden="true"
-              className="h-px flex-1 bg-gradient-to-l from-transparent via-white/25 to-white/40"
+              className={`h-px flex-1 bg-gradient-to-l from-transparent ${
+                isLight ? "via-slate-900/15 to-slate-900/30" : "via-white/25 to-white/40"
+              }`}
             />
           </div>
 
@@ -396,13 +420,21 @@ export function StackSection(_props: StackSectionProps) {
                   onClick={() => handleCardClick(index)}
                   style={{
                     borderColor: isFront
-                      ? `rgba(${card.glowRgb}, 0.85)`
-                      : "rgba(255, 255, 255, 0.16)",
+                      ? `rgba(${card.glowRgb}, ${isLight ? 0.75 : 0.85})`
+                      : isLight
+                        ? "rgba(15, 23, 42, 0.1)"
+                        : "rgba(255, 255, 255, 0.16)",
                     boxShadow: isFront
-                      ? `0 0 28px rgba(${card.glowRgb}, 0.44), 0 0 64px rgba(${card.glowRgb}, 0.22), inset 0 1px 0 rgba(255,255,255,0.24)`
-                      : "0 18px 38px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255,255,255,0.06)",
+                      ? isLight
+                        ? `0 18px 42px rgba(${card.glowRgb}, 0.24), 0 6px 18px rgba(15, 23, 42, 0.08)`
+                        : `0 0 28px rgba(${card.glowRgb}, 0.44), 0 0 64px rgba(${card.glowRgb}, 0.22), inset 0 1px 0 rgba(255,255,255,0.24)`
+                      : isLight
+                        ? "0 12px 28px rgba(15, 23, 42, 0.08)"
+                        : "0 18px 38px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255,255,255,0.06)",
                   }}
-                  className="preserve-3d group absolute flex h-[240px] w-[148px] cursor-pointer select-none flex-col items-center justify-between overflow-hidden rounded-2xl border border-white/15 bg-[#0B101B] p-5 text-center transition-[border-color,box-shadow] duration-500 ease-out pointer-events-auto focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#38BDF8] md:h-[300px] md:w-[180px] md:p-6"
+                  className={`preserve-3d group absolute flex h-[240px] w-[148px] cursor-pointer select-none flex-col items-center justify-between overflow-hidden rounded-2xl border p-5 text-center transition-[border-color,box-shadow,background-color] duration-500 ease-out pointer-events-auto focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#38BDF8] md:h-[300px] md:w-[180px] md:p-6 ${
+                    isLight ? "bg-white" : "border-white/15 bg-[#0B101B]"
+                  }`}
                 >
                   {/* Dynamic specular cursor sheen on front card */}
                   <div
@@ -470,7 +502,13 @@ export function StackSection(_props: StackSectionProps) {
                   <div className="relative z-10 mb-1 flex flex-col items-center gap-1.5">
                     <span
                       className={`font-display text-base font-bold tracking-wide transition-colors duration-300 md:text-xl ${
-                        isFront ? "text-white" : "text-white/85"
+                        isLight
+                          ? isFront
+                            ? "text-slate-900"
+                            : "text-slate-700"
+                          : isFront
+                            ? "text-white"
+                            : "text-white/85"
                       }`}
                     >
                       {card.name}
@@ -478,7 +516,13 @@ export function StackSection(_props: StackSectionProps) {
                     <span
                       className="font-mono text-[11px] font-medium uppercase tracking-widest transition-colors duration-300 md:text-xs"
                       style={{
-                        color: isFront ? card.borderHex : "#CBD5E1",
+                        color: isLight
+                          ? isFront
+                            ? "#0052A5"
+                            : "#475569"
+                          : isFront
+                            ? card.borderHex
+                            : "#CBD5E1",
                       }}
                     >
                       {roleOf(card)}
@@ -490,11 +534,15 @@ export function StackSection(_props: StackSectionProps) {
             {/* Soft edge fade masks on mobile so flanking cards dissolve smoothly instead of hard-clipping */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 left-0 z-[110] w-8 bg-gradient-to-r from-[#05080F] to-transparent sm:hidden"
+              className={`pointer-events-none absolute inset-y-0 left-0 z-[110] w-8 bg-gradient-to-r to-transparent sm:hidden ${
+                isLight ? "from-white" : "from-[#05080F]"
+              }`}
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 right-0 z-[110] w-8 bg-gradient-to-l from-[#05080F] to-transparent sm:hidden"
+              className={`pointer-events-none absolute inset-y-0 right-0 z-[110] w-8 bg-gradient-to-l to-transparent sm:hidden ${
+                isLight ? "from-white" : "from-[#05080F]"
+              }`}
             />
           </div>
 
@@ -537,10 +585,16 @@ export function StackSection(_props: StackSectionProps) {
                       style={{
                         width: isFront ? "24px" : "8px",
                         backgroundColor: isFront
-                          ? card.borderHex
-                          : "rgba(255, 255, 255, 0.22)",
+                          ? isLight
+                            ? "#0052A5"
+                            : card.borderHex
+                          : isLight
+                            ? "rgba(15, 23, 42, 0.18)"
+                            : "rgba(255, 255, 255, 0.22)",
                         boxShadow: isFront
-                          ? `0 0 10px rgba(${card.glowRgb}, 0.85)`
+                          ? isLight
+                            ? "0 0 8px rgba(0, 82, 165, 0.35)"
+                            : `0 0 10px rgba(${card.glowRgb}, 0.85)`
                           : "none",
                       }}
                     />
