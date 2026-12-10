@@ -168,6 +168,18 @@ html.gpu-blur .m5-bar {
   );
 }
 
+/* Suppress iOS Safari / WebKit native Play overlay on paused or buffering background video */
+.m5-intro-video::-webkit-media-controls,
+.m5-intro-video::-webkit-media-controls-enclosure,
+.m5-intro-video::-webkit-media-controls-panel,
+.m5-intro-video::-webkit-media-controls-play-button,
+.m5-intro-video::-webkit-media-controls-start-playback-button {
+  display: none !important;
+  opacity: 0 !important;
+  -webkit-appearance: none !important;
+  pointer-events: none !important;
+}
+
 /* 3D Coverflow helper ensuring children preserve 3D transform space */
 .preserve-3d {
   transform-style: preserve-3d;
