@@ -35,7 +35,11 @@ export function IntroVideoOverlay({
     playingRef.current = true;
     setVideoPlaying(true);
   }, []);
-  const { src: videoSrc, poster: videoPoster } = useMemo(
+  const {
+    src: videoSrc,
+    webm: webmSrc,
+    poster: videoPoster,
+  } = useMemo(
     () => pickIntroMedia(theme),
     // Lock chosen video variant per mount / replayKey so theme stays synced cleanly
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -165,8 +169,8 @@ export function IntroVideoOverlay({
         className="pointer-events-none absolute inset-0 h-full w-full object-cover"
       />
       <video
+        key={`${replayKey}-${theme}`}
         ref={videoRef}
-        src={videoSrc}
         autoPlay
         muted
         playsInline
@@ -191,7 +195,10 @@ export function IntroVideoOverlay({
         className={`m5-intro-video pointer-events-none relative h-full w-full object-cover ${
           videoPlaying ? "opacity-100" : "opacity-0"
         }`}
-      />
+      >
+        <source src={webmSrc} type="video/webm" />
+        <source src={videoSrc} type="video/mp4" onError={requestFadeOnce} />
+      </video>
       <div
         aria-hidden="true"
         className={`pointer-events-none absolute inset-0 ${

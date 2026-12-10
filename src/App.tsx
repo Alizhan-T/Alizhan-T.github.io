@@ -38,7 +38,15 @@ function resolveInitialIntroPhase(): IntroPhase {
     return "done";
   }
 
-  // The intro plays automatically on every visit and refresh (use ?skipIntro=1 to bypass).
+  // Play the BMW intro once per browser session so F5 reloads open the portfolio immediately
+  try {
+    if (window.sessionStorage.getItem(INTRO_SEEN_STORAGE_KEY) === "1") {
+      return "done";
+    }
+  } catch {
+    // Ignore restricted sessionStorage contexts
+  }
+
   return "playing";
 }
 

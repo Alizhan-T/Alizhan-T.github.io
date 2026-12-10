@@ -36,7 +36,11 @@
           document.documentElement.classList.remove("light");
           document.documentElement.classList.add("dark");
         }
-        var skipIntro = /[?&](skipIntro|autostart)=1/.test(location.search);
+        var forceIntro = /[?&]intro=1/.test(location.search);
+        var skipIntro =
+          !forceIntro &&
+          (/[?&](skipIntro|autostart)=1/.test(location.search) ||
+            sessionStorage.getItem("m5_f90_intro_seen") === "1");
         if (!skipIntro) {
           var portrait = window.innerHeight > window.innerWidth;
           var base = portrait ? "/videos/m5-mobile" : "/videos/m5-desktop";
