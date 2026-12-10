@@ -351,7 +351,7 @@ export function StackSection(_props: StackSectionProps) {
         {/* Showcase backdrop isolating the 3D orbital carousel cleanly from background code */}
         <div
           data-testid="stack-glass-backdrop"
-          className={`flex w-full flex-col items-center overflow-hidden rounded-3xl border px-4 py-10 backdrop-blur-xl transition-colors duration-300 sm:px-8 sm:py-12 ${
+          className={`flex w-full flex-col items-center overflow-hidden rounded-3xl border px-4 py-10 transition-colors duration-300 sm:px-8 sm:py-12 ${
             isLight
               ? "border-stone-900/10 bg-[#FAF8F3]/92 shadow-[0_24px_64px_rgba(28,25,23,0.08)]"
               : "border-white/10 bg-[#05080F]/90 shadow-2xl"

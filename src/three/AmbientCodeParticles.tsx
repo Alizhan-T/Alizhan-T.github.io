@@ -20,7 +20,7 @@ function ParticleLayerScene({
     () => typeof window !== "undefined" && window.innerWidth < 768,
     [],
   );
-  const particleCount = isMobileInit ? 750 : 1600;
+  const particleCount = isMobileInit ? 620 : 1250;
   const field = useMemo(
     () => buildAmbientParticleField(particleCount, isMobileInit),
     [particleCount, isMobileInit],
@@ -172,11 +172,14 @@ export default function AmbientCodeParticles() {
     >
       <Canvas
         frameloop={isSoftwareGl || tabHidden ? "demand" : "always"}
-        dpr={isSoftwareGl ? 1 : isMobile ? [1, 1.5] : [1, 2]}
+        dpr={isSoftwareGl ? 1 : isMobile ? [1, 1.35] : [1, 1.5]}
         camera={{ position: [0, 0, 7.2], fov: 48, near: 0.1, far: 45 }}
         gl={{
           alpha: true,
-          antialias: true,
+          // Glyph edges come from the texture alpha, so MSAA only burned fill-rate
+          antialias: false,
+          stencil: false,
+          depth: false,
           powerPreference: "high-performance",
         }}
         onCreated={({ gl }) => {

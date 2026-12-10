@@ -55,10 +55,9 @@
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
+/* No backdrop-filter over the live WebGL layer: re-blurring every card 60x/s caused scroll jank */
 html.gpu-blur .m5-card {
-  background: rgba(8, 12, 20, 0.84);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(8, 12, 20, 0.9);
 }
 
 @media (max-width: 767px) {
@@ -80,7 +79,7 @@ html.gpu-blur .m5-card {
 
 @media (min-width: 768px) {
   html.gpu-blur .m5-card {
-    background: rgba(11, 15, 23, 0.72);
+    background: rgba(11, 15, 23, 0.88);
   }
 }
 
@@ -138,9 +137,9 @@ html.gpu-blur .m5-card {
 }
 
 html.gpu-blur .m5-bar {
-  background: rgba(4, 6, 10, 0.74);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(4, 6, 10, 0.8);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
 /* Hide scrollbars cleanly for horizontal touch tab bars */
@@ -230,9 +229,9 @@ html.light .m5-bar {
   box-shadow: 0 4px 20px rgba(28, 25, 23, 0.05);
 }
 html.light.gpu-blur .m5-bar {
-  background: rgba(250, 248, 243, 0.82) !important;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: rgba(250, 248, 243, 0.86) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
 html.light .m5-card,
