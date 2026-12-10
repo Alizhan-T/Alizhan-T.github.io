@@ -247,7 +247,7 @@ export default function AmbientCodeParticles() {
       antialias: false,
       depth: false,
       stencil: false,
-      premultipliedAlpha: false,
+      premultipliedAlpha: true,
       powerPreference: "high-performance",
     };
 
@@ -444,14 +444,14 @@ export default function AmbientCodeParticles() {
       if (isLight) {
         gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       } else {
-        gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+        gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       }
 
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.uniformMatrix4fv(uModelView, false, viewMat);
       gl.uniform1f(uTime, timeAccum);
       gl.uniform1f(uSizeScale, isMob ? 0.86 : 1.0);
-      gl.uniform1f(uOpacity, isMob ? 0.62 : 0.56);
+      gl.uniform1f(uOpacity, isMob ? 0.68 : 0.62);
       gl.uniform1f(uMouseReact, isMob ? 0.25 : 1.0);
       gl.uniform2f(uPointer, pointer.smoothX, pointer.smoothY);
       gl.uniform1f(uLightMode, isLight ? 1.0 : 0.0);
