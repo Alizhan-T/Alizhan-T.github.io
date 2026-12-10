@@ -31,9 +31,27 @@
     <title>Alizhan Toleukhan — iOS &amp; Full-Stack Engineer</title>
     <script>
       try {
-        if (localStorage.getItem("portfolio_theme") === "dark") {
+        var isDark = localStorage.getItem("portfolio_theme") === "dark";
+        if (isDark) {
           document.documentElement.classList.remove("light");
           document.documentElement.classList.add("dark");
+        }
+        var skipIntro = /[?&](skipIntro|autostart)=1/.test(location.search);
+        if (!skipIntro) {
+          var portrait = window.innerHeight > window.innerWidth;
+          var base = portrait ? "/videos/m5-mobile" : "/videos/m5-desktop";
+          var suffix = isDark ? "" : "-light";
+          var plPoster = document.createElement("link");
+          plPoster.rel = "preload";
+          plPoster.as = "image";
+          plPoster.href = base + suffix + "-poster.jpg";
+          document.head.appendChild(plPoster);
+          var plVid = document.createElement("link");
+          plVid.rel = "preload";
+          plVid.as = "fetch";
+          plVid.crossOrigin = "anonymous";
+          plVid.href = base + suffix + ".mp4";
+          document.head.appendChild(plVid);
         }
       } catch (e) {}
     </script>

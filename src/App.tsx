@@ -58,6 +58,7 @@ export default function App() {
   const { t } = useLang();
   const lenisRef = useRef<Lenis | null>(null);
   const fadeTimerRef = useRef<number | null>(null);
+  const githubRequestedRef = useRef(false);
 
   const [introPhase, setIntroPhase] = useState<IntroPhase>(() =>
     resolveInitialIntroPhase(),
@@ -85,9 +86,11 @@ export default function App() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [introPhase]);
 
-  // Start the WebGL code background once the intro hands over (and keep it afterwards)
+  // Start the 3D WebGL code background strictly AFTER the intro fade completes so Three.js never competes with video dissolve
   useEffect(() => {
-    if (introPhase !== "playing") setAmbientOn(true);
+    if (introPhase !== "done") return;
+    const id = window.setTimeout(() => setAmbientOn(true), 120);
+    return () => window.clearTimeout(id);
   }, [introPhase]);
 
   // Detect GPU vs software WebGL once for surface styling
@@ -95,8 +98,10 @@ export default function App() {
     applyGpuSurfaceClass();
   }, []);
 
-  // Load live GitHub profile + README.md + repositories (with localStorage cache & fallback)
+  // Load live GitHub profile + README.md + repositories once the intro hands over so GitHub API never steals bandwidth from the intro video
   useEffect(() => {
+    if (introPhase === "playing" || githubRequestedRef.current) return;
+    githubRequestedRef.current = true;
     let active = true;
     loadGitHubPortfolio()
       .then((data) => {
@@ -108,7 +113,7 @@ export default function App() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [introPhase]);
 
   // Lock page scroll while intro is playing or an overlay modal/palette is open
   const scrollLocked =

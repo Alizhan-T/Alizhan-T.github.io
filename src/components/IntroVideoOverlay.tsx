@@ -27,7 +27,14 @@ export function IntroVideoOverlay({
   const isLight = theme === "light";
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const fadeRequestedRef = useRef(false);
+  const playingRef = useRef(false);
   const [videoPlaying, setVideoPlaying] = useState(false);
+
+  const markPlaying = useCallback(() => {
+    if (playingRef.current) return;
+    playingRef.current = true;
+    setVideoPlaying(true);
+  }, []);
   const { src: videoSrc, poster: videoPoster } = useMemo(
     () => pickIntroMedia(theme),
     // Lock chosen video variant per mount / replayKey so theme stays synced cleanly
@@ -43,6 +50,7 @@ export function IntroVideoOverlay({
 
   useEffect(() => {
     fadeRequestedRef.current = false;
+    playingRef.current = false;
     setVideoPlaying(false);
     const video = videoRef.current;
     if (!video) return;
@@ -102,7 +110,7 @@ export function IntroVideoOverlay({
     const watch = () => {
       if (fadeRequestedRef.current) return;
       if (video.currentTime > 0.02 && !video.paused) {
-        setVideoPlaying(true);
+        markPlaying();
       }
       if (hasReachedIntroEnd(video.currentTime, video.duration, INTRO_END_TIME)) {
         requestFadeOnce();
@@ -118,7 +126,7 @@ export function IntroVideoOverlay({
       window.cancelAnimationFrame(rafId);
       video.pause();
     };
-  }, [replayKey, requestFadeOnce]);
+  }, [replayKey, requestFadeOnce, markPlaying]);
 
   const handleLoadedMetadata = () => {
     const video = videoRef.current;
@@ -159,6 +167,7 @@ export function IntroVideoOverlay({
       <video
         ref={videoRef}
         src={videoSrc}
+        crossOrigin="anonymous"
         autoPlay
         muted
         playsInline
@@ -168,11 +177,11 @@ export function IntroVideoOverlay({
         loop={false}
         preload="auto"
         onLoadedMetadata={handleLoadedMetadata}
-        onPlaying={() => setVideoPlaying(true)}
+        onPlaying={markPlaying}
         onTimeUpdate={(e) => {
           const el = e.currentTarget;
           if (el.currentTime > 0.02 && !el.paused) {
-            setVideoPlaying(true);
+            markPlaying();
           }
           if (hasReachedIntroEnd(el.currentTime, el.duration, INTRO_END_TIME)) {
             requestFadeOnce();
