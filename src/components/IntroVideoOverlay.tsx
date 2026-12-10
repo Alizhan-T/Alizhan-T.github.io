@@ -167,7 +167,6 @@ export function IntroVideoOverlay({
       <video
         ref={videoRef}
         src={videoSrc}
-        crossOrigin="anonymous"
         autoPlay
         muted
         playsInline
