@@ -7,8 +7,6 @@ import {
   type MouseEvent,
   type TouchEvent,
 } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { TechIcon } from "./TechIcons";
 import { useLang } from "../../i18n/LangContext";
@@ -28,8 +26,6 @@ import {
   type CardTilt,
   type OrbitConfig,
 } from "./stackCoverflowMath";
-
-gsap.registerPlugin(ScrollTrigger);
 
 // Calm, luxurious orbital speed (~24s per full 6-card revolution, ~4s per tech card)
 const AUTO_ORBIT_SPEED_RAD_PER_SEC = -0.26;
@@ -131,15 +127,35 @@ export function StackSection(_props: StackSectionProps) {
     ).matches;
 
     let inView = true;
+    let rafId = 0;
+    let disposed = false;
+    let lastTime = performance.now();
+
     const sectionEl = sectionRef.current;
     let io: IntersectionObserver | null = null;
+
+    const startLoop = () => {
+      if (disposed || rafId || !inView || document.hidden) return;
+      lastTime = performance.now();
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    const stopLoop = () => {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
     if (sectionEl && typeof IntersectionObserver !== "undefined") {
       io = new IntersectionObserver(
         (entries) => {
           inView = entries.some((e) => e.isIntersecting);
           if (inView) {
-            lastTime = performance.now();
             renderOrbitFrame();
+            startLoop();
+          } else {
+            stopLoop();
           }
         },
         { rootMargin: "160px 0px" },
@@ -151,22 +167,26 @@ export function StackSection(_props: StackSectionProps) {
       orbitConfigRef.current = resolveOrbitConfig(window.innerWidth);
       renderOrbitFrame();
     };
+    const handleVisibility = () => {
+      if (document.hidden) stopLoop();
+      else startLoop();
+    };
     window.addEventListener("resize", handleResize, { passive: true });
+    document.addEventListener("visibilitychange", handleVisibility);
 
     // Paint initial pose immediately
     renderOrbitFrame();
 
-    let lastTime = performance.now();
+    const tick = (now: number) => {
+      rafId = 0;
+      if (disposed || document.hidden || !inView) return;
 
-    const tick = () => {
-      if (document.hidden || !inView) return;
-
-      const now = performance.now();
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now;
 
       if (isDraggingRef.current) {
         renderOrbitFrame();
+        rafId = window.requestAnimationFrame(tick);
         return;
       }
 
@@ -202,13 +222,17 @@ export function StackSection(_props: StackSectionProps) {
       if (moved || tiltActive) {
         renderOrbitFrame();
       }
+
+      rafId = window.requestAnimationFrame(tick);
     };
 
-    gsap.ticker.add(tick);
+    startLoop();
     return () => {
+      disposed = true;
+      stopLoop();
       io?.disconnect();
-      gsap.ticker.remove(tick);
       window.removeEventListener("resize", handleResize);
+      document.removeEventListener("visibilitychange", handleVisibility);
     };
   }, [renderOrbitFrame]);
 

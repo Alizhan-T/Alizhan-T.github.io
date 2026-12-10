@@ -1,8 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { RotateCcw } from "lucide-react";
 import { applyGpuSurfaceClass } from "./three/glCaps";
 import { useLang } from "./i18n/LangContext";
@@ -30,8 +28,6 @@ const AmbientCodeParticles = lazy(() => import("./three/AmbientCodeParticles"));
 const StackSection = lazy(() =>
   import("./components/sections/StackSection").then((m) => ({ default: m.StackSection })),
 );
-
-gsap.registerPlugin(ScrollTrigger);
 
 type IntroPhase = "playing" | "fading" | "done";
 
@@ -237,17 +233,17 @@ export default function App() {
       }
     };
 
+    let lenisRaf = 0;
     const tick = (time: number) => {
-      lenis?.raf(time * 1000);
+      lenis?.raf(time);
+      lenisRaf = window.requestAnimationFrame(tick);
     };
 
     if (lenis) {
       lenis.on("scroll", () => {
-        ScrollTrigger.update();
         scheduleNavUpdate();
       });
-      gsap.ticker.add(tick);
-      gsap.ticker.lagSmoothing(500, 33);
+      lenisRaf = window.requestAnimationFrame(tick);
     } else {
       window.addEventListener("scroll", scheduleNavUpdate, { passive: true });
     }
@@ -260,7 +256,6 @@ export default function App() {
 
     const ro = new ResizeObserver(() => {
       lenis?.resize();
-      ScrollTrigger.refresh();
       measureSections();
       scheduleNavUpdate();
     });
@@ -273,9 +268,9 @@ export default function App() {
     return () => {
       ro.disconnect();
       if (navRaf) cancelAnimationFrame(navRaf);
+      if (lenisRaf) cancelAnimationFrame(lenisRaf);
       window.removeEventListener("resize", onResize);
       if (lenis) {
-        gsap.ticker.remove(tick);
         lenis.destroy();
       } else {
         window.removeEventListener("scroll", scheduleNavUpdate);
@@ -364,9 +359,13 @@ export default function App() {
 
         <AboutSection data={githubData} loading={githubLoading} />
 
-        <Suspense fallback={<section id="stack" aria-hidden="true" className="min-h-[78vh] sm:min-h-[88vh]" />}>
-          <StackSection readmeSkills={githubData.readme.skills} />
-        </Suspense>
+        {introPhase !== "playing" ? (
+          <Suspense fallback={<section id="stack" aria-hidden="true" className="min-h-[78vh] sm:min-h-[88vh]" />}>
+            <StackSection readmeSkills={githubData.readme.skills} />
+          </Suspense>
+        ) : (
+          <section id="stack" aria-hidden="true" className="min-h-[78vh] sm:min-h-[88vh]" />
+        )}
 
         <ProjectsSection
           projects={githubData.projects}
