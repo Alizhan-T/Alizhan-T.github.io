@@ -22,9 +22,9 @@ import { HeroSection } from "./components/sections/HeroSection";
 import { AboutSection } from "./components/sections/AboutSection";
 import { ProjectsSection } from "./components/sections/ProjectsSection";
 import { ContactSection } from "./components/sections/ContactSection";
+import AmbientCodeParticles from "./three/AmbientCodeParticles";
 
-// Heavy parts load on demand: WebGL code background after the intro, Tech Stack carousel when needed
-const AmbientCodeParticles = lazy(() => import("./three/AmbientCodeParticles"));
+// Tech Stack carousel loads on demand once the intro hands over
 const StackSection = lazy(() =>
   import("./components/sections/StackSection").then((m) => ({ default: m.StackSection })),
 );
@@ -60,7 +60,6 @@ export default function App() {
     resolveInitialIntroPhase(),
   );
   const [replayKey, setReplayKey] = useState(0);
-  const [ambientOn, setAmbientOn] = useState(false);
   const [activeSection, setActiveSection] = useState<string>("hero");
   const [githubData, setGithubData] = useState<GitHubPortfolioData>(() =>
     createFallbackPortfolioData(),
@@ -82,11 +81,12 @@ export default function App() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [introPhase]);
 
-  // Start the 3D WebGL code background strictly AFTER the intro fade completes so Three.js never competes with video dissolve
+  // Mount our ultra-light (~4 KB) native WebGL2 code background the instant the intro starts dissolving so it reveals seamlessly underneath with zero pop-in
+  const [ambientOn, setAmbientOn] = useState(
+    () => resolveInitialIntroPhase() !== "playing",
+  );
   useEffect(() => {
-    if (introPhase !== "done") return;
-    const id = window.setTimeout(() => setAmbientOn(true), 120);
-    return () => window.clearTimeout(id);
+    if (introPhase !== "playing") setAmbientOn(true);
   }, [introPhase]);
 
   // Detect GPU vs software WebGL once for surface styling
@@ -311,12 +311,8 @@ export default function App() {
       >
         {t.skipToContent}
       </a>
-      {/* Persistent Crisp Code-Line Background Layer (always above #04060A, below z-10 content cards) */}
-      {ambientOn && (
-        <Suspense fallback={null}>
-          <AmbientCodeParticles />
-        </Suspense>
-      )}
+      {/* Persistent Crisp Code-Line Background Layer (always beneath z-10 content cards) */}
+      {ambientOn && <AmbientCodeParticles />}
 
       {/* Fullscreen Short Video Intro Overlay (pure quality on #000000, unmounts completely after 500ms fade) */}
       {introMounted && (
