@@ -5,8 +5,12 @@ import {
   INTRO_END_TIME,
   INTRO_PLAYBACK_RATE,
   INTRO_START_TIME,
+  INTRO_STALL_TIMEOUT_MS,
   hasReachedIntroEnd,
+  introSourceForTier,
   pickIntroMedia,
+  pickIntroTier,
+  type IntroTier,
 } from "./introTiming";
 
 export { INTRO_START_TIME, INTRO_END_TIME, INTRO_PLAYBACK_RATE };
@@ -29,6 +33,8 @@ export function IntroVideoOverlay({
   const fadeRequestedRef = useRef(false);
   const playingRef = useRef(false);
   const [videoPlaying, setVideoPlaying] = useState(false);
+  // Chosen per device so weak phones get a light 720p30 file and strong ones the 1080p60 master
+  const [tier, setTier] = useState<IntroTier | null>(null);
 
   const markPlaying = useCallback(() => {
     if (playingRef.current) return;
@@ -52,12 +58,40 @@ export function IntroVideoOverlay({
     onBeginFade();
   }, [onBeginFade]);
 
+  const source = tier ? introSourceForTier(tier, { src: videoSrc, webm: webmSrc }) : null;
+
+  // Decide the quality tier once per (re)play
+  useEffect(() => {
+    let active = true;
+    setTier(null);
+    pickIntroTier().then((picked) => {
+      if (active) setTier(picked);
+    });
+    return () => {
+      active = false;
+    };
+  }, [replayKey]);
+
+  // Slow link / data saver: open the page right away instead of a half-loaded video
+  useEffect(() => {
+    if (tier === "skip") requestFadeOnce();
+  }, [tier, requestFadeOnce]);
+
+  // Never let a decode error, blocked autoplay or slow network trap the visitor
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      const video = videoRef.current;
+      if (!video || video.currentTime < 0.05) requestFadeOnce();
+    }, 3200);
+    return () => window.clearTimeout(id);
+  }, [replayKey, requestFadeOnce]);
+
   useEffect(() => {
     fadeRequestedRef.current = false;
     playingRef.current = false;
     setVideoPlaying(false);
     const video = videoRef.current;
-    if (!video) return;
+    if (!video || !source) return;
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const rate = reduced ? 1.45 : INTRO_PLAYBACK_RATE;
@@ -110,11 +144,24 @@ export function IntroVideoOverlay({
       }
     }, 2600);
 
+    // Mid-play stall watchdog: if frames stop advancing (buffering on a weak link,
+    // decoder hiccup on an old phone), dissolve into the page instead of freezing
+    let lastTime = -1;
+    let lastProgressAt = performance.now();
+
     let rafId = 0;
     const watch = () => {
       if (fadeRequestedRef.current) return;
       if (video.currentTime > 0.02 && !video.paused) {
         markPlaying();
+      }
+      const now = performance.now();
+      if (video.currentTime !== lastTime) {
+        lastTime = video.currentTime;
+        lastProgressAt = now;
+      } else if (playingRef.current && now - lastProgressAt > INTRO_STALL_TIMEOUT_MS) {
+        requestFadeOnce();
+        return;
       }
       if (hasReachedIntroEnd(video.currentTime, video.duration, INTRO_END_TIME)) {
         requestFadeOnce();
@@ -130,7 +177,8 @@ export function IntroVideoOverlay({
       window.cancelAnimationFrame(rafId);
       video.pause();
     };
-  }, [replayKey, requestFadeOnce, markPlaying]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [replayKey, source?.url, requestFadeOnce, markPlaying]);
 
   const handleLoadedMetadata = () => {
     const video = videoRef.current;
@@ -168,37 +216,38 @@ export function IntroVideoOverlay({
         decoding="async"
         className="pointer-events-none absolute inset-0 h-full w-full object-cover"
       />
-      <video
-        key={`${replayKey}-${theme}`}
-        ref={videoRef}
-        autoPlay
-        muted
-        playsInline
-        controls={false}
-        disablePictureInPicture
-        disableRemotePlayback
-        loop={false}
-        preload="auto"
-        onLoadedMetadata={handleLoadedMetadata}
-        onPlaying={markPlaying}
-        onTimeUpdate={(e) => {
-          const el = e.currentTarget;
-          if (el.currentTime > 0.02 && !el.paused) {
-            markPlaying();
-          }
-          if (hasReachedIntroEnd(el.currentTime, el.duration, INTRO_END_TIME)) {
-            requestFadeOnce();
-          }
-        }}
-        onEnded={requestFadeOnce}
-        onError={requestFadeOnce}
-        className={`m5-intro-video pointer-events-none relative h-full w-full object-cover ${
-          videoPlaying ? "opacity-100" : "opacity-0"
-        }`}
-      >
-        <source src={webmSrc} type="video/webm" />
-        <source src={videoSrc} type="video/mp4" onError={requestFadeOnce} />
-      </video>
+      {source && (
+        <video
+          key={`${replayKey}-${theme}-${source.url}`}
+          ref={videoRef}
+          autoPlay
+          muted
+          playsInline
+          controls={false}
+          disablePictureInPicture
+          disableRemotePlayback
+          loop={false}
+          preload="auto"
+          onLoadedMetadata={handleLoadedMetadata}
+          onPlaying={markPlaying}
+          onTimeUpdate={(e) => {
+            const el = e.currentTarget;
+            if (el.currentTime > 0.02 && !el.paused) {
+              markPlaying();
+            }
+            if (hasReachedIntroEnd(el.currentTime, el.duration, INTRO_END_TIME)) {
+              requestFadeOnce();
+            }
+          }}
+          onEnded={requestFadeOnce}
+          onError={requestFadeOnce}
+          className={`m5-intro-video pointer-events-none relative h-full w-full object-cover ${
+            videoPlaying ? "opacity-100" : "opacity-0"
+          }`}
+        >
+          <source src={source.url} type={source.type} onError={requestFadeOnce} />
+        </video>
+      )}
       <div
         aria-hidden="true"
         className={`pointer-events-none absolute inset-0 ${

@@ -77,3 +77,114 @@ export function hasReachedIntroEnd(
   }
   return false;
 }
+
+/**
+ * Quality tiers for the intro:
+ * - "vp9"  — 1080p60 VP9 (smallest file) when the device decodes VP9 smoothly in hardware
+ * - "h264" — 1080p60 H.264 High when it decodes that smoothly
+ * - "lite" — 720p30 H.264 Main 3.1 (~1.3 MB): plays on virtually any phone from the last decade
+ * - "skip" — no video (2G / data saver + slow link); the page opens immediately
+ */
+export type IntroTier = "vp9" | "h264" | "lite" | "skip";
+
+export interface IntroDeviceHints {
+  saveData?: boolean;
+  effectiveType?: string;
+  deviceMemory?: number;
+  cores?: number;
+}
+
+/** Pure rule for the cases that are decided before asking the decoder. */
+export function tierFromHints(h: IntroDeviceHints): IntroTier | null {
+  const slowLink = h.effectiveType === "slow-2g" || h.effectiveType === "2g";
+  if (slowLink) return "skip";
+  if (h.saveData || h.effectiveType === "3g") return "lite";
+  if (h.deviceMemory !== undefined && h.deviceMemory <= 2) return "lite";
+  if (h.cores !== undefined && h.cores <= 2) return "lite";
+  return null;
+}
+
+function readDeviceHints(): IntroDeviceHints {
+  const nav = navigator as Navigator & {
+    connection?: { saveData?: boolean; effectiveType?: string };
+    deviceMemory?: number;
+  };
+  return {
+    saveData: nav.connection?.saveData,
+    effectiveType: nav.connection?.effectiveType,
+    deviceMemory: nav.deviceMemory,
+    cores: navigator.hardwareConcurrency || undefined,
+  };
+}
+
+async function decodesSmoothly(
+  contentType: string,
+  portrait: boolean,
+  bitrate: number,
+): Promise<boolean> {
+  const mc = (navigator as Navigator & { mediaCapabilities?: MediaCapabilities })
+    .mediaCapabilities;
+  if (!mc?.decodingInfo) return false;
+  try {
+    const info = await mc.decodingInfo({
+      type: "file",
+      video: {
+        contentType,
+        width: portrait ? 1080 : 1920,
+        height: portrait ? 1920 : 1080,
+        bitrate,
+        framerate: 60,
+      },
+    });
+    return info.supported && info.smooth && info.powerEfficient;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Picks the best intro the device can play without dropping frames.
+ * Never takes longer than ~350 ms; if the browser can't tell, it falls back to "lite".
+ */
+export async function pickIntroTier(): Promise<IntroTier> {
+  try {
+    const decided = tierFromHints(readDeviceHints());
+    if (decided) return decided;
+    const portrait = window.innerHeight > window.innerWidth;
+    const probe = (async (): Promise<IntroTier> => {
+      const [vp9, h264] = await Promise.all([
+        decodesSmoothly('video/webm; codecs="vp09.00.41.08"', portrait, 4_000_000),
+        decodesSmoothly('video/mp4; codecs="avc1.64002A"', portrait, 7_500_000),
+      ]);
+      if (vp9) return "vp9";
+      if (h264) return "h264";
+      return "lite";
+    })();
+    const timeout = new Promise<IntroTier>((resolve) =>
+      window.setTimeout(() => resolve("lite"), 350),
+    );
+    return await Promise.race([probe, timeout]);
+  } catch {
+    return "lite";
+  }
+}
+
+/** Video URL for a tier (null for "skip"). */
+export function introSourceForTier(
+  tier: IntroTier,
+  media: { src: string; webm: string },
+): { url: string; type: string } | null {
+  switch (tier) {
+    case "vp9":
+      return { url: media.webm, type: "video/webm" };
+    case "h264":
+      return { url: media.src, type: "video/mp4" };
+    case "lite":
+      return { url: media.src.replace(/\.mp4$/, "-lite.mp4"), type: "video/mp4" };
+    default:
+      return null;
+  }
+}
+
+/** If playback makes no progress for this long, the intro gives way to the page. */
+export const INTRO_STALL_TIMEOUT_MS = 1200;
