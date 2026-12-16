@@ -47,3 +47,21 @@ python3 scripts/intro/render.py full public/videos/intro_code_gt_1080p.mp4
 ```
 
 Тайминг затухания оверлея задаётся в `src/components/introTiming.ts` (`INTRO_END_TIME`).
+
+## Данные GitHub
+
+`npm run snapshot` сохраняет настоящий снимок профиля, репозиториев и README в `src/data/githubSnapshot.json` (запускается автоматически перед `npm run build`). Сайт показывает этот снимок сразу и когда GitHub API недоступен или упёрся в лимит, поэтому цифры на странице всегда реальные. Чтобы не упираться в лимит 60 запросов в час, задайте `GITHUB_TOKEN`. Без сети сборка оставит прежний снимок.
+
+## Качество интро на разных устройствах
+
+Интро выбирает файл под устройство (`pickIntroTier` в `src/components/introTiming.ts`):
+
+- `*.webm` (VP9 1080p60) или `*.mp4` (H.264 1080p60), если браузер через `mediaCapabilities` подтверждает плавное аппаратное декодирование;
+- `*-lite.mp4` (H.264 Main 3.1, 720p30, ~1,3 МБ) для слабых телефонов, режима экономии трафика, 3G и случаев, когда браузер не может ответить;
+- на 2G интро пропускается.
+
+Если видео не стартовало, зависло больше чем на 1,2 с или выдало ошибку, оверлей сразу растворяется в страницу. Lite-файлы получаются из основных так:
+
+```sh
+ffmpeg -i videos/m5-desktop.mp4 -vf "fps=30,scale=1280:720:flags=lanczos" -c:v libx264 -profile:v main -level 3.1 -preset slow -crf 21 -maxrate 2500k -bufsize 5000k -pix_fmt yuv420p -g 30 -an -movflags +faststart videos/m5-desktop-lite.mp4
+```

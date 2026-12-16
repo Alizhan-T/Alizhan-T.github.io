@@ -313,6 +313,27 @@ export function ProjectsSection({
                       />
 
                       <div>
+                        {/* Screenshot cover (local files only, so a missing remote image never leaves a hole) */}
+                        {media?.cover?.startsWith("/") && !failedCovers[project.id] && (
+                          <div className="-mx-5 -mt-5 mb-5 aspect-[960/552] overflow-hidden border-b border-white/10 bg-[#05080F] sm:-mx-6 sm:-mt-6">
+                            <img
+                              src={media.cover}
+                              alt={`${project.name} screenshots`}
+                              width={960}
+                              height={552}
+                              loading="lazy"
+                              decoding="async"
+                              onError={() =>
+                                setFailedCovers((prev) => ({
+                                  ...prev,
+                                  [project.id]: true,
+                                }))
+                              }
+                              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                            />
+                          </div>
+                        )}
+
                         {/* Compact App-Store-style Header: Squircle Icon + Metadata + Title */}
                         <div className="flex items-start gap-4">
                           <ProjectAppIcon
