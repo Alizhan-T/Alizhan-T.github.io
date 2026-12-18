@@ -364,11 +364,11 @@ export default function App() {
         <AboutSection data={githubData} loading={githubLoading} />
 
         {introPhase !== "playing" ? (
-          <Suspense fallback={<section id="stack" aria-hidden="true" className="min-h-[78vh] sm:min-h-[88vh]" />}>
+          <Suspense fallback={<section id="stack" aria-hidden="true" className="min-h-[600px] sm:min-h-[720px]" />}>
             <StackSection readmeSkills={githubData.readme.skills} />
           </Suspense>
         ) : (
-          <section id="stack" aria-hidden="true" className="min-h-[78vh] sm:min-h-[88vh]" />
+          <section id="stack" aria-hidden="true" className="min-h-[600px] sm:min-h-[720px]" />
         )}
 
         <ProjectsSection

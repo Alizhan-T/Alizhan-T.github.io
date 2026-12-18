@@ -40,7 +40,7 @@ export function HeroSection({
   return (
     <section
       id="hero"
-      className="relative flex min-h-[100svh] items-center overflow-x-clip pt-24 pb-16 sm:pt-28 sm:pb-20"
+      className="relative flex min-h-[100svh] items-center overflow-x-clip pt-24 pb-12 sm:min-h-[88vh] sm:pt-28 sm:pb-10"
     >
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,1fr)_350px] lg:gap-12">

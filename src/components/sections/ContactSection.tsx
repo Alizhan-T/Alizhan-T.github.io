@@ -36,7 +36,7 @@ export function ContactSection({ onReplayIntro }: ContactSectionProps) {
   return (
     <section
       id="contact"
-      className="relative flex flex-col justify-end py-14 pb-[max(2.5rem,env(safe-area-inset-bottom))] sm:py-24"
+      className="relative flex flex-col justify-end py-12 pb-[max(2.5rem,env(safe-area-inset-bottom))] sm:py-16"
     >
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="m5-card rounded-2xl p-5 sm:p-8">

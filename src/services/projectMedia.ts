@@ -162,12 +162,14 @@ const LOCAL_COVERS: Record<string, ProjectCaseMeta> = {
       background: "linear-gradient(135deg, #0C4A6E 0%, #38BDF8 100%)",
     },
     highlightsEn: [
-      "Native Apple-platform project in active development with Xcode workspace setup",
-      "Clean repository structure prepared for Swift / SwiftUI feature modules",
+      "macOS 14+ menu-bar app: desktop weather overlay rendered with Metal and SwiftUI",
+      "7 GPU-accelerated modes with snow physics on windows and folders",
+      "Cursor carving, Reading Focus mode and a seasonal Santa's snowplow",
     ],
     highlightsRu: [
-      "Нативный проект под экосистему Apple в активной разработке",
-      "Чистая структура репозитория, подготовленная под модули Swift / SwiftUI",
+      "Приложение в строке меню macOS 14+: погодный оверлей на рабочем столе на Metal и SwiftUI",
+      "7 режимов с ускорением на GPU и физикой снега на окнах и папках",
+      "«Расчистка» снега курсором, режим фокуса для чтения и сезонный снегоуборщик Санты",
     ],
   },
 };

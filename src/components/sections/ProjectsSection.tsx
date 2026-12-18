@@ -230,7 +230,7 @@ export function ProjectsSection({
   return (
     <section
       id="projects"
-      className="relative flex scroll-mt-20 items-center py-14 sm:min-h-[115vh] sm:py-24"
+      className="relative flex scroll-mt-20 items-center py-12 sm:py-16"
     >
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="space-y-5 sm:space-y-8">
@@ -313,27 +313,6 @@ export function ProjectsSection({
                       />
 
                       <div>
-                        {/* Screenshot cover (local files only, so a missing remote image never leaves a hole) */}
-                        {media?.cover?.startsWith("/") && !failedCovers[project.id] && (
-                          <div className="-mx-5 -mt-5 mb-5 aspect-[960/552] overflow-hidden border-b border-white/10 bg-[#05080F] sm:-mx-6 sm:-mt-6">
-                            <img
-                              src={media.cover}
-                              alt={`${project.name} screenshots`}
-                              width={960}
-                              height={552}
-                              loading="lazy"
-                              decoding="async"
-                              onError={() =>
-                                setFailedCovers((prev) => ({
-                                  ...prev,
-                                  [project.id]: true,
-                                }))
-                              }
-                              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                            />
-                          </div>
-                        )}
-
                         {/* Compact App-Store-style Header: Squircle Icon + Metadata + Title */}
                         <div className="flex items-start gap-4">
                           <ProjectAppIcon

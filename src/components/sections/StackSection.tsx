@@ -369,9 +369,9 @@ export function StackSection(_props: StackSectionProps) {
     <section
       id="stack"
       ref={sectionRef}
-      className="relative flex min-h-[78vh] flex-col items-center justify-center py-20 sm:min-h-[88vh] sm:py-28"
+      className="relative flex scroll-mt-20 flex-col items-center justify-center py-12 sm:py-16"
     >
-      <div className="mx-auto flex w-full max-w-[1320px] flex-col items-center px-3 sm:px-6 lg:px-8">
+      <div className="mx-auto flex w-full max-w-7xl flex-col items-center px-4 sm:px-6 lg:px-8">
         {/* Showcase backdrop isolating the 3D orbital carousel cleanly from background code */}
         <div
           data-testid="stack-glass-backdrop"
