@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-15T19:12:00.000Z",
+  "fetchedAt": "2026-12-28T19:38:27.126Z",
   "user": {
     "login": "Alizhan-T",
     "name": "Alizhan Toleukhan",
@@ -8,13 +8,70 @@
     "company": "Astana IT University",
     "location": "Astana, Kazakhstan",
     "blog": "https://Alizhan-T.github.io",
-    "public_repos": 14,
-    "followers": 9,
-    "following": 6,
+    "public_repos": 17,
+    "followers": 11,
+    "following": 8,
     "html_url": "https://github.com/Alizhan-T",
     "created_at": "2024-12-23T03:37:34Z"
   },
   "repos": [
+    {
+      "id": 1515612928,
+      "name": "m5-showroom",
+      "description": "Archived interactive BMW M5 F90 showroom portfolio",
+      "html_url": "https://github.com/Alizhan-T/m5-showroom",
+      "homepage": "https://alizhan-t.github.io/m5-showroom/",
+      "language": "TypeScript",
+      "stargazers_count": 0,
+      "forks_count": 0,
+      "fork": false,
+      "archived": false,
+      "size": 0,
+      "topics": [],
+      "updated_at": "2026-12-28T19:37:56Z",
+      "pushed_at": "2026-12-28T19:37:47Z"
+    },
+    {
+      "id": 1510592313,
+      "name": "crawler",
+      "description": "Native macOS spider overlay & multilingual web crawler, mapped on one live knowledge graph.",
+      "html_url": "https://github.com/Alizhan-T/crawler",
+      "homepage": null,
+      "language": "Python",
+      "stargazers_count": 0,
+      "forks_count": 0,
+      "fork": false,
+      "archived": false,
+      "size": 92,
+      "topics": [
+        "deep-research",
+        "fastapi",
+        "knowledge-graph",
+        "macos",
+        "multilingual",
+        "python",
+        "swiftui",
+        "web-crawler"
+      ],
+      "updated_at": "2026-12-28T15:27:13Z",
+      "pushed_at": "2026-12-28T12:08:41Z"
+    },
+    {
+      "id": 1501141848,
+      "name": "mind-os",
+      "description": "Local-first Markdown workspace for your projects and next steps, mapped on one orbital graph.",
+      "html_url": "https://github.com/Alizhan-T/mind-os",
+      "homepage": "https://alizhan-t.github.io/mind-os/",
+      "language": "JavaScript",
+      "stargazers_count": 2,
+      "forks_count": 0,
+      "fork": false,
+      "archived": false,
+      "size": 6575,
+      "topics": [],
+      "updated_at": "2026-12-28T15:24:35Z",
+      "pushed_at": "2026-12-28T19:27:04Z"
+    },
     {
       "id": 1449620577,
       "name": "FireWatch-AI",
@@ -56,7 +113,7 @@
       "forks_count": 0,
       "fork": false,
       "archived": false,
-      "size": 3063,
+      "size": 3648,
       "topics": [
         "macos",
         "menubar-app",
@@ -66,7 +123,7 @@
         "weather"
       ],
       "updated_at": "2026-12-10T11:41:38Z",
-      "pushed_at": "2026-12-06T17:28:13Z"
+      "pushed_at": "2026-12-23T09:12:13Z"
     },
     {
       "id": 1157168987,
@@ -338,10 +395,10 @@
       "forks_count": 0,
       "fork": false,
       "archived": false,
-      "size": 71484,
+      "size": 76925,
       "topics": [],
       "updated_at": "2026-11-19T22:45:06Z",
-      "pushed_at": "2026-12-10T12:15:46Z"
+      "pushed_at": "2026-12-18T15:59:31Z"
     },
     {
       "id": 1464457186,
@@ -354,11 +411,11 @@
       "forks_count": 0,
       "fork": false,
       "archived": false,
-      "size": 6937,
+      "size": 24317,
       "topics": [],
       "updated_at": "2026-11-19T17:27:40Z",
-      "pushed_at": "2026-12-14T19:08:20Z"
+      "pushed_at": "2026-12-28T11:24:25Z"
     }
   ],
-  "readme": "<p align=\"center\">\n  <a href=\"https://alizhan-t.github.io/\">\n    <picture>\n      <source media=\"(prefers-color-scheme: dark)\" srcset=\"./assets/header-v5-dark.svg\" />\n      <source media=\"(prefers-color-scheme: light)\" srcset=\"./assets/header-v5-light.svg\" />\n      <img src=\"./assets/header-v5-light.svg\" width=\"100%\" alt=\"Alizhan Toleukhan — iOS & Full-Stack Engineer\" />\n    </picture>\n  </a>\n</p>\n\n<p align=\"center\">\n  <picture>\n    <source media=\"(prefers-color-scheme: dark)\" srcset=\"./assets/stack-v6-dark.svg\" />\n    <source media=\"(prefers-color-scheme: light)\" srcset=\"./assets/stack-v6-light.svg\" />\n    <img src=\"./assets/stack-v6-light.svg\" width=\"100%\" alt=\"Tech Stack: Swift, TypeScript, Python, Node.js, Flutter, Docker, Bybit\" />\n  </picture>\n</p>\n\n<p align=\"center\">\n  <a href=\"https://t.me/alizhnn\">Telegram ↗</a> &nbsp;·&nbsp;\n  <a href=\"https://github.com/Alizhan-T/FireWatch-AI\">FireWatch-AI ↗</a> &nbsp;·&nbsp;\n  <a href=\"https://github.com/Alizhan-T/KitchenApp\">KitchenApp ↗</a> &nbsp;·&nbsp;\n  <a href=\"https://github.com/Alizhan-T/MultiverseWiki\">MultiverseWiki ↗</a>\n</p>\n"
+  "readme": "<p align=\"center\">\n  <a href=\"https://alizhan-t.github.io/\">\n    <picture>\n      <source media=\"(prefers-color-scheme: dark)\" srcset=\"./assets/header-v6-dark.svg\" />\n      <source media=\"(prefers-color-scheme: light)\" srcset=\"./assets/header-v6-light.svg\" />\n      <img src=\"./assets/header-v6-light.svg\" width=\"100%\" alt=\"Alizhan Toleukhan — iOS & Full-Stack Engineer\" />\n    </picture>\n  </a>\n</p>\n\n<p align=\"center\">\n  <picture>\n    <source media=\"(prefers-color-scheme: dark)\" srcset=\"./assets/stack-v9-dark.webp\" />\n    <source media=\"(prefers-color-scheme: light)\" srcset=\"./assets/stack-v9-light.webp\" />\n    <img src=\"./assets/stack-v9-light.webp\" width=\"100%\" alt=\"Tech Stack: Swift, TypeScript, Python, Node.js, Flutter, Docker, Bybit\" />\n  </picture>\n</p>\n\n<p align=\"center\">\n  <a href=\"https://t.me/alizhnn\">Telegram ↗</a> &nbsp;·&nbsp;\n  <a href=\"https://github.com/Alizhan-T/FireWatch-AI\">FireWatch-AI ↗</a> &nbsp;·&nbsp;\n  <a href=\"https://github.com/Alizhan-T/KitchenApp\">KitchenApp ↗</a> &nbsp;·&nbsp;\n  <a href=\"https://github.com/Alizhan-T/MultiverseWiki\">MultiverseWiki ↗</a>\n</p>\n"
 }

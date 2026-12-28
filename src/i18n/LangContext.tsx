@@ -1,4 +1,12 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 import { DICT, detectInitialLang, type Dict, type Lang } from "./translations";
 
 interface LangValue {
@@ -19,7 +27,7 @@ export function LangProvider({ children }: { children: ReactNode }) {
   const setLang = useCallback((l: Lang) => {
     setLangState(l);
     try {
-      window.localStorage.setItem("m5_lang", l);
+      window.localStorage.setItem("cv_lang", l);
     } catch {
       // ignore storage errors
     }

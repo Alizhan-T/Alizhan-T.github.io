@@ -40,14 +40,9 @@ export interface GitHubPortfolioData {
   projects: PortfolioProject[];
 }
 
-const CACHE_KEY = "m5_f90_github_cache_v4";
-const CACHE_TTL_MS = 1000 * 60 * 30; // 30 minutes
+const CACHE_KEY = "cv_github_cache_v1";
+const CACHE_TTL_MS = 1000 * 60 * 30;
 
-/**
- * Real GitHub data saved at build time by scripts/snapshot-github.mjs.
- * Shown instantly on load and whenever the live API is rate-limited or offline,
- * so visitors never see invented numbers or links to repositories that don't exist.
- */
 const SNAPSHOT = githubSnapshot as unknown as {
   fetchedAt: string;
   user: GitHubUserRaw;
@@ -55,27 +50,25 @@ const SNAPSHOT = githubSnapshot as unknown as {
   readme: string;
 };
 
-// Text used only when the profile README doesn't provide a section
 const README_DEFAULTS: ParsedReadme = {
-  headline: "Alizhan Toleukhan — iOS & Full-Stack Engineer",
+  headline: "Alizhan Toleukhan — iOS, macOS & Full-Stack Engineer",
   summary:
-    "Software Engineering student at Astana IT University. Building native iOS apps in SwiftUI, full-stack web tools, and Python/FastAPI computer vision pipelines.",
+    "Software Engineering student at Astana IT University building native Apple apps, local-first tools, and AI/CV systems.",
   highlights: [
-    "Native iOS engineering (SwiftUI, MVVM, Core Data, MapKit, AVPlayer)",
-    "Full-stack web (TypeScript, React, Node.js, Express, MongoDB)",
-    "Computer vision pipelines (YOLOv8, FastAPI)",
-    "Clean architecture, tests, and products that ship",
+    "Native iOS & macOS engineering (SwiftUI, Metal, Core Data, MapKit, AVPlayer)",
+    "Local-first desktop and web products (TypeScript, React, Electron)",
+    "Applied AI & systems pipelines (Python, FastAPI, YOLOv8, WebSockets)",
   ],
   skills: [
     "Swift",
     "SwiftUI",
+    "Metal",
     "TypeScript",
     "React",
-    "Node.js",
     "Python",
     "FastAPI",
+    "Node.js",
     "YOLOv8",
-    "MongoDB",
     "Docker",
   ],
   education: "Astana IT University · B.Sc. Software Engineering",
@@ -156,21 +149,18 @@ function writeCache(data: GitHubPortfolioData) {
   try {
     window.localStorage.setItem(CACHE_KEY, JSON.stringify(data));
   } catch {
-    // Ignore storage quota or private-mode restrictions
+    // Ignore storage restrictions
   }
 }
 
 async function fetchProfileReadme(): Promise<string> {
-  const branches = ["main", "master"];
-  for (const branch of branches) {
+  for (const branch of ["main", "master"]) {
     try {
       const res = await fetch(
         `https://raw.githubusercontent.com/${GITHUB_USERNAME}/${GITHUB_USERNAME}/${branch}/README.md`,
         { signal: AbortSignal.timeout(4500) },
       );
-      if (res.ok) {
-        return await res.text();
-      }
+      if (res.ok) return await res.text();
     } catch {
       // Try next branch
     }
@@ -178,10 +168,6 @@ async function fetchProfileReadme(): Promise<string> {
   return "";
 }
 
-/**
- * Fetches live GitHub profile, README.md, and repositories for Alizhan-T
- * with localStorage caching and seamless fallback on API rate-limit or offline.
- */
 export async function loadGitHubPortfolio(): Promise<GitHubPortfolioData> {
   const cached = readCache();
   if (cached) return cached;
@@ -204,14 +190,11 @@ export async function loadGitHubPortfolio(): Promise<GitHubPortfolioData> {
       fetchProfileReadme(),
     ]);
 
-    if (!userRes.ok || !reposRes.ok) {
-      return fallback;
-    }
+    if (!userRes.ok || !reposRes.ok) return fallback;
 
     const user = (await userRes.json()) as GitHubUserRaw;
     const repos = (await reposRes.json()) as GitHubRepoRaw[];
     const result = buildPortfolioData(user, repos, readmeMd, "live", Date.now());
-
     writeCache(result);
     return result;
   } catch {

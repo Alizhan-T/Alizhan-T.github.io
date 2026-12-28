@@ -45,11 +45,14 @@ export interface LanguageStat {
   percent: number;
 }
 
+export type ProjectDiscipline = "Apple & Native" | "AI & Systems" | "Full-Stack Web";
+
 export interface PortfolioProject {
   id: string;
   name: string;
+  displayName: string;
   description: string;
-  category: "AI & Vision" | "Web3 & Blockchain" | "Mobile (iOS / Flutter)" | "Full-Stack Web";
+  category: ProjectDiscipline;
   language: string;
   stars: number;
   forks: number;
@@ -61,60 +64,132 @@ export interface PortfolioProject {
   priorityScore: number;
 }
 
+const SKIP_REPO_NAMES = new Set([
+  "alizhan-t",
+  "alizhan-t.github.io",
+  "m5-showroom",
+]);
+
 const FEATURED_PATTERNS: ReadonlyArray<{
   match: RegExp;
   boost: number;
-  category: PortfolioProject["category"];
+  featured: boolean;
+  displayName?: string;
+  category: ProjectDiscipline;
   fallbackDesc: string;
   extraTags: string[];
 }> = [
   {
-    match: /firewatch/i,
-    boost: 100,
-    category: "AI & Vision",
+    match: /^mind-os$/i,
+    boost: 220,
+    featured: true,
+    displayName: "mind-os",
+    category: "Full-Stack Web",
     fallbackDesc:
-      "Kazakhstan camera map monitoring, live HLS streaming on iPhone, and real-time fire & smoke detection powered by YOLOv8 + FastAPI.",
-    extraTags: ["SwiftUI", "FastAPI", "YOLOv8", "MapKit", "AVPlayer"],
+      "Local-first Markdown workspace & orbital knowledge graph for projects and next steps across macOS, Windows, Linux, and Web.",
+    extraTags: ["Local-First", "Electron", "Orbital Graph", "GitHub Sync", "Markdown"],
   },
   {
-    match: /memechain/i,
-    boost: 95,
-    category: "Web3 & Blockchain",
+    match: /^firewatch-ai$/i,
+    boost: 185,
+    featured: true,
+    displayName: "FireWatch-AI",
+    category: "AI & Systems",
     fallbackDesc:
-      "Decentralized Web3 platform and smart contracts for tokenizing, minting, and trading meme assets on-chain.",
-    extraTags: ["Solidity", "Web3", "Smart Contracts", "TypeScript"],
+      "Native iOS 17+ Kazakhstan camera map & live HLS viewer with optional on-device Core ML and FastAPI + YOLOv8n fire/smoke detection.",
+    extraTags: ["SwiftUI", "MapKit", "AVPlayer", "FastAPI", "YOLOv8"],
   },
   {
-    match: /oyu|travel/i,
-    boost: 92,
-    category: "Mobile (iOS / Flutter)",
+    match: /^alisnow$/i,
+    boost: 165,
+    featured: true,
+    displayName: "AliSnow",
+    category: "Apple & Native",
     fallbackDesc:
-      "Cross-platform travel app for Kazakhstan featuring curated routes, interactive waypoints, and offline guides.",
-    extraTags: ["Flutter", "Dart", "Maps", "Mobile"],
+      "Native macOS 14+ Metal & SwiftUI desktop weather overlay with 7 GPU-accelerated modes, window snow physics, and cursor carving.",
+    extraTags: ["Swift", "Metal", "SwiftUI", "macOS", "GPU Shaders"],
   },
   {
-    match: /kitchen/i,
+    match: /^crawler$/i,
+    boost: 155,
+    featured: true,
+    displayName: "Arachnid Crawler",
+    category: "AI & Systems",
+    fallbackDesc:
+      "10-language deep research web crawler across 12+ open-web sources with a native macOS SwiftUI wireframe IK spider overlay and live knowledge graph.",
+    extraTags: ["Python", "FastAPI", "SwiftUI", "WebSockets", "Knowledge Graph"],
+  },
+  {
+    match: /^kitchenapp$/i,
     boost: 84,
-    category: "Mobile (iOS / Flutter)",
+    featured: false,
+    category: "Apple & Native",
     fallbackDesc:
-      "Native iOS recipe app with offline Core Data favorites, MVVM architecture, and real-time community dish discussions.",
+      "Offline-first iOS recipe discovery app with SwiftUI, MVVM, Core Data caching, Firebase Auth, and real-time reviews.",
     extraTags: ["SwiftUI", "MVVM", "Core Data", "Firebase"],
   },
   {
-    match: /multiverse|wiki/i,
+    match: /^smartcampus$/i,
     boost: 78,
-    category: "Mobile (iOS / Flutter)",
+    featured: false,
+    category: "Apple & Native",
     fallbackDesc:
-      "Native iOS Rick & Morty encyclopedia with instant search, local caching, and offline browsing.",
-    extraTags: ["SwiftUI", "Core Data", "URLSession", "MVVM"],
+      "Campus access control system in Swift & SwiftUI — polymorphic RBAC domain model with explicit revocations, iOS app, macOS CLI, and Swift Testing.",
+    extraTags: ["Swift", "SwiftUI", "RBAC", "Swift Testing"],
   },
   {
-    match: /alizhmarket|market/i,
-    boost: 75,
+    match: /^multiversewiki$/i,
+    boost: 74,
+    featured: false,
+    category: "Apple & Native",
+    fallbackDesc:
+      "Native iOS Rick & Morty explorer with async/await API client, Core Data offline CRUD, Firebase Auth, and XCTest.",
+    extraTags: ["SwiftUI", "Core Data", "MVVM", "XCTest"],
+  },
+  {
+    match: /^weatherapp_aitu$/i,
+    boost: 70,
+    featured: false,
+    category: "Apple & Native",
+    fallbackDesc:
+      "Native iOS SwiftUI MVVM weather app powered by Open-Meteo with 7-day WMO forecasts, offline snapshot caching, and Swift Testing.",
+    extraTags: ["SwiftUI", "Open-Meteo", "MVVM", "Swift Testing"],
+  },
+  {
+    match: /^alizhmarket$/i,
+    boost: 68,
+    featured: false,
     category: "Full-Stack Web",
     fallbackDesc:
-      "Full-stack farm-to-buyer marketplace with catalog management, cart, and order processing.",
-    extraTags: ["Node.js", "Express", "MongoDB", "REST API"],
+      "Full-stack farmer-to-buyer marketplace with JWT RBAC auth, inventory CRUD, cart, and order workflow.",
+    extraTags: ["Node.js", "Express", "MongoDB", "JWT"],
+  },
+  {
+    match: /^city-dashboard$/i,
+    boost: 64,
+    featured: false,
+    category: "Full-Stack Web",
+    fallbackDesc:
+      "Interactive city explorer combining 2GIS + Nominatim geocoding, Leaflet maps, Wikipedia insights, and live currency exchange rates.",
+    extraTags: ["Node.js", "Express", "Leaflet", "REST API"],
+  },
+  {
+    match: /^numerical-methods-python$/i,
+    boost: 62,
+    featured: false,
+    category: "AI & Systems",
+    fallbackDesc:
+      "Modular Python scientific toolkit for curve fitting, interpolation, RK4 ODE solvers, and SIR epidemic modeling.",
+    extraTags: ["Python", "NumPy", "SciPy", "Matplotlib"],
+  },
+  {
+    match: /^crud-blog-api$/i,
+    boost: 58,
+    featured: false,
+    category: "Full-Stack Web",
+    fallbackDesc:
+      "Hardened RESTful Blog CRUD API built with Node.js, Express 5, and MongoDB featuring ReDoS-safe search and node:test coverage.",
+    extraTags: ["Node.js", "Express 5", "MongoDB", "node:test"],
   },
 ];
 
@@ -128,19 +203,9 @@ function stripMarkdown(input: string): string {
     .trim();
 }
 
-/**
- * Extracts structured bio highlights, education, and skill keywords
- * from a GitHub profile README.md while stripping badges and HTML clutter.
- */
 export function parseProfileReadme(markdown: string): ParsedReadme {
   if (!markdown || !markdown.trim()) {
-    return {
-      headline: null,
-      summary: null,
-      highlights: [],
-      skills: [],
-      education: null,
-    };
+    return { headline: null, summary: null, highlights: [], skills: [], education: null };
   }
 
   const lines = markdown.split(/\r?\n/);
@@ -153,24 +218,17 @@ export function parseProfileReadme(markdown: string): ParsedReadme {
   const knownSkills = [
     "Swift",
     "SwiftUI",
-    "Flutter",
-    "Dart",
+    "Metal",
     "TypeScript",
     "React",
-    "Next.js",
-    "Three.js",
     "Node.js",
     "Python",
     "FastAPI",
     "YOLOv8",
-    "Solidity",
-    "Web3",
-    "PostgreSQL",
     "MongoDB",
     "Firebase",
     "Docker",
-    "Go",
-    "Kotlin",
+    "Flutter",
   ];
 
   for (const skill of knownSkills) {
@@ -183,26 +241,21 @@ export function parseProfileReadme(markdown: string): ParsedReadme {
   for (const rawLine of lines) {
     const trimmed = rawLine.trim();
     if (!trimmed) continue;
-    // Skip badge-only lines or HTML comment blocks
     if (/^(\[!\[|!\[|<img|<p|<div|<a |<!--|---)/i.test(trimmed)) continue;
 
     if (!headline && /^#{1,2}\s+/.test(trimmed)) {
       const cleaned = stripMarkdown(trimmed);
-      if (cleaned.length >= 4 && cleaned.length <= 120) {
-        headline = cleaned;
-      }
+      if (cleaned.length >= 4 && cleaned.length <= 120) headline = cleaned;
       continue;
     }
 
     if (/^[-*•]\s+/.test(trimmed)) {
       const cleaned = stripMarkdown(trimmed.replace(/^[-*•]\s+/, ""));
       if (cleaned.length >= 10 && cleaned.length <= 180) {
-        if (!education && /university|aitu|astana it|b\.sc|degree|студент|университет/i.test(cleaned)) {
+        if (!education && /university|aitu|astana it|b\.sc|degree/i.test(cleaned)) {
           education = cleaned;
         }
-        if (highlights.length < 5) {
-          highlights.push(cleaned);
-        }
+        if (highlights.length < 5) highlights.push(cleaned);
       }
       continue;
     }
@@ -211,40 +264,24 @@ export function parseProfileReadme(markdown: string): ParsedReadme {
       const cleaned = stripMarkdown(trimmed);
       if (cleaned.length >= 24 && cleaned.length <= 280) {
         summary = cleaned;
-        if (!education && /university|aitu|astana it/i.test(cleaned)) {
-          education = cleaned;
-        }
       }
     }
   }
 
-  return {
-    headline,
-    summary,
-    highlights,
-    skills: Array.from(skillSet),
-    education,
-  };
+  return { headline, summary, highlights, skills: Array.from(skillSet), education };
 }
 
-function inferCategory(repo: GitHubRepoRaw): PortfolioProject["category"] {
+function inferCategory(repo: GitHubRepoRaw): ProjectDiscipline {
   const hay = `${repo.name} ${repo.description ?? ""} ${(repo.topics ?? []).join(" ")} ${repo.language ?? ""}`.toLowerCase();
-  if (/\b(solidity|web3|blockchain|ethereum|hardhat|dapp|smart.?contract|defi|memechain)\b/.test(hay)) {
-    return "Web3 & Blockchain";
+  if (/\b(yolo|yolov8|ai|ml|computer.?vision|fastapi|pytorch|crawler|deep-research|numerical|scipy|numpy)\b/.test(hay)) {
+    return "AI & Systems";
   }
-  if (/\b(yolo|yolov8|ai|ml|computer.?vision|fastapi|pytorch|neural|llm|firewatch)\b/.test(hay)) {
-    return "AI & Vision";
-  }
-  if (/\b(swift|swiftui|ios|flutter|dart|kotlin|xcode|mobile|iphone|android)\b/.test(hay)) {
-    return "Mobile (iOS / Flutter)";
+  if (/\b(swift|swiftui|ios|macos|metal|xcode|appkit|iphone)\b/.test(hay)) {
+    return "Apple & Native";
   }
   return "Full-Stack Web";
 }
 
-/**
- * Filters out empty/unmodified forks and profile repos, then ranks repositories
- * with featured priority projects (FireWatch-AI, Memechain, OYU Travel, etc.) first.
- */
 export function rankAndFilterRepos(
   repos: ReadonlyArray<GitHubRepoRaw>,
   username = "Alizhan-T",
@@ -253,24 +290,17 @@ export function rankAndFilterRepos(
 
   const filtered = repos.filter((r) => {
     const lowerName = r.name.toLowerCase();
-    // Skip profile README repo & github.io site itself
-    if (lowerName === lowerUser || lowerName === `${lowerUser}.github.io`) {
+    if (
+      lowerName === lowerUser ||
+      lowerName === `${lowerUser}.github.io` ||
+      SKIP_REPO_NAMES.has(lowerName)
+    ) {
       return false;
     }
-    // Filter out empty or unmodified forks
-    if (r.fork && r.stargazers_count === 0 && !r.description) {
-      return false;
-    }
-    if (r.size === 0 && !r.description) {
-      return false;
-    }
-    // Skip freshly initialized skeleton repos without code or description
-    if (r.size <= 5 && !r.description && !r.language && r.stargazers_count === 0) {
-      return false;
-    }
-    if (r.archived) {
-      return false;
-    }
+    if (r.fork && r.stargazers_count === 0 && !r.description) return false;
+    if (r.size === 0 && !r.description) return false;
+    if (r.size <= 5 && !r.description && !r.language && r.stargazers_count === 0) return false;
+    if (r.archived) return false;
     return true;
   });
 
@@ -279,47 +309,49 @@ export function rankAndFilterRepos(
     const category = matched ? matched.category : inferCategory(repo);
 
     const tagSet = new Set<string>();
+    if (matched) {
+      for (const t of matched.extraTags) tagSet.add(t);
+    }
     if (repo.language) tagSet.add(repo.language);
     if (repo.topics) {
       for (const t of repo.topics.slice(0, 4)) tagSet.add(t);
     }
-    if (matched) {
-      for (const t of matched.extraTags) tagSet.add(t);
-    }
 
+    const updatedRef = repo.pushed_at || repo.updated_at;
     const recencyBonus = Math.max(
       0,
-      20 -
+      16 -
         Math.floor(
-          (Date.now() - new Date(repo.updated_at).getTime()) /
-            (1000 * 60 * 60 * 24 * 60),
+          (Date.now() - new Date(updatedRef).getTime()) / (1000 * 60 * 60 * 24 * 60),
         ),
     );
     const priorityScore =
       (matched ? matched.boost : 0) +
-      repo.stargazers_count * 8 +
-      repo.forks_count * 4 +
-      (repo.description ? 6 : 0) +
+      repo.stargazers_count * 6 +
+      repo.forks_count * 3 +
+      (repo.description ? 5 : 0) +
       recencyBonus;
 
     return {
       id: `${repo.id}-${repo.name}`,
       name: repo.name,
+      displayName: matched?.displayName ?? repo.name,
       description:
         repo.description?.trim() ||
         matched?.fallbackDesc ||
-        `Engineering project built with ${repo.language ?? "a modern stack"} in the ${repo.name} repository.`,
+        `Engineering project built with ${repo.language ?? "a modern stack"} in ${repo.name}.`,
       category,
       language: repo.language ?? "Multi-Stack",
       stars: repo.stargazers_count,
       forks: repo.forks_count,
       tags: Array.from(tagSet).slice(0, 5),
       repoUrl: repo.html_url,
-      demoUrl: repo.homepage && repo.homepage.trim().startsWith("http")
-        ? repo.homepage.trim()
-        : null,
-      updatedAt: repo.updated_at,
-      featured: Boolean(matched),
+      demoUrl:
+        repo.homepage && repo.homepage.trim().startsWith("http")
+          ? repo.homepage.trim()
+          : null,
+      updatedAt: updatedRef,
+      featured: Boolean(matched?.featured),
       priorityScore,
     };
   });
@@ -327,9 +359,6 @@ export function rankAndFilterRepos(
   return mapped.sort((a, b) => b.priorityScore - a.priorityScore);
 }
 
-/**
- * Computes top programming language share across non-fork repositories.
- */
 export function computeLanguageStats(
   repos: ReadonlyArray<GitHubRepoRaw>,
   limit = 6,
@@ -338,7 +367,8 @@ export function computeLanguageStats(
   let total = 0;
 
   for (const r of repos) {
-    if (r.fork || !r.language) continue;
+    if (r.fork || r.archived || !r.language) continue;
+    if (SKIP_REPO_NAMES.has(r.name.toLowerCase())) continue;
     counts.set(r.language, (counts.get(r.language) ?? 0) + 1);
     total++;
   }

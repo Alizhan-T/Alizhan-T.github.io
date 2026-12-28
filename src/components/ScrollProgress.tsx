@@ -1,8 +1,7 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useState } from "react";
 
-/** Thin blue reading-progress line at the very top of the viewport. */
 export function ScrollProgress() {
-  const barRef = useRef<HTMLDivElement | null>(null);
+  const [progress, setProgress] = useState(0);
 
   useEffect(() => {
     let raf = 0;
@@ -10,28 +9,32 @@ export function ScrollProgress() {
       raf = 0;
       const doc = document.documentElement;
       const max = doc.scrollHeight - window.innerHeight;
-      const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
-      if (barRef.current) barRef.current.style.transform = `scaleX(${p})`;
+      setProgress(max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0);
     };
     const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(update);
+      if (!raf) raf = window.requestAnimationFrame(update);
     };
     update();
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
+    window.addEventListener("resize", onScroll, { passive: true });
     return () => {
+      if (raf) window.cancelAnimationFrame(raf);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
-      if (raf) cancelAnimationFrame(raf);
     };
   }, []);
 
   return (
-    <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-[45] h-[2px]">
+    <div
+      aria-hidden="true"
+      className="no-print pointer-events-none fixed inset-x-0 top-0 z-50 h-[2px]"
+    >
       <div
-        ref={barRef}
-        className="h-full origin-left bg-gradient-to-r from-[#0052A5] via-[#38BDF8] to-[#8AC4FF] shadow-[0_0_10px_rgba(56,189,248,0.7)]"
-        style={{ transform: "scaleX(0)" }}
+        className="h-full origin-left transition-transform duration-75"
+        style={{
+          backgroundColor: "var(--accent)",
+          transform: `scaleX(${progress})`,
+        }}
       />
     </div>
   );

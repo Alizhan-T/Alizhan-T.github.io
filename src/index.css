@@ -1,340 +1,174 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Syne", "Unbounded", sans-serif;
-  --font-sans: "Space Grotesk", "Onest", system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-sans: "Onest", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
 
-  --color-obsidian: #04060A;
-  --color-panel: #0B0F17;
-  --color-mcb: #004282;
-  --color-mcb-mid: #0052A5;
-  --color-mcb-electric: #1E90FF;
-  --color-mcb-cyan: #38BDF8;
+:root,
+html.light {
+  --bg: #f7f6f2;
+  --surface: #ffffff;
+  --surface-subtle: #f0eee8;
+  --surface-hover: #eae7df;
+  --ink: #141413;
+  --ink-secondary: #474540;
+  --ink-muted: #6e6a63;
+  --border: rgba(20, 20, 19, 0.09);
+  --border-strong: rgba(20, 20, 19, 0.16);
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-soft: rgba(37, 99, 235, 0.08);
+  --accent-border: rgba(37, 99, 235, 0.24);
+  --nav-bg: rgba(247, 246, 242, 0.84);
+  --shadow-card: 0 1px 2px rgba(20, 20, 19, 0.04), 0 8px 24px -12px rgba(20, 20, 19, 0.08);
+  --shadow-hover: 0 2px 6px rgba(20, 20, 19, 0.05), 0 16px 36px -14px rgba(20, 20, 19, 0.14);
+  --grid-dot: rgba(20, 20, 19, 0.06);
+}
+
+html.dark {
+  --bg: #0b0c0e;
+  --surface: #121418;
+  --surface-subtle: #181b21;
+  --surface-hover: #1e222a;
+  --ink: #f4f4f5;
+  --ink-secondary: #c4c7d0;
+  --ink-muted: #8b919e;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --accent: #60a5fa;
+  --accent-hover: #93c5fd;
+  --accent-soft: rgba(96, 165, 250, 0.11);
+  --accent-border: rgba(96, 165, 250, 0.28);
+  --nav-bg: rgba(11, 12, 14, 0.82);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 12px 28px -16px rgba(0, 0, 0, 0.65);
+  --shadow-hover: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 20px 44px -16px rgba(0, 0, 0, 0.85);
+  --grid-dot: rgba(255, 255, 255, 0.045);
 }
 
 @layer base {
-  /* Russian UI: one consistent body face (Onest covers Latin + Cyrillic) instead of mixing two fonts per line */
-  html:lang(ru) {
-    --font-sans: "Onest", system-ui, -apple-system, sans-serif;
-  }
-  /* Unbounded is wider than Syne, so Cyrillic headings get slightly tighter tracking */
-  html:lang(ru) :is(h2, h3).font-display {
-    font-weight: 500;
-    letter-spacing: -0.02em;
-  }
-
   html {
-    background-color: #04060A;
-    color: #F1F5F9;
+    scroll-behavior: smooth;
     font-family: var(--font-sans);
-    scroll-behavior: auto;
+    background-color: var(--bg);
+    color: var(--ink);
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   body {
     margin: 0;
-    min-height: 100vh;
-    background-color: #04060A;
-    overflow-x: hidden;
+    background-color: var(--bg);
+    color: var(--ink);
+    transition: background-color 200ms ease, color 200ms ease;
   }
 
-  /* Respect dark-mode optical legibility & crisp numerals */
-  .tabular-nums {
-    font-variant-numeric: tabular-nums;
-  }
-
-  /* Custom subtle dark scrollbar */
-  ::-webkit-scrollbar {
-    width: 6px;
-  }
-  ::-webkit-scrollbar-track {
-    background: #04060A;
-  }
-  ::-webkit-scrollbar-thumb {
-    background: rgba(56, 189, 248, 0.25);
-    border-radius: 3px;
-  }
-  ::-webkit-scrollbar-thumb:hover {
-    background: rgba(30, 144, 255, 0.5);
+  ::selection {
+    background-color: var(--accent);
+    color: #ffffff;
   }
 }
 
-/* Glass card surface — crisp high contrast on mobile, subtle translucent glass on desktop GPU */
-.m5-card {
-  background: rgba(8, 12, 20, 0.9);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+.cv-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+  transition:
+    border-color 180ms ease,
+    box-shadow 220ms ease,
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms ease;
 }
 
-/* No backdrop-filter over the live WebGL layer: re-blurring every card 60x/s caused scroll jank */
-html.gpu-blur .m5-card {
-  background: rgba(8, 12, 20, 0.9);
+.cv-card-interactive:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-hover);
+  transform: translateY(-2px);
 }
 
-@media (max-width: 767px) {
-  .m5-card,
-  html.gpu-blur .m5-card {
-    background: linear-gradient(
-      165deg,
-      rgba(12, 18, 30, 0.84) 0%,
-      rgba(6, 9, 16, 0.89) 100%
-    );
-    border-color: rgba(255, 255, 255, 0.11);
-    box-shadow:
-      0 12px 28px rgba(0, 0, 0, 0.45),
-      inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
+.cv-hero-grid {
+  background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
+  background-size: 24px 24px;
 }
 
-@media (min-width: 768px) {
-  html.gpu-blur .m5-card {
-    background: rgba(11, 15, 23, 0.88);
-  }
+.cv-pill {
+  background-color: var(--surface-subtle);
+  border: 1px solid var(--border);
+  color: var(--ink-secondary);
 }
 
-/* Soft readability scrim behind Hero text on small screens (zero GPU blur cost on old phones) */
-.m5-hero-scrim {
-  background: linear-gradient(
-    165deg,
-    rgba(11, 18, 32, 0.8) 0%,
-    rgba(5, 8, 15, 0.86) 100%
-  );
-  border: 1px solid rgba(56, 189, 248, 0.18);
-  box-shadow:
-    0 16px 40px rgba(0, 0, 0, 0.55),
-    0 0 28px rgba(0, 82, 165, 0.16),
-    inset 0 1px 0 rgba(56, 189, 248, 0.24);
+.cv-accent-pill {
+  background-color: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--accent);
 }
 
-@media (min-width: 640px) {
-  .m5-hero-scrim {
-    position: relative;
-    isolation: isolate;
-    background: transparent;
-    border-color: transparent;
-    box-shadow: none;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
-
-  /* Soft feathered shade behind the hero copy so the floating code never fights the headline */
-  .m5-hero-scrim::before {
-    content: "";
-    position: absolute;
-    inset: -20% -24% -20% -14%;
-    z-index: -1;
-    pointer-events: none;
-    background: radial-gradient(
-      ellipse 60% 58% at 42% 50%,
-      rgba(4, 6, 10, 0.92) 0%,
-      rgba(4, 6, 10, 0.72) 50%,
-      rgba(4, 6, 10, 0) 100%
-    );
-  }
+.cv-btn-primary {
+  background-color: var(--ink);
+  color: var(--bg);
+  transition: opacity 160ms ease, transform 160ms ease;
 }
 
-.m5-bar {
-  background: rgba(4, 6, 10, 0.92);
-  border-color: rgba(255, 255, 255, 0.1);
+.cv-btn-primary:hover {
+  opacity: 0.9;
 }
 
-@media (max-width: 767px) {
-  .m5-bar {
-    padding-top: env(safe-area-inset-top);
-    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
-  }
+.cv-btn-primary:active {
+  transform: scale(0.985);
 }
 
-html.gpu-blur .m5-bar {
-  background: rgba(4, 6, 10, 0.8);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+.cv-btn-secondary {
+  background-color: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border-strong);
+  transition: background-color 160ms ease, border-color 160ms ease;
 }
 
-/* Hide scrollbars cleanly for horizontal touch tab bars */
-.no-scrollbar::-webkit-scrollbar {
+.cv-btn-secondary:hover {
+  background-color: var(--surface-subtle);
+}
+
+/* Dedicated print sheet — hidden on screen, sole output when printing / saving PDF */
+.print-cv-only {
   display: none;
 }
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm 14mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+    font-size: 10pt !important;
+    line-height: 1.42 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-cv-only {
+    display: block !important;
+  }
+
+  a {
+    color: #111827 !important;
+    text-decoration: none !important;
+  }
 }
 
-/* Ultra-thin edge vignette strictly along the outer 10% border without touching the center */
-.m5-intro-vignette {
-  background: radial-gradient(
-    ellipse 92% 90% at 50% 50%,
-    rgba(4, 6, 10, 0) 84%,
-    rgba(4, 6, 10, 0.72) 100%
-  );
-}
-.m5-intro-vignette-light {
-  background: radial-gradient(
-    ellipse 92% 90% at 50% 50%,
-    rgba(235, 230, 220, 0) 82%,
-    rgba(235, 230, 220, 0.85) 100%
-  );
-}
-
-/* Suppress iOS Safari / WebKit native Play overlay on paused or buffering background video */
-.m5-intro-video::-webkit-media-controls,
-.m5-intro-video::-webkit-media-controls-enclosure,
-.m5-intro-video::-webkit-media-controls-panel,
-.m5-intro-video::-webkit-media-controls-play-button,
-.m5-intro-video::-webkit-media-controls-start-playback-button {
-  display: none !important;
-  opacity: 0 !important;
-  -webkit-appearance: none !important;
-  pointer-events: none !important;
-}
-
-/* 3D Coverflow helper ensuring children preserve 3D transform space */
-.preserve-3d {
-  transform-style: preserve-3d;
-  will-change: transform, opacity;
-}
-
-/* Scroll reveal (cards fade + lift in once) */
-.m5-reveal {
-  opacity: 0;
-  transform: translateY(18px);
-  transition: opacity 0.7s ease-out, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.m5-reveal.m5-reveal-in {
-  opacity: 1;
-  transform: none;
-}
 @media (prefers-reduced-motion: reduce) {
-  .m5-reveal { opacity: 1; transform: none; transition: none; }
-}
-
-/* ==========================================================================
-   WARM BONE / IVORY LIGHT THEME (html.light) — keeps dark intro untouched
-   ========================================================================== */
-html.light,
-html.light body {
-  background-color: #EBE6DC !important;
-  color: #1C1917 !important;
-}
-
-html.light ::-webkit-scrollbar-track {
-  background: #EBE6DC;
-}
-html.light ::-webkit-scrollbar-thumb {
-  background: rgba(28, 25, 23, 0.22);
-}
-html.light ::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 82, 165, 0.55);
-}
-
-html.light [data-intro-phase] {
-  background-color: #EBE6DC !important;
-  color: #1C1917 !important;
-}
-
-html.light .m5-bar {
-  background: rgba(250, 248, 243, 0.88) !important;
-  border-color: rgba(28, 25, 23, 0.09) !important;
-  box-shadow: 0 4px 20px rgba(28, 25, 23, 0.05);
-}
-html.light.gpu-blur .m5-bar {
-  background: rgba(250, 248, 243, 0.86) !important;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-}
-
-html.light .m5-card,
-html.light.gpu-blur .m5-card {
-  background: rgba(250, 248, 243, 0.92) !important;
-  border-color: rgba(28, 25, 23, 0.09) !important;
-  box-shadow:
-    0 14px 36px rgba(28, 25, 23, 0.06),
-    inset 0 1px 0 rgba(255, 253, 249, 0.95);
-}
-
-html.light .m5-hero-scrim {
-  background: linear-gradient(165deg, rgba(250, 248, 243, 0.95) 0%, rgba(242, 238, 229, 0.96) 100%);
-  border-color: rgba(28, 25, 23, 0.1);
-  box-shadow:
-    0 16px 40px rgba(28, 25, 23, 0.08),
-    inset 0 1px 0 rgba(255, 253, 249, 0.95);
-}
-
-@media (min-width: 640px) {
-  html.light .m5-hero-scrim {
-    background: transparent;
-    border-color: transparent;
-    box-shadow: none;
+  html {
+    scroll-behavior: auto;
   }
-  html.light .m5-hero-scrim::before {
-    background: radial-gradient(
-      ellipse 62% 58% at 42% 50%,
-      rgba(235, 230, 220, 0.95) 0%,
-      rgba(235, 230, 220, 0.78) 52%,
-      rgba(235, 230, 220, 0) 100%
-    );
-  }
-}
-
-/* Warm editorial charcoal typography & subtle warm borders in bone light mode */
-html.light [data-intro-phase] :is(header, main, [data-testid="replay-intro-btn"]) .text-white:not(.bg-\[\#0052A5\]):not(.bg-\[\#0052A5\] *) {
-  color: #1C1917;
-}
-html.light [data-intro-phase] :is(header, main, [data-testid="replay-intro-btn"]) .text-slate-100,
-html.light [data-intro-phase] :is(header, main, [data-testid="replay-intro-btn"]) .text-slate-200 {
-  color: #292524;
-}
-html.light [data-intro-phase] :is(header, main, [data-testid="replay-intro-btn"]) .text-slate-300 {
-  color: #44403C;
-}
-html.light [data-intro-phase] :is(header, main, [data-testid="replay-intro-btn"]) .text-slate-400 {
-  color: #57534E;
-}
-html.light [data-intro-phase] :is(header, main, [data-testid="replay-intro-btn"]) .text-\[\#38BDF8\]:not(.bg-\[\#0052A5\] *) {
-  color: #0052A5;
-}
-html.light [data-intro-phase] :is(header, main, [data-testid="replay-intro-btn"]) .bg-\[\#38BDF8\] {
-  background-color: #0052A5;
-}
-html.light [data-intro-phase] :is(header, main, [data-testid="replay-intro-btn"]) :is(.border-white\/10, .border-white\/12, .border-white\/15, .border-white\/\[0\.07\]) {
-  border-color: rgba(28, 25, 23, 0.11);
-}
-html.light [data-intro-phase] :is(header, main, [data-testid="replay-intro-btn"]) :is(.bg-white\/5, .bg-white\/10, .bg-white\/\[0\.03\], .bg-white\/\[0\.04\], .bg-white\/\[0\.05\]) {
-  background-color: rgba(28, 25, 23, 0.045);
-}
-html.light [data-testid="replay-intro-btn"] {
-  background-color: rgba(250, 248, 243, 0.94) !important;
-  color: #44403C !important;
-  border-color: rgba(28, 25, 23, 0.12) !important;
-  box-shadow: 0 8px 24px rgba(28, 25, 23, 0.08);
-}
-html.light header nav[aria-label*="Mobile"],
-html.light header nav[aria-label*="Мобильн"] {
-  background-color: rgba(250, 248, 243, 0.98) !important;
-  border-color: rgba(28, 25, 23, 0.1) !important;
-  box-shadow: 0 20px 50px rgba(28, 25, 23, 0.12) !important;
-}
-html.light .from-\[\#090E18\] {
-  --tw-gradient-from: #FAF8F3;
-}
-html.light .hover\:text-white:hover:not(.bg-\[\#0052A5\]) {
-  color: #1C1917;
-}
-html.light .hover\:text-slate-100:hover {
-  color: #1C1917;
-}
-html.light .m5-project-card:hover {
-  border-color: rgba(0, 82, 165, 0.35) !important;
-  box-shadow: 0 18px 44px rgba(28, 25, 23, 0.1) !important;
-}
-html.light .group:hover .group-hover\:text-\[\#38BDF8\] {
-  color: #0052A5;
-}
-
-/* Light theme override above beats Tailwind's sm:bg-transparent; restore the flat desktop look */
-@media (min-width: 640px) {
-  html.light [data-intro-phase] :is(header, main) .sm\:bg-transparent.sm\:bg-transparent {
-    background-color: transparent;
+  .cv-card,
+  .cv-card-interactive:hover {
+    transition: none;
+    transform: none;
   }
 }

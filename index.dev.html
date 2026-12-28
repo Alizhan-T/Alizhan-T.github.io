@@ -6,18 +6,18 @@
       name="viewport"
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
-    <meta name="theme-color" content="#EBE6DC" />
+    <meta name="theme-color" content="#F7F6F2" />
     <meta
       name="description"
-      content="Alizhan Toleukhan — iOS & Full-Stack Engineer in Astana. Native SwiftUI apps, web tools, and computer vision projects."
+      content="Alizhan Toleukhan — iOS, macOS & Full-Stack Software Engineer in Astana. Native SwiftUI & Metal apps, local-first tools, and AI/CV systems."
     />
     <meta
       property="og:title"
-      content="Alizhan Toleukhan — iOS & Full-Stack Engineer"
+      content="Alizhan Toleukhan — Software Engineer · CV & Portfolio"
     />
     <meta
       property="og:description"
-      content="Native SwiftUI apps, full-stack web tools, and real-time computer vision — portfolio synced with GitHub Alizhan-T."
+      content="iOS, macOS & Full-Stack Engineer. Creator of mind-os, FireWatch-AI, AliSnow, and Arachnid."
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://alizhan-t.github.io/" />
@@ -28,33 +28,24 @@
     <meta name="twitter:image" content="https://alizhan-t.github.io/og.jpg" />
     <link rel="icon" href="/favicon.svg" />
     <link rel="preconnect" href="https://api.github.com" crossorigin />
-    <title>Alizhan Toleukhan — iOS &amp; Full-Stack Engineer</title>
+    <title>Alizhan Toleukhan — Software Engineer</title>
     <script>
       try {
-        var isDark = localStorage.getItem("portfolio_theme") === "dark";
+        var saved = localStorage.getItem("portfolio_theme");
+        var isDark = saved === "dark";
         if (isDark) {
           document.documentElement.classList.remove("light");
           document.documentElement.classList.add("dark");
-        }
-        var forceIntro = /[?&]intro=1/.test(location.search);
-        var skipIntro =
-          !forceIntro &&
-          (/[?&](skipIntro|autostart)=1/.test(location.search) ||
-            sessionStorage.getItem("m5_f90_intro_seen") === "1");
-        if (!skipIntro) {
-          var portrait = window.innerHeight > window.innerWidth;
-          var base = portrait ? "/videos/m5-mobile" : "/videos/m5-desktop";
-          var suffix = isDark ? "" : "-light";
-          var plPoster = document.createElement("link");
-          plPoster.rel = "preload";
-          plPoster.as = "image";
-          plPoster.href = base + suffix + "-poster.jpg";
-          document.head.appendChild(plPoster);
+          document.documentElement.style.colorScheme = "dark";
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute("content", "#0B0C0E");
+        } else {
+          document.documentElement.style.colorScheme = "light";
         }
       } catch (e) {}
     </script>
   </head>
-  <body class="bg-[#EBE6DC] text-stone-900 antialiased selection:bg-[#0052A5] selection:text-white">
+  <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

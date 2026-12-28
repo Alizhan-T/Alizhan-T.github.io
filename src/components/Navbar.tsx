@@ -1,206 +1,270 @@
-import { useState } from "react";
-import { ArrowUpRight, Command, Menu, RotateCcw, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { FileText, Menu, Moon, Search, Sun, X } from "lucide-react";
 import { useLang } from "../i18n/LangContext";
-import { LangSwitch } from "./LangSwitch";
-import { ThemeSwitch } from "./ThemeSwitch";
+import { useTheme } from "../theme/ThemeContext";
 
-export interface NavItem {
-  id: string;
-  label: string;
-}
-
-export const NAV_ITEMS: ReadonlyArray<NavItem> = [
-  { id: "hero", label: "Hero" },
-  { id: "about", label: "About" },
-  { id: "stack", label: "Stack" },
-  { id: "projects", label: "Projects" },
-  { id: "contact", label: "Contact" },
-];
+export const NAV_ITEMS = [
+  { id: "overview", key: "overview" },
+  { id: "projects", key: "projects" },
+  { id: "experience", key: "experience" },
+  { id: "skills", key: "skills" },
+  { id: "contact", key: "contact" },
+] as const;
 
 interface NavbarProps {
   activeSection: string;
   onNavigate: (sectionId: string) => void;
-  onReplayIntro: () => void;
   onOpenPalette: () => void;
+  onOpenResume: () => void;
 }
 
 export function Navbar({
   activeSection,
   onNavigate,
-  onReplayIntro,
   onOpenPalette,
+  onOpenResume,
 }: NavbarProps) {
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const { t } = useLang();
-  const labelFor = (id: string) => t.nav[id as "hero" | "about" | "stack" | "projects" | "contact"];
+  const { lang, setLang, t } = useLang();
+  const { theme, toggleTheme } = useTheme();
+  const [menuOpen, setMenuOpen] = useState(false);
 
-  const handleMobileNav = (sectionId: string) => {
-    setMobileOpen(false);
-    onNavigate(sectionId);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menuOpen]);
+
+  const handleNavClick = (id: string) => {
+    setMenuOpen(false);
+    onNavigate(id);
   };
 
   return (
-    <header className="m5-bar fixed inset-x-0 top-0 z-30 border-b">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 sm:py-3.5 lg:px-8">
-        {/* Zone 1: Single-line Brand Wordmark */}
+    <header
+      className="no-print sticky top-0 z-40 border-b backdrop-blur-md"
+      style={{
+        backgroundColor: "var(--nav-bg)",
+        borderColor: "var(--border)",
+      }}
+    >
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+        {/* Brand Monogram */}
         <a
-          href="#hero"
+          href="#overview"
           onClick={(e) => {
             e.preventDefault();
-            handleMobileNav("hero");
+            handleNavClick("overview");
           }}
-          className="font-display text-base font-bold tracking-tight text-white whitespace-nowrap shrink-0 transition-colors hover:text-[#38BDF8] sm:text-lg"
+          className="inline-flex items-center gap-2.5 rounded-lg py-1 pr-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
         >
-          Alizhan Toleukhan
+          <span
+            className="flex h-7 w-7 items-center justify-center rounded-lg font-mono text-xs font-semibold tracking-tight"
+            style={{ backgroundColor: "var(--ink)", color: "var(--bg)" }}
+          >
+            AT
+          </span>
+          <span className="text-sm font-semibold tracking-tight">
+            Alizhan Toleukhan
+          </span>
         </a>
 
-        {/* Zone 2: Desktop 5 Concise Single-Line Navigation Links */}
+        {/* Desktop Nav Links */}
         <nav
-          aria-label={t.nav.primary}
-          className="hidden md:flex items-center gap-7"
+          aria-label="Primary"
+          className="hidden items-center gap-1 md:flex"
         >
           {NAV_ITEMS.map((item) => {
-            const isActive = activeSection === item.id;
+            const active = activeSection === item.id;
             return (
               <a
                 key={item.id}
                 href={`#${item.id}`}
                 onClick={(e) => {
                   e.preventDefault();
-                  onNavigate(item.id);
+                  handleNavClick(item.id);
                 }}
-                aria-current={isActive ? "page" : undefined}
-                className={`relative py-1 text-sm font-medium whitespace-nowrap shrink-0 transition-colors ${
-                  isActive
-                    ? "text-white"
-                    : "text-slate-400 hover:text-slate-100"
-                }`}
+                className="relative rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors"
+                style={{
+                  color: active ? "var(--ink)" : "var(--ink-muted)",
+                  backgroundColor: active ? "var(--surface-subtle)" : "transparent",
+                }}
               >
-                {labelFor(item.id)}
-                <span
-                  aria-hidden="true"
-                  className={`absolute inset-x-0 -bottom-0.5 h-px transition-opacity duration-200 ${
-                    isActive
-                      ? "bg-[#38BDF8] opacity-100"
-                      : "bg-transparent opacity-0"
-                  }`}
-                />
+                {t.nav[item.key]}
               </a>
             );
           })}
         </nav>
 
-        {/* Zone 3: Command Palette + Theme Toggle + Language Switch + Desktop Contact CTA + Mobile Hamburger Toggle */}
-        <div className="flex items-center gap-2 shrink-0">
+        {/* Right Controls */}
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          {/* Cmd+K Search */}
           <button
             type="button"
             onClick={onOpenPalette}
-            data-testid="palette-trigger"
-            aria-label={t.palette.open}
-            title={`${t.palette.open} (⌘K)`}
-            className="hidden h-[34px] items-center gap-1 rounded-md border border-white/15 bg-white/5 px-2.5 font-mono text-xs text-slate-300 transition-colors hover:border-[#38BDF8]/60 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38BDF8] sm:inline-flex"
-          >
-            <Command className="h-3.5 w-3.5 text-[#38BDF8]" aria-hidden="true" />
-            <span>K</span>
-          </button>
-          <ThemeSwitch />
-          <LangSwitch />
-          <a
-            href="#contact"
-            onClick={(e) => {
-              e.preventDefault();
-              handleMobileNav("contact");
+            aria-label={t.nav.search}
+            className="hidden h-8 items-center gap-2 rounded-lg border px-2.5 font-mono text-[11px] transition-colors lg:inline-flex"
+            style={{
+              backgroundColor: "var(--surface)",
+              borderColor: "var(--border)",
+              color: "var(--ink-muted)",
             }}
-            className="hidden md:inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-medium text-slate-100 whitespace-nowrap shrink-0 transition-colors hover:border-[#38BDF8]/60 hover:bg-[#0052A5]/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38BDF8]"
           >
-            <span>{t.nav.getInTouch}</span>
-            <ArrowUpRight className="h-3.5 w-3.5 text-[#38BDF8]" aria-hidden="true" />
-          </a>
+            <Search className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{t.nav.search}</span>
+            <kbd
+              className="rounded px-1 py-0.5 text-[10px]"
+              style={{
+                backgroundColor: "var(--surface-subtle)",
+                color: "var(--ink-secondary)",
+              }}
+            >
+              ⌘K
+            </kbd>
+          </button>
 
+          {/* Language Switcher */}
+          <div
+            role="group"
+            aria-label={t.nav.language}
+            className="inline-flex h-8 items-center rounded-lg border p-0.5 font-mono text-[11px]"
+            style={{
+              backgroundColor: "var(--surface-subtle)",
+              borderColor: "var(--border)",
+            }}
+          >
+            {(["en", "ru"] as const).map((code) => {
+              const selected = lang === code;
+              return (
+                <button
+                  key={code}
+                  type="button"
+                  onClick={() => setLang(code)}
+                  aria-pressed={selected}
+                  className="rounded-md px-2 py-1 font-medium uppercase transition-colors"
+                  style={{
+                    backgroundColor: selected ? "var(--surface)" : "transparent",
+                    color: selected ? "var(--ink)" : "var(--ink-muted)",
+                    boxShadow: selected ? "0 1px 2px rgba(0,0,0,0.06)" : "none",
+                  }}
+                >
+                  {code}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Theme Toggle */}
           <button
             type="button"
-            onClick={() => setMobileOpen((v) => !v)}
-            aria-expanded={mobileOpen}
-            aria-label={mobileOpen ? t.nav.closeMenu : t.nav.openMenu}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/15 bg-white/5 text-slate-200 transition-colors hover:border-[#38BDF8]/60 hover:text-white md:hidden"
+            onClick={toggleTheme}
+            aria-label={theme === "dark" ? t.nav.themeToLight : t.nav.themeToDark}
+            title={theme === "dark" ? t.nav.themeToLight : t.nav.themeToDark}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border transition-colors"
+            style={{
+              backgroundColor: "var(--surface)",
+              borderColor: "var(--border)",
+              color: "var(--ink-secondary)",
+            }}
           >
-            {mobileOpen ? (
-              <X className="h-5 w-5" aria-hidden="true" />
+            {theme === "dark" ? (
+              <Sun className="h-3.5 w-3.5" aria-hidden="true" />
             ) : (
-              <Menu className="h-5 w-5" aria-hidden="true" />
+              <Moon className="h-3.5 w-3.5" aria-hidden="true" />
+            )}
+          </button>
+
+          {/* Primary PDF CV Button */}
+          <button
+            type="button"
+            onClick={onOpenResume}
+            className="cv-btn-primary hidden h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-medium sm:inline-flex"
+          >
+            <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{t.nav.pdfCv}</span>
+          </button>
+
+          {/* Mobile Hamburger */}
+          <button
+            type="button"
+            onClick={() => setMenuOpen((v) => !v)}
+            aria-label={menuOpen ? t.nav.closeMenu : t.nav.openMenu}
+            aria-expanded={menuOpen}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border md:hidden"
+            style={{
+              backgroundColor: "var(--surface)",
+              borderColor: "var(--border)",
+              color: "var(--ink)",
+            }}
+          >
+            {menuOpen ? (
+              <X className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <Menu className="h-4 w-4" aria-hidden="true" />
             )}
           </button>
         </div>
       </div>
 
-      {/* Mobile Collapsible Navigation Drawer */}
-      {mobileOpen && (
-        <>
-          <div
-            aria-hidden="true"
-            onClick={() => setMobileOpen(false)}
-            className="fixed inset-x-0 top-full h-screen bg-black/55 backdrop-blur-[2px] md:hidden"
-          />
-          <nav
-            aria-label={t.nav.mobile}
-            className="relative border-t border-white/10 bg-[#060A13]/96 px-4 pb-5 pt-3 shadow-[0_24px_60px_rgba(0,0,0,0.8)] backdrop-blur-2xl md:hidden"
-          >
-            <div className="flex flex-col gap-1.5">
-              {NAV_ITEMS.map((item) => {
-                const isActive = activeSection === item.id;
-                return (
-                  <a
-                    key={item.id}
-                    href={`#${item.id}`}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      handleMobileNav(item.id);
-                    }}
-                    className={`flex min-h-[44px] items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors ${
-                      isActive
-                        ? "border border-[#38BDF8]/30 bg-[#0052A5]/20 text-white"
-                        : "border border-transparent text-slate-300 active:bg-white/5"
-                    }`}
-                  >
-                    <span>{labelFor(item.id)}</span>
-                    {isActive && (
-                      <span
-                        className="h-1.5 w-1.5 rounded-full bg-[#38BDF8] shadow-[0_0_8px_#38BDF8]"
-                        aria-hidden="true"
-                      />
-                    )}
-                  </a>
-                );
-              })}
-
-              <div className="mt-2 flex items-center gap-2 border-t border-white/10 pt-3">
+      {/* Mobile Dropdown Drawer */}
+      {menuOpen && (
+        <div
+          className="border-t px-4 pb-4 pt-3 md:hidden"
+          style={{
+            backgroundColor: "var(--surface)",
+            borderColor: "var(--border)",
+          }}
+        >
+          <nav aria-label="Mobile" className="flex flex-col gap-1">
+            {NAV_ITEMS.map((item) => {
+              const active = activeSection === item.id;
+              return (
                 <a
-                  href="#contact"
+                  key={item.id}
+                  href={`#${item.id}`}
                   onClick={(e) => {
                     e.preventDefault();
-                    handleMobileNav("contact");
+                    handleNavClick(item.id);
                   }}
-                  className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#0052A5] px-4 py-2.5 text-xs font-medium text-white shadow-[0_8px_22px_rgba(0,82,165,0.4)] active:scale-[0.98]"
+                  className="rounded-lg px-3 py-2.5 text-sm font-medium"
+                  style={{
+                    backgroundColor: active ? "var(--surface-subtle)" : "transparent",
+                    color: active ? "var(--ink)" : "var(--ink-secondary)",
+                  }}
                 >
-                  <span>{t.nav.getInTouch}</span>
-                  <ArrowUpRight className="h-3.5 w-3.5 text-sky-200" aria-hidden="true" />
+                  {t.nav[item.key]}
                 </a>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileOpen(false);
-                    onReplayIntro();
-                  }}
-                  className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 font-mono text-xs text-slate-300 active:bg-white/10"
-                >
-                  <RotateCcw className="h-3.5 w-3.5 text-[#38BDF8]" aria-hidden="true" />
-                  <span>{t.nav.replay}</span>
-                </button>
-              </div>
-            </div>
+              );
+            })}
           </nav>
-        </>
+
+          <div className="mt-3 flex gap-2 border-t pt-3" style={{ borderColor: "var(--border)" }}>
+            <button
+              type="button"
+              onClick={() => {
+                setMenuOpen(false);
+                onOpenResume();
+              }}
+              className="cv-btn-primary inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3.5 py-2.5 text-xs font-medium"
+            >
+              <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{t.nav.pdfCv}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMenuOpen(false);
+                onOpenPalette();
+              }}
+              className="cv-btn-secondary inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2.5 font-mono text-xs"
+            >
+              <Search className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>⌘K</span>
+            </button>
+          </div>
+        </div>
       )}
     </header>
   );

@@ -1,4 +1,11 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
 
 export type Theme = "dark" | "light";
 
@@ -9,7 +16,7 @@ function detectInitialTheme(): Theme {
     const saved = window.localStorage.getItem(STORAGE_KEY);
     if (saved === "light" || saved === "dark") return saved;
   } catch {
-    // Ignore restricted storage contexts
+    // Ignore storage errors
   }
   return "light";
 }
@@ -58,7 +65,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      meta.setAttribute("content", theme === "light" ? "#EBE6DC" : "#04060A");
+      meta.setAttribute("content", theme === "light" ? "#F7F6F2" : "#0B0C0E");
     }
   }, [theme]);
 
