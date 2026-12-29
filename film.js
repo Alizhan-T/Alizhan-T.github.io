@@ -13,6 +13,7 @@ try{history.scrollRestoration='manual'}catch{}
 
 // Язык
 const alts=[...document.querySelectorAll('[data-alt]')].map(e=>[e,e.alt,e.dataset.alt]),words=[...document.querySelectorAll('[data-en]')].map(e=>[e,e.innerHTML,e.dataset.en]);
+const tint=c=>{if(tint.c!==c){tint.c=c;document.body.style.backgroundColor=c;document.querySelector('meta[name=theme-color]').content=c}};
 const speak=l=>{root.lang=l;document.title=l==='en'?'Alizhan Toleukhan, iOS and macOS developer':'Алижан Толеухан, разработчик iOS и macOS';for(const a of document.querySelectorAll('.pdf'))a.href=`cv/alizhan-toleukhan-${l}.pdf`;for(const[e,ru,en]of alts)e.alt=l==='en'?en:ru;for(const[e,ru,en]of words)e.innerHTML=l==='en'?en:ru;$('lang').textContent=l==='en'?'RU':'EN';$('lang').setAttribute('aria-label',l==='en'?'Переключить на русский':'Switch to English')};
 const own=store.get('lang');let lang=own==='en'||own==='ru'?own:/^(ru|kk|uk|be|ky|uz)/i.test(navigator.language||'')?'ru':'en';speak(lang);
 $('lang').onclick=()=>{lang=lang==='en'?'ru':'en';store.set('lang',lang);speak(lang)};
@@ -329,7 +330,7 @@ const start=async()=>{
 
  // портрет приехал: режем на плитки, дописываем в буфер, затем берём картинки проектов
  let faceOn=false;const faceIn=faceReady.then(async bmp=>{if(given)return;clearTimeout(late);T=tiles(face,(mobile?7:5.5)*face.naturalWidth/795).slice(0,count);await breathe();for(let i=0;i<count;i++){const t=T[i%T.length],o=i*F;data[o]=t[0];data[o+1]=t[1];data[o+2]=t[2];data[o+3]=t[3];data[o+12]=t[4];data[o+13]=i<T.length?1:0}
-  gl.bindBuffer(gl.ARRAY_BUFFER,ib);gl.bufferSubData(gl.ARRAY_BUFFER,0,data);tex(1,bmp,true);size();faceOn=true;fetchShots();shots.forEach(async(p,i)=>{const b=await unpack(p).catch(()=>null);if(b)tex(3+i,b,false,true)})});faceIn.catch(e=>{console.error(e);plain()});
+  gl.bindBuffer(gl.ARRAY_BUFFER,ib);gl.bufferSubData(gl.ARRAY_BUFFER,0,data);tex(1,bmp,true);size();faceOn=true;fetchShots();shots.forEach(async(p,i)=>{const b=await unpack(p).catch(()=>null);if(b){tex(3+i,b,false,true);size()}})});faceIn.catch(e=>{console.error(e);plain()});
 
  let mx=0,my=0,rx=0,ry=0,last=-1e9,px=null,py=null,ptr=[0,0,0];
  let dev=0,show=0;
@@ -359,7 +360,7 @@ const start=async()=>{
  const t0=performance.now();let prev=t0,cur=null,slow=0;
  const links=[...document.querySelectorAll('nav [data-go]')],ends=document.querySelectorAll('.open');
  const frame=now=>{requestAnimationFrame(frame);
-  const r=track.getBoundingClientRect();const low=r.bottom<56;root.classList.toggle('low',low);if(low){root.classList.add('dark');for(const l of links)l.removeAttribute('data-on')}if(r.bottom<0)return;
+  const r=track.getBoundingClientRect();const low=r.bottom<56;root.classList.toggle('low',low);if(low){tint('#121418');sky='';root.classList.add('dark');for(const l of links)l.removeAttribute('data-on')}if(r.bottom<0)return;
   const real=(now-prev)/1000,dt=Math.min(.05,real);slow=slow*.96+real*40;prev=now;const T=(now-t0)/1000;
   if(slow>42&&dpr>1&&T>3&&!TEST){dpr=Math.max(1,dpr*.72);slow=0;size()}
   const goal=clamp(-r.top/UNIT(),0,LAST);cur=cur===null?goal:cur+(goal-cur)*(1-Math.exp(-dt*8));
@@ -384,7 +385,7 @@ const start=async()=>{
   const carT=[-go*go*W*.12,-H*(W<760?.10:.01)-go*go*H*.10,go*go*go*H*.75,0];
   const sh=$('shade');sh.style.opacity=inIntro?ss(1.1,1.8,intro)*(1-ss(2.95,3.3,intro)):0;sh.style.width=carS[0]*1.02+'px';sh.style.height=carS[1]*.42+'px';sh.style.transform=`translate(-50%,-50%) translate(${carS[0]*.06}px,${carS[1]*.31+H*(W<760?.10:.01)}px) rotate(-14deg)`;
   // Страница
-  const i=Math.min(LAST-1,Math.floor(q)),bk=ss(.2,.8,q-i);{const c=`radial-gradient(90% 85% at ${i===5&&bk>.5||i===6&&bk<=.5?'50% 100%':'62% 42%'},${mix(LIT[i],LIT[i+1],bk)},${mix(COL[i],COL[i+1],bk)})`;if(c!==sky)stage.style.background=sky=c}
+  const i=Math.min(LAST-1,Math.floor(q)),bk=ss(.2,.8,q-i);{const c=`radial-gradient(90% 85% at ${i===5&&bk>.5||i===6&&bk<=.5?'50% 100%':'62% 42%'},${mix(LIT[i],LIT[i+1],bk)},${mix(COL[i],COL[i+1],bk)})`;if(c!==sky){stage.style.background=sky=c;if(!low)tint(mix(COL[i],COL[i+1],bk))}}
   const dark=Math.min(ss(FIRST-.95,FIRST-.5,q),1-ss(LAST-.5,LAST-.05,q));root.classList.toggle('dark',dark>.5||low);
   const up=inIntro?ss(3.7,4.8,intro):1,away=ss(.12,.45,Math.min(q,LAST-q)),off=(away+(1-up)*.35)*W*.5;
   $('a').style.transform=`translateX(${-off}px)`;$('b').style.transform=`translateX(${W<760?-off:off}px)`;$('a').style.opacity=$('b').style.opacity=up*(1-away);
