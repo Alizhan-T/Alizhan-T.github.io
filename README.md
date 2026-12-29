@@ -1,27 +1,26 @@
-# Alizhan Toleukhan — Software Engineer CV & Portfolio
+# alizhan-t.github.io
 
-Main personal engineering CV and interactive portfolio hosted at [alizhan-t.github.io](https://alizhan-t.github.io/).
+Личный сайт Алижана Толеухана: [alizhan-t.github.io](https://alizhan-t.github.io/)
 
-> Looking for the previous interactive BMW M5 F90 showroom edition? It is archived separately at [alizhan-t.github.io/m5-showroom/](https://alizhan-t.github.io/m5-showroom/) ([Alizhan-T/m5-showroom](https://github.com/Alizhan-T/m5-showroom)).
+Одни и те же кубики собираются в M5, портрет, карту, MacBook и четыре проекта. Чистый WebGL 2, без библиотек и сборки.
 
-## Highlights
+- Короткая версия для работодателя: [alizhan-t.github.io/#brief](https://alizhan-t.github.io/#brief)
+- Резюме: [русский](cv/alizhan-toleukhan-ru.pdf), [English](cv/alizhan-toleukhan-en.pdf)
+- Прошлая версия с M5: [m5-showroom](https://alizhan-t.github.io/m5-showroom/)
 
-- **Fast, zero-intro engineering dossier** built with React 19, TypeScript, and Tailwind CSS v4.
-- **Bilingual EN / RU interface** with self-hosted Latin + Cyrillic typography (`Onest` + `JetBrains Mono`).
-- **Warm Editorial Light & Deep Obsidian Dark** themes with theme-adaptive project screenshots.
-- **Built-in Print-Ready A4 PDF CV** (`PDF CV` modal + `@media print` stylesheet).
-- **Live GitHub Sync** with automatic build-time snapshot fallback (`scripts/snapshot-github.mjs`).
-- **`⌘K` Command Palette** for instant navigation across sections, case studies, and quick actions.
-
-## Local Development
+## Запуск
 
 ```sh
-npm ci
-npm run dev
+python3 -m http.server 8000
 ```
 
-To type-check and build for GitHub Pages:
+Открой http://localhost:8000. Просто открыть файл двойным щелчком не получится: браузер не даст прочитать картинки.
 
-```sh
-npm run build
-```
+## Что где менять
+
+- `index.html`: тексты и стили. Русский текст внутри тега, английский в атрибуте `data-en`.
+- `film.js`: сцены, анимация и порядок показа (`ORDER`).
+- `img/portrait.webp`: портрет. Новое фото: `python3 tools/portrait.py photo.jpg`.
+- `cv/`: резюме. Тексты в `tools/cv.py`, пересборка: `python3 tools/cv.py`.
+
+Если на устройстве нет WebGL 2 или включено уменьшение движения, сайт показывает обычную страницу без анимации.

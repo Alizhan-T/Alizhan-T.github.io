@@ -1,54 +1,162 @@
-<!doctype html>
-<html lang="en" class="light">
-  <head>
-    <meta charset="utf-8" />
-    <meta
-      name="viewport"
-      content="width=device-width,initial-scale=1,viewport-fit=cover"
-    />
-    <meta name="theme-color" content="#F7F6F2" />
-    <meta
-      name="description"
-      content="Alizhan Toleukhan — iOS, macOS & Full-Stack Software Engineer in Astana. Native SwiftUI & Metal apps, local-first tools, and AI/CV systems."
-    />
-    <meta
-      property="og:title"
-      content="Alizhan Toleukhan — Software Engineer · CV & Portfolio"
-    />
-    <meta
-      property="og:description"
-      content="iOS, macOS & Full-Stack Engineer. Creator of mind-os, FireWatch-AI, AliSnow, and Arachnid."
-    />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://alizhan-t.github.io/" />
-    <meta property="og:image" content="https://alizhan-t.github.io/og.jpg" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:image" content="https://alizhan-t.github.io/og.jpg" />
-    <link rel="icon" href="/assets/favicon-Cg9kHca7.svg" />
-    <link rel="preconnect" href="https://api.github.com" crossorigin />
-    <title>Alizhan Toleukhan — Software Engineer</title>
-    <script>
-      try {
-        var saved = localStorage.getItem("portfolio_theme");
-        var isDark = saved === "dark";
-        if (isDark) {
-          document.documentElement.classList.remove("light");
-          document.documentElement.classList.add("dark");
-          document.documentElement.style.colorScheme = "dark";
-          var meta = document.querySelector('meta[name="theme-color"]');
-          if (meta) meta.setAttribute("content", "#0B0C0E");
-        } else {
-          document.documentElement.style.colorScheme = "light";
-        }
-      } catch (e) {}
-    </script>
-    <script type="module" crossorigin src="/assets/index-DilRLN5A.js"></script>
-    <link rel="modulepreload" crossorigin href="/assets/react-runtime-BjE59usc.js">
-    <link rel="stylesheet" crossorigin href="/assets/index-Be_FNhJ0.css">
-  </head>
-  <body>
-    <div id="root"></div>
-  </body>
-</html>
+<!DOCTYPE html>
+<html lang="ru" class="flat"><head><meta charset="utf-8">
+<title>Алижан Толеухан, разработчик iOS и macOS</title>
+<meta name="description" content="Alizhan Toleukhan, iOS and macOS developer from Kazakhstan. AliSnow, FireWatch-AI, mind-os, Arachnid. Open to remote work and relocation. Алижан Толеухан, разработчик iOS и macOS.">
+<link rel="canonical" href="https://alizhan-t.github.io/">
+<meta property="og:type" content="website"><meta property="og:url" content="https://alizhan-t.github.io/">
+<meta property="og:title" content="Alizhan Toleukhan, iOS and macOS developer">
+<meta property="og:description" content="Apps for iPhone and Mac, web and computer vision. Open to remote work and relocation.">
+<meta property="og:image" content="https://alizhan-t.github.io/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#c9cacc">
+<link rel="icon" href="favicon.svg">
+<link rel="preload" as="image" href="img/car.webp"><link rel="preload" as="image" href="img/portrait.webp">
+<script>if(!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.remove('flat')</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Sofia;font-weight:900;src:url(fonts/sofia-latin-900.woff2) format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Sofia;font-weight:900;src:url(fonts/sofia-cyrillic-900.woff2) format("woff2");font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491}
+@font-face{font-family:Onest;font-weight:400;src:url(fonts/onest-cyrillic-400.woff2) format("woff2");font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Onest;font-weight:400;src:url(fonts/onest-latin-400.woff2) format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Onest;font-weight:600;src:url(fonts/onest-cyrillic-600.woff2) format("woff2");font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Onest;font-weight:600;src:url(fonts/onest-latin-600.woff2) format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+2000-206F}
+:root{--studio:#c9cacc;--ink:#121418;--snow:#eef2f7;--tie:#b3262f;--gut:clamp(18px,3vw,44px);--big:900 1em/.8 Sofia,Impact,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--studio);color:var(--ink);font:16px/1.5 Onest,system-ui,sans-serif;color-scheme:light}
+a{color:inherit;text-underline-offset:4px}button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a:focus-visible,button:focus-visible{outline:2px solid var(--tie);outline-offset:4px}
+#track{height:850vh}
+#stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--studio)}
+canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+</style></head><body>
+<style>
+nav{position:fixed;z-index:9;inset:0 0 auto;display:flex;align-items:center;gap:clamp(14px,2.2vw,32px);padding:12px var(--gut);font-weight:600;font-size:15px}
+nav a,nav button{padding:10px 0;min-height:44px;text-decoration:none}nav a:hover,nav [data-on]{text-decoration:underline;text-decoration-thickness:2px}
+nav .sp{flex:1}.dark nav{color:var(--snow);text-shadow:0 0 6px #05080e,0 0 6px #05080e,0 0 12px #05080e}
+h1{position:absolute;z-index:1;inset:0;margin:0;font:900 min(17.2vw,31vh)/.8 Sofia,Impact,sans-serif;letter-spacing:-.015em}
+h1 span{position:absolute;top:37%;will-change:transform}
+#a{right:calc(50% + var(--gap))}#b{left:calc(50% + var(--gap))}
+.open{position:absolute;z-index:3;bottom:clamp(20px,4vh,40px);margin:0;font-size:17px;line-height:1.4}
+.role{left:var(--gut);max-width:16em}.role b{display:block;font-weight:600}.role{max-width:none}.acts{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin-top:16px}.acts .go{margin:0}.ghost{padding:12px 0;font-weight:600}
+.again{display:block;margin-left:auto;padding:12px 0;font-size:15px;text-decoration:underline;text-underline-offset:4px}
+.hint>span{display:block;text-align:right}.mouse,.touch{font-size:16px}
+#tour{position:absolute;z-index:4;left:50%;translate:-50% 0;bottom:clamp(16px,3vh,32px);min-height:44px;padding:10px 0;font-size:15px;text-decoration:underline;text-underline-offset:4px;visibility:hidden}
+.about{position:absolute;z-index:3;inset:0;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:clamp(24px,4vw,64px);align-items:center;padding:80px var(--gut) 60px;visibility:hidden}
+.about h2{margin:0;font:900 clamp(56px,min(8vw,16vh),124px)/.86 Sofia,Impact,sans-serif;letter-spacing:-.012em}
+.about p{max-width:27em;margin:18px 0 0;font-size:18px;line-height:1.5}.about h2+p,.about h2+.bar{margin-top:26px}.about b{display:block;font-weight:600}
+.slot{aspect-ratio:1.7;position:relative;container-type:inline-size}.pin{position:absolute;left:0;top:0;font-size:15px;line-height:1.25;text-align:center;white-space:nowrap}.pin b{display:block;font-size:18px}.about .src{font-size:14px;color:#3d424a;margin-top:18px}.bar{margin-top:18px;max-width:31em}.bar b{display:flex;justify-content:space-between;font-weight:600;font-size:18px}.bar i{display:block;height:7px;margin:5px 0 6px;background:var(--ink);border-radius:2px}.bar:first-of-type i{background:var(--tie)}.bar b span{font-weight:400;font-size:15px;color:#3d424a}.bar small{display:block;line-height:1.4;font-size:15px;color:#3d424a}
+#next{position:absolute;z-index:4;right:var(--gut);bottom:clamp(16px,3vh,32px);min-height:44px;padding:10px 18px;border-radius:4px;background:#05080ecc;color:var(--snow);font-weight:600;visibility:hidden}#next:hover{background:#05080e}
+.hint{right:var(--gut);white-space:nowrap}
+#skip{position:absolute;z-index:4;right:var(--gut);bottom:clamp(20px,4vh,40px);padding:12px 0;font-size:15px;text-decoration:underline;text-underline-offset:4px;visibility:hidden}
+#shade{position:absolute;z-index:0;left:50%;top:50%;border-radius:50%;background:radial-gradient(closest-side,#0b0d10e6,#0b0d1088 50%,transparent);opacity:0}
+.hint .touch{display:none}
+@media(hover:none){.hint .touch{display:block}.hint .mouse{display:none}}
+.low nav{background:var(--ink)}#cv{scroll-margin-top:0}
+@media(max-width:760px){
+nav{gap:18px}nav .p{display:none}
+h1{font-size:min(22.5vw,16vh)}h1 span{left:var(--gut)!important;right:auto!important}#a{top:72px}#b{top:calc(72px + min(19.5vw,13.8vh))}
+.role{top:calc(84px + min(39vw,27.6vh));bottom:auto;font-size:16px}
+.again{display:none}footer .again{display:block}.acts{margin-top:12px;gap:18px;flex-direction:row;align-items:center}#next{white-space:nowrap}#tour{left:var(--gut);translate:none}
+.about{grid-template-columns:minmax(0,1fr);align-content:center;gap:34px;padding:70px var(--gut) 80px}.about .slot{order:-1;aspect-ratio:1.35}.about p{font-size:16px;line-height:1.42;margin-top:10px}.about h2{font-size:min(15vw,60px)}.about h2+p,.about h2+.bar{margin-top:14px}#me{align-content:start}#stack{gap:14px;padding-bottom:70px}#stack .slot{width:78%;margin:auto;aspect-ratio:1.5}.bar{margin-top:10px}.bar b{font-size:16px}.bar i{height:5px;margin:3px 0}.bar small,.bar b span{font-size:14px}.about .src{font-size:13px;margin-top:10px}.pin{font-size:13px}.pin b{font-size:15px}
+.hint{color:#fff;background:#121418;border-radius:4px;padding:7px 14px;right:auto;left:50%;translate:-50% 0;bottom:20px}.hint>span{font-size:15px}}
+</style>
+<nav><a class="p" href="#me" data-go="1" data-en="About me">Обо мне</a><a class="p" href="#s1" data-go="4">AliSnow</a><a class="p" href="#s2" data-go="5">mind-os</a><a class="p" href="#s3" data-go="6">FireWatch-AI</a><a class="p" href="#s4" data-go="7">Arachnid</a><span class="sp"></span><button class="brief" type="button" data-en="In brief">Кратко</button><a href="#cv" data-en="Experience">Опыт</a><a href="#contact" data-go="8" data-en="Contact">Контакты</a><button id="lang" type="button">EN</button></nav>
+<div id="track"><div id="stage">
+<div id="shade"></div>
+<h1 aria-label="Alizhan Toleukhan"><span id="a" aria-hidden="true">ALIZHAN</span><span id="b" aria-hidden="true">TOLEUKHAN</span></h1>
+<div class="open role"><span data-en="<b>iOS and macOS developer</b>Student at Astana IT University"><b>Разработчик iOS и macOS</b>Студент Astana IT University</span><div class="acts"><button class="go brief" type="button" data-en="In brief">Кратко о главном</button><a class="ghost" href="#s1" data-go="4" data-en="See projects">Смотреть проекты</a></div></div>
+<div class="open hint"><span class="mouse" data-en="Hover the portrait">Наведи на портрет</span><span class="touch" data-en="Swipe across the portrait">Проведи пальцем по портрету</span><button class="again" type="button" data-en="Replay the M5">Показать M5 ещё раз</button></div>
+<button id="next" type="button"></button><button id="tour" type="button" data-en="Stop the tour">Остановить показ</button>
+<button id="skip" type="button" data-en="Skip">Пропустить</button>
+<style>
+#face,#car,#cardepth{position:absolute;visibility:hidden;pointer-events:none;max-width:10px}
+.scene{position:absolute;z-index:3;inset:0;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:clamp(28px,6vw,96px);align-items:center;padding:80px calc(var(--gut) + 1.5vw) 40px var(--gut);color:var(--snow);visibility:hidden}
+.scene>div{background:var(--bk);box-shadow:0 0 34px 34px var(--bk)}
+.scene h2{margin:0;white-space:nowrap;font:900 clamp(64px,min(10vw,18vh),156px)/.8 Sofia,Impact,sans-serif;letter-spacing:-.015em}
+.scene p{max-width:28em;margin:24px 0;font-size:17px}
+.scene img{display:block;width:100%;opacity:0}
+.go{display:inline-block;background:var(--tie);color:#fff;font-weight:600;text-decoration:none;padding:12px 20px;border-radius:4px;margin-right:18px}.go:hover{background:#96202a}
+.scene .also{display:inline-block;padding:12px 0;font-weight:600}
+#contact{left:var(--gut);max-width:min(22em,20vw)}#contact b{font-weight:600}#contact a{display:inline-block;padding:9px 0;margin-right:12px;font-weight:600;font-size:16px}#contact .mail{display:block;font-size:19px}#contact .pay{display:block;font-size:16px}
+@media(max-width:760px){.scene{grid-template-columns:minmax(0,1fr);align-content:center;gap:58px}.scene img{order:-1}.scene p{font-size:16px;margin:16px 0}
+#contact{max-width:none;top:calc(80px + min(39vw,27.6vh));bottom:auto;font-size:16px;line-height:1.35}#contact .mail{font-size:17px}#contact a{padding:6px 0}}
+.flat #track{height:auto!important}.flat #stage{position:static;height:auto;overflow:visible}.flat canvas,.flat .hint,.flat .again,.flat #shade{display:none}
+.flat nav{position:static}.flat h1,.flat h1 span,.flat .open{position:static}.flat h1{padding:24px var(--gut) 0}.flat h1 span{display:block}.flat .open{padding:20px var(--gut);max-width:none}
+.flat #face{display:block;position:static;visibility:visible;width:min(560px,100%);max-width:none;margin:auto}.flat .about{position:static;visibility:visible;padding:30px var(--gut)}.flat .slot,.flat #tour,.flat #next,.flat .pin{display:none}.flat .scene{position:static;visibility:visible;background:#0a101b}.flat .scene>div{background:none;box-shadow:none}.flat .scene img{opacity:1;border-radius:12px}
+</style>
+<img id="face" alt="Портрет Алижана" src="img/portrait.webp"><img id="car" alt="" src="img/car.webp"><img id="cardepth" alt="" src="img/car-depth.png">
+<section class="about" id="me"><div><h2 data-en="Who I am">Кто я</h2><p data-en="I’m Alizhan. I study Software Engineering at Astana IT University and build my own apps for iPhone and Mac.">Меня зовут Алижан. Учусь на Software Engineering в Astana IT University и делаю свои приложения для iPhone и Mac.</p><p data-en="I work as a curator-coordinator at JAS EDUCATION. On top of the main job I built the curators a CRM there.">Работаю куратором-координатором в JAS EDUCATION. Сверх основной работы сделал там CRM для кураторов.</p></div></section>
+<section class="about" id="from"><div><h2 data-en="Where I’m from">Откуда я</h2><p data-en="I was born in Almaty, finished school in Uralsk and now study in Astana.">Родом из Алматы, школу закончил в Уральске, сейчас учусь в Астане.</p><p data-en="I can work remotely or relocate. English B2–C1, Russian and Kazakh are native.">Могу работать удалённо или переехать. Английский B2–C1, русский и казахский родные.</p><p data-en="I can be paid from abroad.">Оплату принимаю из-за рубежа.</p></div><div class="slot"></div><span class="pin" data-en="<b>Almaty</b>born here"><b>Алматы</b>родился</span><span class="pin" data-en="<b>Uralsk</b>finished school"><b>Уральск</b>закончил школу</span><span class="pin" data-en="<b>Astana</b>studying now"><b>Астана</b>учусь</span></section>
+<section class="about" id="stack"><div><h2 data-en="What I work with">С чем работаю</h2>
+<div class="bar"><b>Swift<span data-en="8 projects">8 проектов</span></b><i style="width:100%"></i><small data-en="Apps for iPhone and Mac: AliSnow, FireWatch-AI, KitchenApp. SwiftUI, Core Data, MapKit, Metal">Приложения для iPhone и Mac: AliSnow, FireWatch-AI, KitchenApp. SwiftUI, Core Data, MapKit, Metal</small></div>
+<div class="bar"><b>JavaScript, TypeScript<span data-en="7 projects">7 проектов</span></b><i style="width:88%"></i><small data-en="mind-os, a marketplace, APIs and this site. React, Node.js, Express, MongoDB, Electron, WebGL">mind-os, маркетплейс, API и этот сайт. React, Node.js, Express, MongoDB, Electron, WebGL</small></div>
+<div class="bar"><b>Python<span data-en="3 projects">3 проекта</span></b><i style="width:38%"></i><small data-en="Fire detection on cameras, a crawler, numerical methods. FastAPI, YOLOv8, NumPy">Поиск огня на камерах, краулер, численные методы. FastAPI, YOLOv8, NumPy</small></div>
+<p class="src" data-en="My public GitHub repositories. I also use Docker and GitHub Actions, and work on a MacBook.">Мои открытые репозитории на GitHub. Ещё Docker и GitHub Actions, работаю на MacBook.</p></div><div class="slot"></div></section>
+<section class="scene" id="s1" style="--bk:#101b2ecc"><div><h2>AliSnow</h2><p data-en="Snow that falls right on your Mac desktop and settles on windows and folders. Seven weather modes on Metal, and the cursor clears the drifts.">Снег, который падает прямо на рабочий стол Mac и ложится на окна и папки. Семь погодных режимов на Metal, курсор расчищает сугробы.</p><a class="go" href="https://github.com/Alizhan-T/AliSnow" data-en="View on GitHub">Открыть на GitHub</a></div><img alt="AliSnow: снег на окнах macOS" src="img/alisnow.webp"></section>
+<section class="scene" id="s2" style="--bk:#13131fcc"><div><h2>mind-os</h2><p data-en="A map of projects and notes that works like a planetary system. The orbit shows a project’s status, a ring marks the ones that stalled. Notes stay on your computer as plain .md files.">Карта проектов и заметок, устроенная как планетная система. Орбита показывает статус проекта, кольцо отмечает то, что зависло. Заметки лежат на компьютере обычными .md файлами.</p><a class="go" href="https://alizhan-t.github.io/mind-os/" data-en="Try it in the browser">Открыть в браузере</a><a class="also" href="https://github.com/Alizhan-T/mind-os">GitHub</a></div><img alt="mind-os: граф проектов и редактор заметок" src="img/mind-os.webp"></section>
+<section class="scene" id="s3" style="--bk:#2a0f07cc"><div><h2 style="font-size:clamp(56px,min(7.6vw,18vh),118px)">FireWatch-AI</h2><p data-en="Live cameras across Kazakhstan on an iPhone map. A YOLOv8 model looks for fire and smoke in the frame, on the phone or on a FastAPI server.">Живые камеры Казахстана на карте в iPhone. Модель YOLOv8 ищет в кадре огонь и дым, на самом телефоне или на сервере FastAPI.</p><a class="go" href="https://github.com/Alizhan-T/FireWatch-AI" data-en="View on GitHub">Открыть на GitHub</a></div><img alt="FireWatch-AI: обзор, анализ изображения и карта камер" src="img/firewatch-ai.webp"></section>
+<section class="scene" id="s4" style="--bk:#0a232ecc"><div><h2>Arachnid</h2><p data-en="A research crawler. It runs one query in ten languages across a dozen sources, links what it finds into a live graph and answers with citations.">Краулер для исследований. Один запрос он ищет на десяти языках в дюжине источников, связывает найденное в живой граф и отвечает со ссылками.</p><a class="go" href="https://github.com/Alizhan-T/crawler" data-en="View on GitHub">Открыть на GitHub</a></div><img alt="Arachnid: граф знаний и терминал" src="img/arachnid.webp"></section>
+<div class="open" id="contact"><b data-en="Open to iOS, macOS and web work">Открыт к работе: iOS, macOS, веб</b><span class="pay" data-en="I can be paid from abroad">Принимаю оплату из-за рубежа</span><a class="mail" href="mailto:a.toleuxan06@mail.ru">a.toleuxan06@mail.ru</a><a href="https://t.me/alizhnn">Telegram</a><a href="https://github.com/Alizhan-T">GitHub</a><a href="https://www.linkedin.com/in/alizhkamn">LinkedIn</a><a class="pdf" href="cv/alizhan-toleukhan-ru.pdf" data-en="PDF resume">Резюме PDF</a></div>
+<canvas id="gl" aria-hidden="true"></canvas>
+</div></div>
+<style>
+#cv{position:relative;z-index:5;background:var(--ink);color:var(--snow);padding:clamp(80px,10vw,140px) var(--gut) 40px}
+#cv h2{margin:0 0 clamp(28px,4vw,56px);font:900 clamp(56px,9vw,136px)/.85 Sofia,Impact,sans-serif;letter-spacing:-.01em}
+#cv h2:not(:first-child){margin-top:clamp(72px,9vw,130px)}
+.job{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,5fr) minmax(0,6fr);gap:8px 32px;padding:26px 0;border-top:1px solid #ffffff2e}
+.job h3{margin:0;font-size:21px;line-height:1.3;font-weight:600}.job p{margin:0;max-width:36em;color:#cfd4db}.job time{color:#a9b0ba}
+.more{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:0 32px}
+.more a{display:block;padding:20px 0;border-top:1px solid #ffffff2e;text-decoration:none;color:#cfd4db}.more b{display:block;font-size:21px;font-weight:600;color:var(--snow)}.more a:hover b{text-decoration:underline}
+footer .again{margin:0;padding:0}footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 32px;margin-top:clamp(72px,9vw,130px);color:#a9b0ba}
+@media(max-width:760px){.job{grid-template-columns:minmax(0,1fr)}}
+</style>
+<style>
+dialog{width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:clamp(18px,3.2vh,34px) var(--gut);background:#e6e7e9;color:var(--ink);overflow:auto;outline:0}
+dialog::backdrop{background:#e6e7e9}
+html:has(dialog[open]){overflow:hidden}
+.top{display:flex;gap:22px;align-items:center}.top img{width:clamp(76px,12vh,116px);aspect-ratio:1;object-fit:cover;object-position:50% 0;background:#c3c5c8;border-radius:6px}
+.top h2{margin:0;font:900 clamp(38px,5.4vw,80px)/.86 Sofia,Impact,sans-serif;letter-spacing:-.01em}.top p{margin:8px 0 0;font-size:17px;font-weight:600}
+.shut{margin-left:auto;align-self:flex-start;min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
+.tg{display:none}.cols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:clamp(28px,5vw,80px);margin-top:clamp(18px,3.6vh,38px)}
+dl{margin:0}dl div{padding:clamp(9px,1.5vh,16px) 0;border-top:1px solid #12141833}dt{font-size:14px;color:#50555d}dd{margin:0;font-weight:600;line-height:1.4}dd small{display:block;font-size:15px;font-weight:400}
+.say{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;padding-top:14px;border-top:1px solid #12141833;font-weight:600}.say a:not(.go){padding:10px 0}.say .go{margin:0}
+.work a{display:grid;grid-template-columns:clamp(104px,13vw,196px) minmax(0,1fr);gap:20px;align-items:center;padding:clamp(10px,1.8vh,20px) 0;border-top:1px solid #12141833;text-decoration:none}
+.work img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;object-position:50% 30%;border-radius:5px;background:#10151d}
+.work b{display:block;font-size:21px;line-height:1.25}.work a:hover b{text-decoration:underline}.work small{display:block;margin-top:3px;font-size:14px;color:#50555d}
+@media(max-width:760px){.top{flex-wrap:wrap;gap:14px 16px}.shut{margin:0;align-self:center}.tg{display:block;margin:0;order:0}.top>div{flex:1 1 60%}.top p{font-size:15px}.cols{grid-template-columns:minmax(0,1fr);gap:22px}.work{order:-1}.work a{gap:14px}.work span,.work small{line-height:1.35}.work span{font-size:15px}}
+</style>
+<dialog id="brief" aria-labelledby="who">
+<div class="top"><img id="mini" alt="Алижан Толеухан"><div><h2 id="who" data-en="Alizhan Toleukhan">Алижан Толеухан</h2><p data-en="iOS and macOS developer, also web and backend">Разработчик iOS и macOS, ещё веб и бэкенд</p></div><a class="go tg" href="https://t.me/alizhnn" data-en="Message on Telegram">Написать в Telegram</a><button class="shut" id="shut" type="button" data-en="Full site">Весь сайт</button></div>
+<div class="cols"><div><dl>
+<div><dt data-en="Looking for">Ищу</dt><dd data-en="Work in iOS, macOS or web development<small>Remote or with relocation. Astana, UTC+5</small>">Работу в iOS, macOS или веб-разработке<small>Удалённо или с переездом. Астана, UTC+5</small></dd></div>
+<div><dt data-en="Payment">Оплата</dt><dd data-en="I can be paid from abroad, including in USDT">Принимаю из-за рубежа, в том числе в USDT</dd></div>
+<div><dt data-en="Work now">Сейчас</dt><dd data-en="Curator-coordinator, JAS EDUCATION<small>Built a CRM for curators: attendance, schedule, KPI reports</small>">Куратор-координатор, JAS EDUCATION<small>Сделал CRM для кураторов: посещаемость, расписание, отчёты KPI</small></dd></div>
+<div><dt data-en="Studies">Учёба</dt><dd data-en="Astana IT University, Software Engineering, 2024 to 2027">Astana IT University, Software Engineering, 2024 – 2027</dd></div>
+<div><dt data-en="Stack">Стек</dt><dd>Swift, SwiftUI, Metal, Python, FastAPI, TypeScript, React, Node.js</dd></div>
+<div><dt data-en="Languages">Языки</dt><dd data-en="English B2–C1, Russian and Kazakh native">Английский B2–C1, русский и казахский родные</dd></div>
+</dl><div class="say"><a class="go" href="https://t.me/alizhnn" >Telegram</a><a href="mailto:a.toleuxan06@mail.ru">a.toleuxan06@mail.ru</a><a href="https://github.com/Alizhan-T">GitHub</a><a href="https://www.linkedin.com/in/alizhkamn">LinkedIn</a><a class="pdf" href="cv/alizhan-toleukhan-ru.pdf" data-en="PDF resume">Резюме PDF</a></div></div>
+<div class="work">
+<a href="https://github.com/Alizhan-T/FireWatch-AI"><img alt="" data-shot="2"><div><b>FireWatch-AI</b><span data-en="iPhone app: live cameras across Kazakhstan and a model that spots fire and smoke">Приложение для iPhone: живые камеры Казахстана и модель, которая замечает огонь и дым</span><small>SwiftUI, MapKit, Core ML, FastAPI, YOLOv8</small></div></a>
+<a href="https://github.com/Alizhan-T/AliSnow"><img alt="" data-shot="0"><div><b>AliSnow</b><span data-en="Mac app: snow on the desktop that settles on windows, seven weather modes">Приложение для Mac: снег на рабочем столе ложится на окна, семь режимов погоды</span><small>Swift, Metal, SwiftUI</small></div></a>
+<a href="https://alizhan-t.github.io/mind-os/"><img alt="" data-shot="1"><div><b>mind-os</b><span data-en="Projects and notes on one map. For Mac, Windows, Linux and the browser">Проекты и заметки на одной карте. Для Mac, Windows, Linux и браузера</span><small data-en="JavaScript, Electron, GitHub sync">JavaScript, Electron, синхронизация с GitHub</small></div></a>
+<a href="https://github.com/Alizhan-T/crawler"><img alt="" data-shot="3"><div><b>Arachnid</b><span data-en="Searches in ten languages and builds a graph of what it finds, with citations">Ищет на десяти языках и собирает найденное в граф со ссылками на источники</span><small>Python, FastAPI, WebSockets, SwiftUI</small></div></a>
+</div></div>
+</dialog>
+<main id="cv">
+<h2 data-en="Experience">Опыт</h2>
+<div class="job"><time data-en="2025 to now">2025 – сейчас</time><h3 data-en="Curator-coordinator, JAS EDUCATION">Куратор-координатор, JAS EDUCATION</h3><p data-en="Alongside the main job I built a CRM for curators: attendance, class schedule and KPI reports sent to Telegram. Web app and mobile app, Node.js and React Native.">Кроме основной работы сделал CRM для кураторов: посещаемость, расписание и отчёты KPI в Telegram. Есть веб-версия и мобильное приложение, Node.js и React Native.</p></div>
+<div class="job"><time data-en="2024 to now">2024 – сейчас</time><h3 data-en="My own open-source projects">Свои open-source проекты</h3><p data-en="Apps for iPhone and Mac, desktop tools and computer vision. The four main ones are above.">Приложения для iPhone и Mac, инструменты для компьютера и компьютерное зрение. Четыре главных показаны выше.</p></div>
+<div class="job"><time data-en="2024 to 2026">2024 – 2026</time><h3 data-en="P2P trading in USDT">P2P-торговля USDT</h3><p data-en="Daily deals, spread analysis and risk control. It also means I know how to receive pay from abroad in USDT.">Ежедневные сделки, анализ спредов и контроль рисков. Поэтому знаю, как принимать зарплату из-за рубежа в USDT.</p></div>
+<div class="job"><time data-en="2024 to 2027">2024 – 2027</time><h3>Astana IT University</h3><p data-en="Bachelor’s degree in Software Engineering, in progress.">Бакалавриат Software Engineering, учусь сейчас.</p></div>
+<div class="job"><span></span><h3 data-en="What I work with">С чем работаю</h3><p data-en="Swift, SwiftUI, Metal, Core Data, MapKit. Python, FastAPI, YOLOv8. TypeScript, React, Node.js, Electron.<br>Russian and Kazakh are native, English B2–C1.">Swift, SwiftUI, Metal, Core Data, MapKit. Python, FastAPI, YOLOv8. TypeScript, React, Node.js, Electron.<br>Русский и казахский родные, английский B2–C1.</p></div>
+<h2 data-en="More projects">Ещё проекты</h2>
+<div class="more">
+<a href="https://github.com/Alizhan-T/KitchenApp"><b>KitchenApp</b><span data-en="iPhone recipes that also open offline">Рецепты для iPhone, открываются и без интернета</span></a>
+<a href="https://github.com/Alizhan-T/SmartCampus"><b>SmartCampus</b><span data-en="Campus access control in Swift">Контроль доступа в кампус на Swift</span></a>
+<a href="https://github.com/Alizhan-T/MultiverseWiki"><b>MultiverseWiki</b><span data-en="Rick and Morty guide for iPhone">Справочник по «Рику и Морти» для iPhone</span></a>
+<a href="https://github.com/Alizhan-T/WeatherApp_AITU"><b>WeatherApp</b><span data-en="Seven-day forecast in SwiftUI">Прогноз на семь дней на SwiftUI</span></a>
+<a href="https://github.com/Alizhan-T/alizhmarket"><b>alizhmarket</b><span data-en="Marketplace from farmer to buyer">Маркетплейс от фермера к покупателю</span></a>
+<a href="https://github.com/Alizhan-T/city-dashboard"><b>city-dashboard</b><span data-en="City map, facts and exchange rates">Карта города, справка и курсы валют</span></a>
+</div>
+<footer><span data-en="Alizhan Toleukhan, Astana, 2026">Алижан Толеухан, Астана, 2026</span><button class="again" type="button" data-en="Replay the M5">Показать M5 ещё раз</button><a href="https://alizhan-t.github.io/m5-showroom/" data-en="Previous version: M5 Showroom">Прошлая версия: M5 Showroom</a></footer>
+</main>
+<script src="kz.js"></script><script src="film.js" onerror="document.documentElement.classList.add('flat')"></script></body></html>
