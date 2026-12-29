@@ -294,16 +294,16 @@ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a
 const start=async()=>{
  const face=$('face'),breathe=()=>new Promise(r=>setTimeout(r)),unpack=async(i,alpha)=>{await i.decode();try{return await createImageBitmap(i,{premultiplyAlpha:alpha?'premultiply':'none',colorSpaceConversion:'none'})}catch{return i}};
  // проекты догружаются во время заставки; если сеть не отвечает 15 секунд, показываем обычную страницу
- let given=false;const late=setTimeout(()=>{given=true;plain()},15000),programs=build();
- const [faceBmp,carBmp,carDepth]=await Promise.all([unpack(face,true),unpack($('car'),true),unpack($('cardepth'))]);clearTimeout(late);if(given)return;
- fetchShots();const shotsReady=shots.map(i=>unpack(i).catch(()=>null));
- const mobile=innerWidth<760,T=tiles(face,(mobile?7:5.5)*face.naturalWidth/795);
+ let given=false;const late=setTimeout(()=>{given=true;plain()},20000),programs=build();
+ const faceReady=unpack(face,true),shape=()=>face.naturalWidth?face.naturalHeight/face.naturalWidth:.976;
+ const [carBmp,carDepth]=await Promise.all([unpack($('car'),true),unpack($('cardepth'))]);
+ const mobile=innerWidth<760;let T=[];
  await breathe();const Q=tiles($('car'),mobile?10:7.5);
- const lap=shuffle(lapPoints()),NC=Q.length,count=Math.max(NC,T.length,lap.length),land=shuffle(landPoints(Math.min(count,7000))),F=21,data=new Float32Array(count*F),R=Math.random;
- for(let i=0;i<count;i++){const t=T[i%T.length],c=Q[i%NC];
-  data.set([t[0],t[1],t[2],t[3],R(),R(),R(),R(),c[0],c[1],c[2],i<NC?1:0,t[4],i<T.length?1:0,...(i<land.length?land[i]:[0,0,-1]),...(lap[i]||[0,0,0,-10])],i*F)}
+ const lap=shuffle(lapPoints()),NC=Q.length,count=Math.max(NC,lap.length),land=shuffle(landPoints(Math.min(count,7000))),F=21,data=new Float32Array(count*F),R=Math.random;
+ for(let i=0;i<count;i++){const t=[0,0,.01,0,0],c=Q[i%NC];
+  data.set([t[0],t[1],t[2],t[3],R(),R(),R(),R(),c[0],c[1],c[2],i<NC?1:0,t[4],0,...(i<land.length?land[i]:[0,0,-1]),...(lap[i]||[0,0,0,-10])],i*F)}
  const [A,G,B,C,K]=await programs;await breathe();tex(7,carBmp,true,true);tex(8,carDepth);await breathe();
- tex(1,faceBmp,true);const GW=100,GH=Math.round(100*face.naturalHeight/face.naturalWidth),trail=new Float32Array(GW*GH),bytes=new Uint8Array(GW*GH);tex(2);shotsReady.forEach(async(p,i)=>{gl.activeTexture(gl.TEXTURE3+i);const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([20,24,32,255]));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);const b=await p;if(b)tex(3+i,b,false,true)});
+ tex(1);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));const GW=100,GH=Math.round(100*shape()),trail=new Float32Array(GW*GH),bytes=new Uint8Array(GW*GH);tex(2);shots.forEach((_,i)=>{gl.activeTexture(gl.TEXTURE3+i);const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([20,24,32,255]));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR)});
  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
  const buf=(d,t=gl.ARRAY_BUFFER)=>{const b=gl.createBuffer();gl.bindBuffer(t,b);gl.bufferData(t,d,gl.STATIC_DRAW);return b};
  const at=(O,n,size,stride,off,div)=>{const l=gl.getAttribLocation(O.p,n);if(l<0)return;gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,size,gl.FLOAT,false,stride*4,off*4);gl.vertexAttribDivisor(l,div)};
@@ -320,12 +320,16 @@ const start=async()=>{
 
  let W,H,dpr=Math.min(devicePixelRatio||1,2),box,box0=0,wins=[],spots=[],carS;
  const size=()=>{W=stage.clientWidth;H=stage.clientHeight;cv.width=W*dpr;cv.height=H*dpr;track.style.height=UNIT()*LAST+H+'px';
-  const r=face.naturalHeight/face.naturalWidth,small=W<760,h=small?Math.min(H*.6,W*1.22*r):Math.min(H*.86,W*.56*r),w=h/r;box0=-H/2+h/2-h*.035;box=[0,box0,w,h];
+  const r=shape(),small=W<760,h=small?Math.min(H*.6,W*1.22*r):Math.min(H*.86,W*.56*r),w=h/r;box0=-H/2+h/2-h*.035;box=[0,box0,w,h];
   {const c=$('car'),a=c.naturalHeight/c.naturalWidth,w=small?W*1.02:Math.min(W*.68,H*.7/a);carS=[w,w*a]}
   stage.style.setProperty('--gap',w*.212+W*.008+'px');
   const h1=document.querySelector('h1');h1.style.fontSize='';if(!small){const need=$('b').offsetWidth,have=W/2-w*.212-W*.038;if(need>have)h1.style.fontSize=parseFloat(getComputedStyle(h1).fontSize)*have/need+'px'}
   const st=stage.getBoundingClientRect();const rect=e=>{const q=e.getBoundingClientRect();return[q.left-st.left+q.width/2-W/2,H/2-(q.top-st.top+q.height/2),q.width,q.height]};wins=shots.map(rect);spots=slots.map(rect)};
  size();addEventListener('resize',size);document.fonts.ready.then(size);$('lang').addEventListener('click',size);
+
+ // портрет приехал: режем на плитки, дописываем в буфер, затем берём картинки проектов
+ let faceOn=false;const faceIn=faceReady.then(async bmp=>{if(given)return;clearTimeout(late);T=tiles(face,(mobile?7:5.5)*face.naturalWidth/795).slice(0,count);await breathe();for(let i=0;i<count;i++){const t=T[i%T.length],o=i*F;data[o]=t[0];data[o+1]=t[1];data[o+2]=t[2];data[o+3]=t[3];data[o+12]=t[4];data[o+13]=i<T.length?1:0}
+  gl.bindBuffer(gl.ARRAY_BUFFER,ib);gl.bufferSubData(gl.ARRAY_BUFFER,0,data);tex(1,bmp,true);size();faceOn=true;fetchShots();shots.forEach(async(p,i)=>{const b=await unpack(p).catch(()=>null);if(b)tex(3+i,b,false,true)})});faceIn.catch(e=>{console.error(e);plain()});
 
  let mx=0,my=0,rx=0,ry=0,last=-1e9,px=null,py=null,ptr=[0,0,0];
  let dev=0,show=0;
@@ -337,7 +341,11 @@ const start=async()=>{
  for(const n of['touchend','blur'])addEventListener(n,()=>px=null);root.addEventListener('pointerleave',()=>px=null);
 
  // Заставка: вихрь -> M5 -> портрет
- const END=5;let intro=scrollY>40||store.get('m5-tour')?END:0,rush=1.25;
+ const END=5,HOLD=2.86,load=self.intro||{};let intro=scrollY>40||store.get('m5-tour')?END:0,rush=1.25,held=0;
+ // если M5 уже собирается на экране загрузки, продолжаем с неё, а не с начала
+ if(intro===END&&!load.shown){load.wait=0;await faceIn}
+ if(load.shown){while(!load.ready)await new Promise(r=>setTimeout(r,30));intro=1.56}
+ load.stop?.();if(given)return;
  const skip=()=>{if(intro<END){rush=3.5;calm=false}};for(const n of['wheel','touchmove','keydown','click'])addEventListener(n,e=>{if(!e.target.closest?.('.again'))skip()},{passive:true});let calm=true;
  for(const b of document.querySelectorAll('.again'))b.onclick=()=>{stop();scrollTo(0,0);cur=0;intro=0;rush=1.25;calm=true;born=0;last=-1e9;trail.fill(0);warm=true;px=null};
  const pins=[...document.querySelectorAll('.pin')];$('next').onclick=()=>{endTour();glide(Math.min(LAST,Math.round(at_())+1))};
@@ -356,7 +364,7 @@ const start=async()=>{
   if(slow>42&&dpr>1&&T>3&&!TEST){dpr=Math.max(1,dpr*.72);slow=0;size()}
   const goal=clamp(-r.top/UNIT(),0,LAST);cur=cur===null?goal:cur+(goal-cur)*(1-Math.exp(-dt*8));
   if(goal>.05&&intro<END){rush=3.5;calm=false}
-  if(intro<END&&!$('brief').open){intro=Math.min(END,intro+Math.min(real,.12)*rush);if(intro>=END){store.set('m5-tour','1');if(calm)startTour()}}
+  if(intro<END&&!$('brief').open){const n=intro+Math.min(real,.12)*rush;intro=faceOn?Math.min(END,n):Math.max(intro,Math.min(HOLD,n));if(!faceOn&&intro>=HOLD)held+=dt;if(intro>=END){store.set('m5-tour','1');if(calm)startTour()}}
   if(tour&&!ride){if($('brief').open)endTour();else{since+=Math.min(real,.2);const j=Math.round(at_());if(j>=FIRST)endTour();else if(since>(j?5:2.4)){since=0;glide(j+1)}}}
   born=Math.min(1,born+dt*2.5);
   const inIntro=intro<END,q=inIntro?0:cur;
@@ -372,7 +380,7 @@ const start=async()=>{
    gl.activeTexture(gl.TEXTURE2);gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,GW,GH,0,gl.RED,gl.UNSIGNED_BYTE,bytes)}heat=top;
   rx+=((idle?Math.sin(T*.5)*.13:mx*.2)-rx)*dt*4;ry+=((idle?0:-my*.1)-ry)*dt*4;ptr[2]*=Math.exp(-dt*(now-last>700?2:0));
   // Машина: медленный разворот, вспышка фар, рывок на зрителя
-  const go=clamp((intro-2.95)/1.5),yaw=-.05+.1*ss(.6,3.2,intro),sweep=1.05*ss(1.55,2.2,intro),flash=ss(2.2,2.27,intro)*(1-ss(2.32,2.46,intro))+ss(2.52,2.62,intro);
+  const go=clamp((intro-2.95)/1.5),yaw=-.05+.1*ss(.6,3.2,intro)+.035*Math.sin(held*.9),sweep=1.05*ss(1.55,2.2,intro),flash=ss(2.2,2.27,intro)*(1-ss(2.32,2.46,intro))+ss(2.52,2.62,intro);
   const carT=[-go*go*W*.12,-H*(W<760?.10:.01)-go*go*H*.10,go*go*go*H*.75,0];
   const sh=$('shade');sh.style.opacity=inIntro?ss(1.1,1.8,intro)*(1-ss(2.95,3.3,intro)):0;sh.style.width=carS[0]*1.02+'px';sh.style.height=carS[1]*.42+'px';sh.style.transform=`translate(-50%,-50%) translate(${carS[0]*.06}px,${carS[1]*.31+H*(W<760?.10:.01)}px) rotate(-14deg)`;
   // Страница
