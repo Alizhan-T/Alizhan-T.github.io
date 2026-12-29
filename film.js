@@ -8,9 +8,12 @@ const gl=still?null:cv.getContext('webgl2',{failIfMajorPerformanceCaveat:!TEST,a
 const scenes=[...document.querySelectorAll('.scene')],shots=scenes.map(s=>s.querySelector('img'));
 const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
 
+// Сайт всегда открывается с начала
+try{history.scrollRestoration='manual'}catch{}
+
 // Язык
-const words=[...document.querySelectorAll('[data-en]')].map(e=>[e,e.innerHTML,e.dataset.en]);
-const speak=l=>{root.lang=l;document.title=l==='en'?'Alizhan Toleukhan, iOS and macOS developer':'Алижан Толеухан, разработчик iOS и macOS';for(const a of document.querySelectorAll('.pdf'))a.href=`cv/alizhan-toleukhan-${l}.pdf`;for(const[e,ru,en]of words)e.innerHTML=l==='en'?en:ru;$('lang').textContent=l==='en'?'RU':'EN';$('lang').setAttribute('aria-label',l==='en'?'Переключить на русский':'Switch to English')};
+const alts=[...document.querySelectorAll('[data-alt]')].map(e=>[e,e.alt,e.dataset.alt]),words=[...document.querySelectorAll('[data-en]')].map(e=>[e,e.innerHTML,e.dataset.en]);
+const speak=l=>{root.lang=l;document.title=l==='en'?'Alizhan Toleukhan, iOS and macOS developer':'Алижан Толеухан, разработчик iOS и macOS';for(const a of document.querySelectorAll('.pdf'))a.href=`cv/alizhan-toleukhan-${l}.pdf`;for(const[e,ru,en]of alts)e.alt=l==='en'?en:ru;for(const[e,ru,en]of words)e.innerHTML=l==='en'?en:ru;$('lang').textContent=l==='en'?'RU':'EN';$('lang').setAttribute('aria-label',l==='en'?'Переключить на русский':'Switch to English')};
 const own=store.get('lang');let lang=own==='en'||own==='ru'?own:/^(ru|kk|uk|be|ky|uz)/i.test(navigator.language||'')?'ru':'en';speak(lang);
 $('lang').onclick=()=>{lang=lang==='en'?'ru':'en';store.set('lang',lang);speak(lang)};
 
@@ -32,9 +35,9 @@ addEventListener('keydown',e=>{const d={ArrowDown:1,PageDown:1,' ':e.shiftKey?-1
 // Экран «Кратко»: открывается кнопкой и по ссылке с #brief
 $('mini').src=$('face').src;for(const i of document.querySelectorAll('[data-shot]'))i.src=shots[i.dataset.shot].src;
 const mark=s=>{try{history.replaceState(null,'',s)}catch{}};
-const brief=()=>{if(!$('brief').open){stop();$('brief').showModal();$('brief').scrollTop=0;mark('#brief')}};
+const brief=()=>{if(!$('brief').open){stop();$('brief').showModal();$('brief').scrollTop=0;}};
 for(const b of document.querySelectorAll('button.brief'))b.onclick=brief;
-$('shut').onclick=()=>$('brief').close();$('brief').addEventListener('close',()=>mark(location.pathname+location.search));
+$('shut').onclick=()=>$('brief').close();$('brief').addEventListener('close',()=>{if(location.hash==='#brief')mark(location.pathname+location.search)});
 const byHash=()=>{if(location.hash==='#brief')brief()};addEventListener('hashchange',byHash);byHash();
 for(const b of document.querySelectorAll('[data-go]'))b.onclick=e=>{e.preventDefault();const j=+b.dataset.go;if(root.classList.contains('flat'))(j===LAST?$('contact'):j>=FIRST?scenes[j-FIRST]:about[j-1]).scrollIntoView();else glide(j)};
 
@@ -315,13 +318,12 @@ const start=async()=>{
 
  // Заставка: вихрь -> M5 -> портрет
  const END=5;let intro=scrollY>40||store.get('m5-tour')?END:0,rush=1.25;
- const skip=()=>{if(intro<END){rush=3.5;calm=false}};for(const n of['wheel','touchmove','keydown'])addEventListener(n,skip,{passive:true});$('skip').onclick=skip;let calm=true;
+ const skip=()=>{if(intro<END){rush=3.5;calm=false}};for(const n of['wheel','touchmove','keydown','click'])addEventListener(n,e=>{if(!e.target.closest?.('.again'))skip()},{passive:true});let calm=true;
  for(const b of document.querySelectorAll('.again'))b.onclick=()=>{stop();scrollTo(0,0);cur=0;intro=0;rush=1.25;calm=true;born=0;last=-1e9;trail.fill(0);px=null};
- const NEXT={ru:['','Откуда я','С чем работаю','Проекты','mind-os','FireWatch-AI','Arachnid','Контакты'],en:['','Where I’m from','What I work with','Projects','mind-os','FireWatch-AI','Arachnid','Contact']};
  const pins=[...document.querySelectorAll('.pin')];$('next').onclick=()=>{endTour();glide(Math.min(LAST,Math.round(at_())+1))};
  // Показ: после заставки сайт сам рассказывает о человеке и доходит до проектов. Любое действие его останавливает.
- let tour=0,since=0;const endTour=()=>{tour=0;$('tour').style.visibility='hidden'},startTour=()=>{tour=1;since=0;$('tour').style.visibility='visible'};
- for(const n of['wheel','touchstart','keydown','pointerdown'])addEventListener(n,endTour,{passive:true});$('tour').onclick=endTour;
+ let tour=0,since=0;const endTour=()=>{tour=0;},startTour=()=>{tour=1;since=0};
+ for(const n of['wheel','touchstart','keydown','pointerdown'])addEventListener(n,endTour,{passive:true});
  let born=0;
 
  const COL=[[201,202,204],[201,202,204],[201,202,204],[201,202,204],[10,16,27],[8,9,14],[17,8,6],[6,16,23],[201,202,204]],LIT=[[226,227,229],[226,227,229],[232,233,235],[226,227,229],[24,40,68],[34,31,52],[104,32,8],[13,56,72],[226,227,229]];
@@ -329,7 +331,7 @@ const start=async()=>{
  const t0=performance.now();let prev=t0,cur=null,slow=0;
  const links=[...document.querySelectorAll('nav [data-go]')],ends=document.querySelectorAll('.open');
  const frame=now=>{requestAnimationFrame(frame);
-  const r=track.getBoundingClientRect();const low=r.bottom<56;root.classList.toggle('low',low);if(low)root.classList.add('dark');if(r.bottom<0)return;
+  const r=track.getBoundingClientRect();const low=r.bottom<56;root.classList.toggle('low',low);if(low){root.classList.add('dark');for(const l of links)l.removeAttribute('data-on')}if(r.bottom<0)return;
   const real=(now-prev)/1000,dt=Math.min(.05,real);slow=slow*.96+real*40;prev=now;const T=(now-t0)/1000;
   if(slow>30&&dpr>.75&&T>3&&!TEST){dpr=Math.max(.75,dpr*.72);slow=0;size()}
   const goal=clamp(-r.top/UNIT(),0,LAST);cur=cur===null?goal:cur+(goal-cur)*(1-Math.exp(-dt*8));
@@ -359,9 +361,8 @@ const start=async()=>{
   const up=inIntro?ss(3.7,4.8,intro):1,away=ss(.12,.45,Math.min(q,LAST-q)),off=(away+(1-up)*.35)*W*.5;
   $('a').style.transform=`translateX(${-off}px)`;$('b').style.transform=`translateX(${W<760?-off:off}px)`;$('a').style.opacity=$('b').style.opacity=up*(1-away);
   for(const e of ends){const o=e.id==='contact'?ss(LAST-.28,LAST-.05,q):(e.classList.contains('role')&&inIntro?Math.max(up,1-ss(3.0,3.3,intro)):up)*(1-ss(.04,.2,q));e.style.opacity=o;e.style.visibility=o>.02?'visible':'hidden'}
-  {const j=Math.round(q),o=j>0&&j<LAST?1-ss(.1,.25,Math.abs(q-j)):0,n=$('next'),t=(lang==='en'?'Next: ':'Дальше: ')+(NEXT[lang][j]||'');if(o>0&&n.textContent!==t)n.textContent=t;n.style.opacity=o;n.style.visibility=o>.02?'visible':'hidden'}
-  $('skip').style.visibility=inIntro&&intro<3.6?'visible':'hidden';
-  const now_=Math.round(q);links.forEach(l=>{const g=+l.dataset.go;l.toggleAttribute('data-on',now_>0&&(g===now_||g===1&&now_<FIRST))});about.forEach((e,j)=>{const d=q-(j+1),o=1-ss(.2,.36,Math.abs(d));e.style.visibility=o>.02?'visible':'hidden';e.style.opacity=o;e.firstElementChild.style.transform=`translateY(${-d*60}px)`});
+  {const o=(inIntro?0:1)*(q<LAST-.5?1-ss(.1,.25,Math.abs(q-Math.round(q))):0),n=$('next');n.style.opacity=o;n.style.visibility=o>.02?'visible':'hidden'}
+  const now_=Math.round(q);links.forEach(l=>{const g=+l.dataset.go;l.toggleAttribute('data-on',!low&&now_>0&&(g===now_||g===1&&now_<FIRST||g===FIRST&&now_>FIRST&&now_<LAST))});about.forEach((e,j)=>{const d=q-(j+1),o=1-ss(.2,.36,Math.abs(d));e.style.visibility=o>.02?'visible':'hidden';e.style.opacity=o;e.firstElementChild.style.transform=`translateY(${-d*60}px)`});
   const live=wins.map((w,j)=>{const d=q-(j+FIRST),o=1-ss(.26,.46,Math.abs(d)),y=d<0?-ss(.1,.5,-d)*H*.45:ss(.18,.5,d)*H*.4;const s=scenes[j],to=1-ss(.2,.34,Math.abs(d));s.style.visibility=to>.02?'visible':'hidden';s.style.opacity=to;s.firstElementChild.style.transform=`translateY(${-y*.35}px)`;return{r:[w[0],w[1]+y,w[2],w[3]],o}});
   // Подписи городов держатся за столбики
   if(q>1.3&&q<2.7){const w=spots[0],S=w[2],D=H*1.7,c=Math.cos(rx),s_=Math.sin(rx),c2=Math.cos(ry),s2=Math.sin(ry);pins.forEach((e,k)=>{const[x,y]=KZ.cities[k],h=k?(k===2?.182:.097):0;let X=x*S,Y=(y*.8+h*.62)*S,Z=(-y*.55+h*.8)*S;[X,Z]=[X*c+Z*s_,-X*s_+Z*c];[Y,Z]=[Y*c2-Z*s2,Y*s2+Z*c2];const f=D/(D-Z),half=e.offsetWidth/2,sx=Math.min(W-half-12,Math.max(half+12,W/2+(X+w[0])*f)),sy=H/2-(Y+w[1])*f;e.style.transform=`translate(${sx-half}px,${k?sy-e.offsetHeight-4:sy+S*.035}px)`})}
