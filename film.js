@@ -210,7 +210,8 @@ void main(){
  float an=spin*(uT*(aSeed.x-.5)*2.5+aSeed.y*6.);mat2 r=mat2(cos(an),sin(an),-sin(an),cos(an));
  vec3 n=rest;n.xy=r*n.xy;n.yz=r*n.yz;ORI(n)
  c*=lit.x+lit.y*lam(n);
- float free=1.-(uA==0?1.-k:0.)-(uB==0?k:0.)-wc;
+ // от курсора разлетаются только свободные кубики: портрет, машина, карта и MacBook цельные
+ float free=1.-(uA==0||uA>7?1.-k:0.)-(uB==0||uB>7?k:0.)-wc;
  vec2 d=p.xy-uPtr.xy;p.xy+=normalize(d+.01)*exp(-dot(d,d)/9000.)*70.*uPtr.z*clamp(free,0.,1.);
 #ifdef GLOW
  gl_Position=proj(p);bool on=g>.02&&s>.3&&(wc>.5||fract(aSeed.x*97.)<.4);
@@ -281,7 +282,7 @@ const lapPoints=()=>{const out=[],g=.0099,NX=41,NY=52,NZ=54,add=(x,y,z,k,o=0)=>o
  for(let i=0;i<3;i++)add(...lean(-NX+6+i*2.4,NY-6,1),8+i);
  for(let i=0;i<15;i++){let x=-NX+7+ind[i]*4;const y=NY-11-i*2.65,m=2+rnd()*3|0;for(let j=0;j<m;j++){const l=3+rnd()*12|0,k=j===0&&rnd()<.6?3:rnd()<.45?4:2;for(let t=0;t<l&&x<NX-7;t++,x++)add(...lean(x,y,1.1),k,(i+(x+NX)/(2*NX))/15);x+=2}}
  const z0=-NZ*.36+1;for(let z=0;z<=NZ;z++)for(let x=-NX;x<=NX;x++){if(round(x,z-NZ/2,NX,NZ/2,3))continue;const well=z>=5&&z<=28&&Math.abs(x)<=35,row=(z-5)%4,col=(x+35)%5,space=z>=25&&Math.abs(x)<13,key=well&&row<3&&(col<4||space),pad=z>=32&&z<=50&&Math.abs(x)<=15,edge=pad&&(z===32||z===50||Math.abs(x)===15);add(x,-14+(key?.35:0),z0+z,key?5:well?7:pad&&!edge?6:pad?7:0)}
- for(const l of[-15,-16]){for(let x=-NX+2;x<=NX-2;x++)add(x,l,z0+NZ-.3,Math.abs(x)<6&&l===-15?6:0);for(let z=3;z<NZ-2;z++){add(-NX+.2,l,z0+z,0);add(NX-.2,l,z0+z,0)}}
+ for(const l of[-15,-16]){for(let x=-NX+2;x<=NX-2;x++)add(x,l,z0+NZ-.3,Math.abs(x)<6&&l===-15?6:0);for(let z=3;z<NZ-2;z++){add(-NX+.2,l,z0+z,0);add(NX-.2,l,z0+z,0)}for(const s of[-1,1]){add(s*(NX-1),l,z0+NZ-1.1,0);add(s*(NX-.5),l,z0+NZ-2,0);add(s*(NX-1.6),l,z0+NZ-.6,0)}}
  return out};
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 
