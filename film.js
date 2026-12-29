@@ -33,9 +33,12 @@ for(const n of['touchend','touchcancel'])addEventListener(n,()=>{hand=false;clea
 addEventListener('keydown',e=>{const d={ArrowDown:1,PageDown:1,' ':e.shiftKey?-1:1,ArrowUp:-1,PageUp:-1}[e.key];if(!d||$('brief').open||root.classList.contains('flat')||e.key===' '&&e.target.closest('button,a'))return;const u=at_(),j=d>0?Math.floor(u+.02)+1:Math.ceil(u-.02)-1;if(u>LAST+.02||j<0||j>LAST)return;e.preventDefault();glide(j)});
 
 // Экран «Кратко»: открывается кнопкой и по ссылке с #brief
-$('mini').src=$('face').src;for(const i of document.querySelectorAll('[data-shot]'))i.src=shots[i.dataset.shot].src;
+$('mini').src=$('face').src;
+// Картинки проектов берём после заставки, чтобы не отнимать у неё сеть
+const fetchShots=()=>{for(const i of shots)if(i.dataset.src){i.src=i.dataset.src;delete i.dataset.src}for(const i of document.querySelectorAll('[data-shot]'))if(!i.src)i.src=shots[i.dataset.shot].src};
+const plain=()=>{root.classList.add('flat');fetchShots()};
 const mark=s=>{try{history.replaceState(null,'',s)}catch{}};
-const brief=()=>{if(!$('brief').open){stop();$('brief').showModal();$('brief').scrollTop=0;}};
+const brief=()=>{if(!$('brief').open){fetchShots();stop();$('brief').showModal();$('brief').scrollTop=0;}};
 for(const b of document.querySelectorAll('button.brief'))b.onclick=brief;
 $('shut').onclick=()=>$('brief').close();$('brief').addEventListener('close',()=>{if(location.hash==='#brief')mark(location.pathname+location.search)});
 const byHash=()=>{if(location.hash==='#brief')brief()};addEventListener('hashchange',byHash);byHash();
@@ -251,7 +254,9 @@ const WIN_F=COMMON+`uniform sampler2D uImg;uniform vec4 uW;uniform float uAlpha;
 void main(){vec2 q=abs(vUV-.5)*uW.zw-uW.zw*.5+14.;float d=length(max(q,0.))+min(max(q.x,q.y),0.)-14.;float a=clamp(.5-d,0.,1.)*uAlpha;if(a<.01)discard;
  vec3 c=texture(uImg,vUV).rgb;c+=.16*smoothstep(-2.,-1.,d);o=vec4(c*a,a);}`;
 
-const prog=(v,f)=>{const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));const u={};for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){const a=gl.getActiveUniform(p,i).name;u[a.replace('[0]','')]=gl.getUniformLocation(p,a)}return{p,u}};
+const build=async()=>{const par=gl.getExtension('KHR_parallel_shader_compile'),list=[[CUBE_V,CUBE_F],[CUBE_V.replace('#version 300 es','#version 300 es\n#define GLOW'),GLOW_F],[FACE_V,FACE_F],[WIN_V,WIN_F],[CARM_V,CARM_F]].map(([v,f])=>{const p=gl.createProgram(),sh=[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]].map(([t,src])=>{const h=gl.createShader(t);gl.shaderSource(h,src);gl.compileShader(h);gl.attachShader(p,h);return h});gl.linkProgram(p);return{p,sh}});
+ if(par)while(!gl.isContextLost()&&!list.every(x=>gl.getProgramParameter(x.p,par.COMPLETION_STATUS_KHR)))await new Promise(r=>setTimeout(r,16));
+ return list.map(({p,sh})=>{if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(sh.map(h=>gl.getShaderInfoLog(h)).join()+gl.getProgramInfoLog(p));const u={};for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){const a=gl.getActiveUniform(p,i).name;u[a.replace('[0]','')]=gl.getUniformLocation(p,a)}return{p,u}})};
 const tex=(unit,src,pre,mip)=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,!!pre);if(src)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);if(mip)gl.generateMipmap(gl.TEXTURE_2D);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,mip?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);return t};
 
 // Режем фото на плитки: мелкие на лице и по краям, крупные на костюме.
@@ -288,14 +293,17 @@ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a
 
 const start=async()=>{
  const face=$('face'),breathe=()=>new Promise(r=>setTimeout(r)),unpack=async(i,alpha)=>{await i.decode();try{return await createImageBitmap(i,{premultiplyAlpha:alpha?'premultiply':'none',colorSpaceConversion:'none'})}catch{return i}};
- const [faceBmp,carBmp,carDepth,...shotBmp]=await Promise.all([unpack(face,true),unpack($('car'),true),unpack($('cardepth')),...shots.map(i=>unpack(i))]);
+ // проекты догружаются во время заставки; если сеть не отвечает 15 секунд, показываем обычную страницу
+ let given=false;const late=setTimeout(()=>{given=true;plain()},15000),programs=build();
+ const [faceBmp,carBmp,carDepth]=await Promise.all([unpack(face,true),unpack($('car'),true),unpack($('cardepth'))]);clearTimeout(late);if(given)return;
+ fetchShots();const shotsReady=shots.map(i=>unpack(i).catch(()=>null));
  const mobile=innerWidth<760,T=tiles(face,(mobile?7:5.5)*face.naturalWidth/795);
  await breathe();const Q=tiles($('car'),mobile?10:7.5);
  const lap=shuffle(lapPoints()),NC=Q.length,count=Math.max(NC,T.length,lap.length),land=shuffle(landPoints(Math.min(count,7000))),F=21,data=new Float32Array(count*F),R=Math.random;
  for(let i=0;i<count;i++){const t=T[i%T.length],c=Q[i%NC];
   data.set([t[0],t[1],t[2],t[3],R(),R(),R(),R(),c[0],c[1],c[2],i<NC?1:0,t[4],i<T.length?1:0,...(i<land.length?land[i]:[0,0,-1]),...(lap[i]||[0,0,0,-10])],i*F)}
- const A=prog(CUBE_V,CUBE_F),G=prog(CUBE_V.replace('#version 300 es','#version 300 es\n#define GLOW'),GLOW_F),B=prog(FACE_V,FACE_F),C=prog(WIN_V,WIN_F),K=prog(CARM_V,CARM_F);await breathe();tex(7,carBmp,true,true);tex(8,carDepth);await breathe();
- tex(1,faceBmp,true);const GW=100,GH=Math.round(100*face.naturalHeight/face.naturalWidth),trail=new Float32Array(GW*GH),bytes=new Uint8Array(GW*GH);tex(2);for(let i=0;i<shotBmp.length;i++){await breathe();tex(3+i,shotBmp[i],false,true)}
+ const [A,G,B,C,K]=await programs;await breathe();tex(7,carBmp,true,true);tex(8,carDepth);await breathe();
+ tex(1,faceBmp,true);const GW=100,GH=Math.round(100*face.naturalHeight/face.naturalWidth),trail=new Float32Array(GW*GH),bytes=new Uint8Array(GW*GH);tex(2);shotsReady.forEach(async(p,i)=>{gl.activeTexture(gl.TEXTURE3+i);const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([20,24,32,255]));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);const b=await p;if(b)tex(3+i,b,false,true)});
  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
  const buf=(d,t=gl.ARRAY_BUFFER)=>{const b=gl.createBuffer();gl.bindBuffer(t,b);gl.bufferData(t,d,gl.STATIC_DRAW);return b};
  const at=(O,n,size,stride,off,div)=>{const l=gl.getAttribLocation(O.p,n);if(l<0)return;gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,size,gl.FLOAT,false,stride*4,off*4);gl.vertexAttribDivisor(l,div)};
@@ -390,8 +398,8 @@ const start=async()=>{
   if(a!==0||b!==0||dev<1.05||heat>.08){gl.enable(gl.CULL_FACE);fill(A);gl.bindVertexArray(va);gl.drawElementsInstanced(gl.TRIANGLES,36,gl.UNSIGNED_SHORT,0,Math.max(need(a),need(b)));gl.disable(gl.CULL_FACE)}
   if(inIntro||a>1&&a<5||b>1&&b<5){gl.depthMask(false);gl.blendFunc(gl.ONE,gl.ONE);fill(G);gl.bindVertexArray(vg);gl.drawArrays(gl.POINTS,0,Math.max(need(a),need(b)));gl.depthMask(true)}
  };
- cv.addEventListener('webglcontextlost',()=>root.classList.add('flat'));
- if(TEST)window.__intro=v=>{intro=v;rush=0};requestAnimationFrame(frame)};
-if(gl)start().catch(e=>{console.error(e);root.classList.add('flat')});else root.classList.add('flat');
+ cv.addEventListener('webglcontextlost',plain);
+ if(TEST)window.__intro=v=>{intro=v;rush=0};root.classList.add('on');requestAnimationFrame(frame)};
+if(gl)start().catch(e=>{console.error(e);plain()});else plain();
 
 }
