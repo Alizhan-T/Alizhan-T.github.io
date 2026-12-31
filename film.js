@@ -164,12 +164,11 @@ P land(){ // карта Казахстана: путь Алматы, Ураль�
  vec3 p=vec3(m.x,m.y*.80+h*.62,-m.y*.55+h*.8)*S;
  return P(spinAt(p+vec3(w.xy,0.),w.xy,uRot),s*step(-.5,aMap.z),c,0.,0.,FULL);
 }
-P laptop(){ // MacBook, на экране печатается код
- vec4 w=uSlot[1];float S=w.z*1.04,k=aLap.w,kind=floor(k/10.),ord=fract(k/10.)*10./9.;
+P laptop(){ // MacBook; код на экране рисует code.js
+ vec4 w=uSlot[1];float S=w.z*1.04,k=aLap.w,kind=floor(k/10.);
  vec3 c=vec3(.70,.72,.75);float s=S*.0101;
  if(kind<.5){}
  else if(kind<1.5)c=vec3(.075,.085,.11);
- else if(kind<4.5){c=kind<2.5?vec3(.93,.95,.98):kind<3.5?vec3(.95,.36,.42):vec3(.50,.72,.98);float t=mod(uT,11.)/6.;s*=smoothstep(ord-.01,ord+.01,t)*.92;}
  else if(kind<5.5)c=vec3(.10,.105,.12);
  else if(kind<6.5)c=vec3(.60,.62,.655);
  else if(kind<7.5)c=vec3(.018,.02,.024);
@@ -250,12 +249,15 @@ const CARM_F=COMMON+`uniform sampler2D uCarI;uniform vec2 uGrid;in vec2 vUV;out 
 void main(){vec4 c=texture(uCarI,vUV);if(c.a<.04)discard;vec2 cell=floor(vUV*uGrid);float h=hash(cell);vec2 cu=(cell+.5)/uGrid;
  if(uSweep<thr(cu.x,h))discard;if(uA==6&&uB==0&&stage_((1.-cu.x)*.55+h*.45)>.02)discard;
  float m=texture(uCarD,vUV).g*uFlash;float lum=dot(c.rgb,vec3(.33));o=c*1.12;o.rgb+=m*c.a*(vec3(.16,.19,.24)+lum*vec3(5.2,5.6,6.2));}`;
+// экран MacBook: плоскость чуть впереди кубиков, те же углы, что в laptop()
+const SCR_V=COMMON+`in vec2 aUV;uniform vec4 uW;out vec2 vUV;void main(){vUV=vec2(aUV.x,1.-aUV.y);float y=mix(4.,48.,aUV.y);vec3 p=vec3(mix(-37.,37.,aUV.x),y*.955-13.,-19.44-y*.29+1.1)*.0099*uW.z*1.04;gl_Position=proj(spinAt(p,vec2(0.),vec2(-.36,.24)+uRot)+vec3(uW.xy,0.));}`;
+const SCR_F=COMMON+`uniform sampler2D uImg;uniform float uAlpha;in vec2 vUV;out vec4 o;void main(){o=texture(uImg,vUV)*uAlpha;if(o.a<.004)discard;}`;
 const WIN_V=COMMON+`in vec2 aUV;uniform vec4 uW;out vec2 vUV;void main(){vUV=vec2(aUV.x,1.-aUV.y);gl_Position=proj(spinAt(vec3(uW.xy+(aUV-.5)*uW.zw,0.),uW.xy,uRot*.5));}`;
 const WIN_F=COMMON+`uniform sampler2D uImg;uniform vec4 uW;uniform float uAlpha;in vec2 vUV;out vec4 o;
 void main(){vec2 q=abs(vUV-.5)*uW.zw-uW.zw*.5+14.;float d=length(max(q,0.))+min(max(q.x,q.y),0.)-14.;float a=clamp(.5-d,0.,1.)*uAlpha;if(a<.01)discard;
  vec3 c=texture(uImg,vUV).rgb;c+=.16*smoothstep(-2.,-1.,d);o=vec4(c*a,a);}`;
 
-const build=async()=>{const par=gl.getExtension('KHR_parallel_shader_compile'),list=[[CUBE_V,CUBE_F],[CUBE_V.replace('#version 300 es','#version 300 es\n#define GLOW'),GLOW_F],[FACE_V,FACE_F],[WIN_V,WIN_F],[CARM_V,CARM_F]].map(([v,f])=>{const p=gl.createProgram(),sh=[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]].map(([t,src])=>{const h=gl.createShader(t);gl.shaderSource(h,src);gl.compileShader(h);gl.attachShader(p,h);return h});gl.linkProgram(p);return{p,sh}});
+const build=async()=>{const par=gl.getExtension('KHR_parallel_shader_compile'),list=[[CUBE_V,CUBE_F],[CUBE_V.replace('#version 300 es','#version 300 es\n#define GLOW'),GLOW_F],[FACE_V,FACE_F],[WIN_V,WIN_F],[CARM_V,CARM_F],[SCR_V,SCR_F]].map(([v,f])=>{const p=gl.createProgram(),sh=[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]].map(([t,src])=>{const h=gl.createShader(t);gl.shaderSource(h,src);gl.compileShader(h);gl.attachShader(p,h);return h});gl.linkProgram(p);return{p,sh}});
  if(par)while(!gl.isContextLost()&&!list.every(x=>gl.getProgramParameter(x.p,par.COMPLETION_STATUS_KHR)))await new Promise(r=>setTimeout(r,16));
  return list.map(({p,sh})=>{if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(sh.map(h=>gl.getShaderInfoLog(h)).join()+gl.getProgramInfoLog(p));const u={};for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){const a=gl.getActiveUniform(p,i).name;u[a.replace('[0]','')]=gl.getUniformLocation(p,a)}return{p,u}})};
 const tex=(unit,src,pre,mip)=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,!!pre);if(src)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);if(mip)gl.generateMipmap(gl.TEXTURE_2D);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,mip?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);return t};
@@ -281,12 +283,10 @@ const landPoints=n=>{const P=KZ.ring,out=[],d=Math.sqrt(.29/(n*.72));
  const len=[0];for(let i=1;i<P.length;i++)len.push(len[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));const L=len.at(-1),e=.0055;for(let t=0,i=1;t<L;t+=e){while(len[i]<t)i++;const q=(t-len[i-1])/(len[i]-len[i-1]||1);out.push([P[i-1][0]+(P[i][0]-P[i-1][0])*q,P[i-1][1]+(P[i][1]-P[i-1][1])*q,1])}
  for(let k=0;k<3;k++)for(let i=0;i<110;i++)out.push([k+.1,Math.random(),2]);for(let k=0;k<2;k++)for(let i=0;i<(k?90:120);i++)out.push([k+.1,i/(k?90:120),3]);return out};
 // MacBook: 0 алюминий, 1 экран, 2-4 код, 5 клавиши, 6 трекпад, 7 рамка, 8-10 кнопки окна
-const lapPoints=()=>{const out=[],g=.0099,NX=41,NY=52,NZ=54,add=(x,y,z,k,o=0)=>out.push([x*g,y*g,z*g,k*10+Math.min(.999,o)*9]);
+const lapPoints=()=>{const out=[],g=.0099,NX=41,NY=52,NZ=54,add=(x,y,z,k)=>out.push([x*g,y*g,z*g,k*10]);
  const lean=(x,y,z=0)=>[x,y*.955-13,-NZ*.36-y*.29+z],round=(x,y,X,Y,R)=>{const a=Math.max(0,Math.abs(x)-X+R),b=Math.max(0,Math.abs(y)-Y+R);return Math.hypot(a,b)>R+.3};
  for(let y=0;y<=NY;y++)for(let x=-NX;x<=NX;x++){const Y=y-NY/2;if(round(x,Y,NX,NY/2,3))continue;const rim=round(x,Y,NX-1,NY/2-1,2.4),frame=round(x,Y,NX-3,NY/2-3,1.4),notch=y>NY-5&&Math.abs(x)<5;add(...lean(x,y),rim?0:frame||notch?7:1)}
- const rnd=(a=>()=>(a=(a*16807)%2147483647)/2147483647)(77),ind=[0,1,1,2,2,3,2,1,0,0,1,2,2,3,2];
  for(let i=0;i<3;i++)add(...lean(-NX+6+i*2.4,NY-6,1),8+i);
- for(let i=0;i<15;i++){let x=-NX+7+ind[i]*4;const y=NY-11-i*2.65,m=2+rnd()*3|0;for(let j=0;j<m;j++){const l=3+rnd()*12|0,k=j===0&&rnd()<.6?3:rnd()<.45?4:2;for(let t=0;t<l&&x<NX-7;t++,x++)add(...lean(x,y,1.1),k,(i+(x+NX)/(2*NX))/15);x+=2}}
  const z0=-NZ*.36+1;for(let z=0;z<=NZ;z++)for(let x=-NX;x<=NX;x++){if(round(x,z-NZ/2,NX,NZ/2,3))continue;const well=z>=5&&z<=28&&Math.abs(x)<=35,row=(z-5)%4,col=(x+35)%5,space=z>=25&&Math.abs(x)<13,key=well&&row<3&&(col<4||space),pad=z>=32&&z<=50&&Math.abs(x)<=15,edge=pad&&(z===32||z===50||Math.abs(x)===15);add(x,-14+(key?.35:0),z0+z,key?5:well?7:pad&&!edge?6:pad?7:0)}
  for(const l of[-15,-16]){for(let x=-NX+2;x<=NX-2;x++)add(x,l,z0+NZ-.3,Math.abs(x)<6&&l===-15?6:0);for(let z=3;z<NZ-2;z++){add(-NX+.2,l,z0+z,0);add(NX-.2,l,z0+z,0)}for(const s of[-1,1]){add(s*(NX-1),l,z0+NZ-1.1,0);add(s*(NX-.5),l,z0+NZ-2,0);add(s*(NX-1.6),l,z0+NZ-.6,0)}}
  return out};
@@ -303,7 +303,7 @@ const start=async()=>{
  const lap=shuffle(lapPoints()),NC=Q.length,count=Math.max(NC,lap.length),land=shuffle(landPoints(Math.min(count,7000))),F=21,data=new Float32Array(count*F),R=Math.random;
  for(let i=0;i<count;i++){const t=[0,0,.01,0,0],c=Q[i%NC];
   data.set([t[0],t[1],t[2],t[3],R(),R(),R(),R(),c[0],c[1],c[2],i<NC?1:0,t[4],0,...(i<land.length?land[i]:[0,0,-1]),...(lap[i]||[0,0,0,-10])],i*F)}
- const [A,G,B,C,K]=await programs;await breathe();tex(7,carBmp,true,true);tex(8,carDepth);await breathe();
+ const [A,G,B,C,K,M]=await programs;await breathe();tex(7,carBmp,true,true);tex(8,carDepth);tex(9);await breathe();
  tex(1);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));const GW=100,GH=Math.round(100*shape()),trail=new Float32Array(GW*GH),bytes=new Uint8Array(GW*GH);tex(2);shots.forEach((_,i)=>{gl.activeTexture(gl.TEXTURE3+i);const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([20,24,32,255]));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR)});
  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
  const buf=(d,t=gl.ARRAY_BUFFER)=>{const b=gl.createBuffer();gl.bindBuffer(t,b);gl.bufferData(t,d,gl.STATIC_DRAW);return b};
@@ -315,7 +315,7 @@ const start=async()=>{
  const N=72,uv=[],ix=[];for(let y=0;y<=N;y++)for(let x=0;x<=N;x++)uv.push(x/N,y/N);for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*(N+1)+x;ix.push(i,i+1,i+N+1,i+1,i+N+2,i+N+1)}
  const vb=gl.createVertexArray();gl.bindVertexArray(vb);buf(new Float32Array(uv));at(B,'aUV',2,2,0,0);buf(new Uint16Array(ix),gl.ELEMENT_ARRAY_BUFFER);
  const vk=gl.createVertexArray();gl.bindVertexArray(vk);const kb=buf(new Float32Array(uv));at(K,'aUV',2,2,0,0);buf(new Uint16Array(ix),gl.ELEMENT_ARRAY_BUFFER);
- const vc=gl.createVertexArray();gl.bindVertexArray(vc);buf(new Float32Array([0,0,1,0,0,1,1,1]));at(C,'aUV',2,2,0,0);gl.bindVertexArray(null);
+ const vc=gl.createVertexArray();gl.bindVertexArray(vc);buf(new Float32Array([0,0,1,0,0,1,1,1]));at(C,'aUV',2,2,0,0);const vm=gl.createVertexArray();gl.bindVertexArray(vm);buf(new Float32Array([0,0,1,0,0,1,1,1]));at(M,'aUV',2,2,0,0);gl.bindVertexArray(null);
  const keep=mobile?Math.min(count,5200):count,need=i=>i===0?T.length:i===8?land.length:i===9?lap.length:i>5?NC:keep;
  gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.depthFunc(gl.LEQUAL);
 
@@ -325,7 +325,7 @@ const start=async()=>{
   {const c=$('car'),a=c.naturalHeight/c.naturalWidth,w=small?W*1.02:Math.min(W*.68,H*.7/a);carS=[w,w*a]}
   stage.style.setProperty('--gap',w*.212+W*.008+'px');
   const h1=document.querySelector('h1');h1.style.fontSize='';if(!small){const need=$('b').offsetWidth,have=W/2-w*.212-W*.038;if(need>have)h1.style.fontSize=parseFloat(getComputedStyle(h1).fontSize)*have/need+'px'}
-  const st=stage.getBoundingClientRect();const rect=e=>{const q=e.getBoundingClientRect();return[q.left-st.left+q.width/2-W/2,H/2-(q.top-st.top+q.height/2),q.width,q.height]};wins=shots.map(rect);spots=slots.map(rect)};
+  const st=stage.getBoundingClientRect();const rect=e=>{const q=e.getBoundingClientRect();return[q.left-st.left+q.width/2-W/2,H/2-(q.top-st.top+q.height/2),q.width,q.height]};wins=shots.map(rect);spots=slots.map(rect);EDITOR.size(spots[1][2]*.762*dpr*1.15,small)};
  size();addEventListener('resize',size);document.fonts.ready.then(size);$('lang').addEventListener('click',size);
 
  // портрет приехал: режем на плитки, дописываем в буфер, затем берём картинки проектов
@@ -402,9 +402,11 @@ const start=async()=>{
   if(a===0||b===0){u=base(B);gl.uniform1i(u.uFace,1);gl.uniform2f(u.uGrid,GW,GH);gl.bindVertexArray(vb);gl.drawElements(gl.TRIANGLES,ix.length,gl.UNSIGNED_SHORT,0)}
   if(inIntro&&sweep>0){u=base(K);gl.uniform2f(u.uGrid,130,Math.round(130*carS[1]/carS[0]));gl.bindVertexArray(vk);gl.drawElements(gl.TRIANGLES,ix.length,gl.UNSIGNED_SHORT,0)}
   u=base(C);gl.bindVertexArray(vc);live.forEach((w,j)=>{if(w.o<.02)return;gl.uniform4f(u.uW,...w.r);gl.uniform1f(u.uAlpha,w.o);gl.uniform1i(u.uImg,3+j);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)});
+  const read=1-ss(.1,.2,Math.abs(q-3));let code=false;if(read>0&&!inIntro){code=true;if(EDITOR.tick(dt,T)){gl.activeTexture(gl.TEXTURE9);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,EDITOR.cv);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);}}
   const fill=O=>{u=base(O);gl.uniform4fv(u.uWin,live.flatMap(w=>w.r));gl.uniform4fv(u.uSlot,spots.flat());gl.uniform2fv(u.uCity,KZ.cities.flat());gl.uniform1f(u.uLie,ss(FIRST-.28,FIRST+.02,q));gl.uniform1f(u.uBorn,born);gl.uniform1f(u.uKeep,keep);gl.uniform1f(u.uDpr,dpr);gl.uniform3f(u.uPtr,...ptr)};
   // когда на экране просто фото и курсор стоит, кубиков не видно: не считаем их
   if(a!==0||b!==0||dev<1.05||heat>.08){gl.enable(gl.CULL_FACE);fill(A);gl.bindVertexArray(va);gl.drawElementsInstanced(gl.TRIANGLES,36,gl.UNSIGNED_SHORT,0,Math.max(need(a),need(b)));gl.disable(gl.CULL_FACE)}
+  if(code){gl.disable(gl.DEPTH_TEST);u=base(M);gl.uniform4f(u.uW,...spots[1]);gl.uniform1i(u.uImg,9);gl.uniform1f(u.uAlpha,read);gl.bindVertexArray(vm);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.enable(gl.DEPTH_TEST)}
   if(inIntro||a>1&&a<5||b>1&&b<5){gl.depthMask(false);gl.blendFunc(gl.ONE,gl.ONE);fill(G);gl.bindVertexArray(vg);gl.drawArrays(gl.POINTS,0,Math.max(need(a),need(b)));gl.depthMask(true)}
  };
  cv.addEventListener('webglcontextlost',plain);

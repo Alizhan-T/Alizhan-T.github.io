@@ -20,6 +20,7 @@ python3 -m http.server 8000
 
 - `index.html`: тексты и стили. Русский текст внутри тега, английский в атрибуте `data-en`.
 - `film.js`: сцены, анимация и порядок показа (`ORDER`).
+- `code.js`: код, который печатается на экране MacBook. Куски взяты из AliSnow, MINDAIL и AliSpi.
 - `img/portrait.webp`: портрет. Новое фото: `python3 tools/portrait.py photo.jpg`.
 - `cv/`: резюме. Тексты в `tools/cv.py`, пересборка: `python3 tools/cv.py`.
 
