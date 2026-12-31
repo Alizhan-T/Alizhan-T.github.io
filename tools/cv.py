@@ -3,7 +3,7 @@
 import asyncio,os
 from playwright.async_api import async_playwright
 G='https://github.com/Alizhan-T/'
-T={'ru':dict(n='Алижан Толеухан',r='Разработчик iOS и macOS',m='Астана, Казахстан, UTC+5. Удалённо или с переездом',s='Делаю приложения для iPhone и Mac на Swift, ещё веб и серверную часть. Учусь на Software Engineering в Astana IT University, выпуск в 2027.',
+T={'ru':dict(n='Алижан Толеухан',r='Разработчик iOS и macOS, нативные приложения с ИИ',m='Астана, Казахстан, UTC+5. Удалённо или с переездом',s='Делаю приложения для iPhone и Mac на Swift и подключаю к ним ИИ. Серверную часть пишу сам, на Python и Node.js. Учусь на Software Engineering в Astana IT University, выпуск в 2027.',
  hp='Проекты',he='Опыт',hs='Навыки',hd='Образование',hl='Языки и условия',
  p=[('FireWatch-AI','FireWatch-AI','Приложение для iPhone: живые камеры Казахстана на карте, модель ищет в кадре огонь и дым на телефоне или на сервере.','SwiftUI, MapKit, AVPlayer, Core ML, FastAPI, YOLOv8, Docker'),
  ('AliSnow','AliSnow','Приложение для Mac: снег на рабочем столе ложится на окна и папки, семь режимов погоды рисует видеокарта.','Swift, Metal, SwiftUI, AppKit'),
@@ -13,7 +13,7 @@ T={'ru':dict(n='Алижан Толеухан',r='Разработчик iOS и 
  ('P2P-торговля USDT','2024 – 2026','Ежедневные сделки, анализ спредов, контроль рисков.')],
  k=[('iPhone и Mac','Swift, SwiftUI, AppKit, Metal, Core Data, Combine, MapKit, Core ML, XCTest'),('Веб и десктоп','JavaScript, TypeScript, React, Node.js, Express, MongoDB, Electron'),('Сервер и ИИ','Python, FastAPI, YOLOv8, NumPy, Docker, GitHub Actions')],
  d='Astana IT University, бакалавриат Software Engineering, 2024 – 2027',l='Английский B2–C1, русский и казахский родные. Принимаю оплату из-за рубежа, на банковский счёт или в USDT.'),
-'en':dict(n='Alizhan Toleukhan',r='iOS and macOS developer',m='Astana, Kazakhstan, UTC+5. Remote or relocation',s='I build apps for iPhone and Mac in Swift, along with web and backend work. I study Software Engineering at Astana IT University and graduate in 2027.',
+'en':dict(n='Alizhan Toleukhan',r='iOS and macOS engineer, native AI apps',m='Astana, Kazakhstan, UTC+5. Remote or relocation',s='I build apps for iPhone and Mac in Swift and connect them to AI: fire detection in images and web research with cited answers. I write the backend myself, in Python and Node.js. I study Software Engineering at Astana IT University and graduate in 2027.',
  hp='Projects',he='Experience',hs='Skills',hd='Education',hl='Languages and terms',
  p=[('FireWatch-AI','FireWatch-AI','iPhone app with live cameras across Kazakhstan on a map. A model looks for fire and smoke in the frame, on the phone or on a server.','SwiftUI, MapKit, AVPlayer, Core ML, FastAPI, YOLOv8, Docker'),
  ('AliSnow','AliSnow','Mac app: snow on the desktop settles on windows and folders. Seven weather modes run on the GPU.','Swift, Metal, SwiftUI, AppKit'),
