@@ -2,7 +2,7 @@
 
 Личный сайт Алижана Толеухана: [alizhan-t.github.io](https://alizhan-t.github.io/)
 
-Одни и те же кубики собираются в M5, портрет, карту, MacBook и четыре проекта. Чистый WebGL 2, без библиотек и сборки.
+Одни и те же кубики собираются в M5, портрет, карту, MacBook и пять проектов. Чистый WebGL 2, без библиотек и сборки.
 
 - Короткая версия для работодателя: [alizhan-t.github.io/#brief](https://alizhan-t.github.io/#brief)
 - Резюме: [русский](cv/alizhan-toleukhan-ru.pdf), [English](cv/alizhan-toleukhan-en.pdf)

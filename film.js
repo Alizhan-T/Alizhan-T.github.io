@@ -18,9 +18,10 @@ const speak=l=>{root.lang=l;document.title=l==='en'?'Alizhan Toleukhan, iOS and 
 const own=store.get('lang');let lang=own==='en'||own==='ru'?own:/^(ru|kk|uk|be|ky|uz)/i.test(navigator.language||'')?'ru':'en';speak(lang);
 $('lang').onclick=()=>{lang=lang==='en'?'ru':'en';store.set('lang',lang);speak(lang)};
 
-// Порядок показа: портрет, кто я, откуда, с чем работаю, четыре проекта, портрет с контактами.
-// Формы кубиков: 0 портрет, 1 снег, 2 орбиты, 3 огонь, 4 паутина, 6 M5, 7 вихрь, 8 карта, 9 ноутбук.
-const ORDER=[0,0,8,9,1,2,3,4,0],LAST=8,FIRST=4,about=[...document.querySelectorAll('.about')],slots=about.slice(1).map(s=>s.querySelector('.slot'));
+// Порядок показа: портрет, кто я, откуда, с чем работаю, пять проектов, портрет с контактами.
+// Формы кубиков: 0 портрет, 1 снег, 2 орбиты, 3 огонь, 4 паутина, 5 голос, 6 M5, 7 вихрь, 8 карта, 9 ноутбук.
+const ORDER=[0,0,8,9,1,2,3,4,5,0],LAST=9,FIRST=4,about=[...document.querySelectorAll('.about')],slots=about.slice(1).map(s=>s.querySelector('.slot'));
+const unit=i=>i<4?3+i:6+i; // текстуры картинок: 3–6, дальше с 10, потому что 7–9 заняты машиной и экраном ноутбука
 const UNIT=()=>stage.clientHeight;
 // Плавный переход к сцене. После любого движения колесом или пальцем страница сама доезжает до следующей.
 let ride=0,hand=false,dir=1,lastY=scrollY,wait=0;
@@ -67,7 +68,7 @@ in vec3 aPos;in vec3 aNor;
 #endif
 in vec4 aTile;in vec4 aSeed;in vec4 aCar;in vec2 aFlag;in vec3 aMap;in vec4 aLap;
 uniform vec4 uSlot[2];uniform vec2 uCity[3];
-uniform vec4 uWin[4];uniform float uLie,uBorn,uDpr,uKeep;uniform vec3 uPtr;uniform sampler2D uCarI;float gE=0.;
+uniform vec4 uWin[5];uniform float uLie,uBorn,uDpr,uKeep;uniform vec3 uPtr;uniform sampler2D uCarI;float gE=0.;
 out vec3 vCol;
 const float PI=3.14159265,TAU=6.2831853;
 struct P{vec3 p;float s;vec3 c;float spin;float glow;vec2 lit;}; // lit: сколько цвета всегда и сколько зависит от света
@@ -146,6 +147,14 @@ P web(){
  float r=length(q);vec3 p=vec3(q*E,-50.-r*r*90.+sin(r*9.-uT*1.6)*9.);
  return P(spinAt(p+vec3(w.xy,0.),w.xy,uRot),s,c,0.,g,FULL);
 }
+P voice(){ // звуковая волна: столбики поднимаются вокруг окна, как на записи голоса
+ vec4 w=uWin[4];float N=84.,i=floor(aSeed.x*N),x=((i+.5)/N*2.-1.)*uView.x*.64,d=(x-w.x)/max(w.z*.62,uView.x*.2);
+ float say=.5+.5*sin(uT*1.1+sin(uT*.53)*2.),v=.5+.5*sin(i*.9+uT*3.1)*sin(i*.37-uT*2.2);v=mix(v,hash(vec2(i,floor(uT*3.))),.18);
+ float env=exp(-d*d),h=uView.y*(.03+.1*v+env*(.16+.27*v)*(.55+.45*say)),u=aSeed.y*2.-1.;
+ float s=uView.x*1.28/N*.5;vec3 c=mix(vec3(1.,.93,.84),vec3(.89,.42,.27),smoothstep(.0,.75,abs(u)));
+ if(aSeed.w>.93){float k=fract(aSeed.z+uT*(.10+.1*aSeed.y));float a=aSeed.x*TAU;return P(vec3(w.xy+vec2(cos(a),sin(a))*(w.z*.45+k*uView.x*.4),-30.+aSeed.y*60.),3.5*(1.-k),vec3(1.,.72,.5),1.,.5,FULL);}
+ return P(spinAt(vec3(x,w.y+u*h,-70.-abs(u)*40.+(aSeed.z-.5)*26.),w.xy,uRot),s*(.62+.3*aSeed.z),c*(.72+.28*aSeed.z),0.,.1*env,vec2(.6,.5));
+}
 P car(){
  vec2 uv=aCar.xy;vec3 p=carAt(uv);p.z+=(aSeed.y-.3)*aCar.z*uCarS.x*.8;
  vec3 c=textureLod(uCarI,uv,2.5).rgb/max(.2,textureLod(uCarI,uv,2.5).a);float m=texture(uCarD,uv).g;
@@ -182,7 +191,7 @@ P cloud(){
  vec3 p=vec3(cos(a)*r,sin(a)*r*.30+(aSeed.z-.5)*uView.y*.22*(1.2-aSeed.y)-uView.y*.04,sin(a)*r*-.6);
  return P(p,(1.5+aSeed.w*4.)*uBorn,(aFlag.x>.5?vec3(.76,.13,.17):mix(vec3(.08,.09,.11),vec3(.45,.48,.52),aSeed.z)),1.,0.,FULL);
 }
-P scene(int i){if(i==0)return portrait();if(i==1)return snow();if(i==2)return orbit();if(i==3)return fire();if(i==4)return web();if(i==6)return car();if(i==8)return land();if(i==9)return laptop();return cloud();}
+P scene(int i){if(i==0)return portrait();if(i==1)return snow();if(i==2)return orbit();if(i==3)return fire();if(i==4)return web();if(i==5)return voice();if(i==6)return car();if(i==8)return land();if(i==9)return laptop();return cloud();}
 float delay(){
  if(uA==0)return aTile.y*.65+aSeed.x*.35;
  if(uB==6)return (1.-aCar.x)*.7+aSeed.x*.3;
@@ -203,13 +212,13 @@ void main(){
  if(uK>0.){P b=scene(uB);float arc=sin(PI*k);p=mix(a.p,b.p,k);s=mix(a.s,b.s,k);g=mix(a.glow,b.glow,k);spin=mix(a.spin,b.spin,k)+arc*1.4;
   c=mix(a.c,b.c,k);lit=mix(a.lit,b.lit,k);
   p.xy+=vec2(aSeed.y-.5,aSeed.w-.4)*arc*uView.y*.34;p.z+=(aSeed.z-.4)*arc*uView.y*.3;}
- // в сценах со снегом, орбитами, огнём и паутиной работают первые uKeep кубиков, остальные плавно исчезают
+ // в сценах проектов работают первые uKeep кубиков, остальные плавно исчезают
 #ifdef GLOW
  int id=gl_VertexID;
 #else
  int id=gl_InstanceID;
 #endif
- if(float(id)>=uKeep)s*=1.-(uA>0&&uA<5?1.-k:0.)-(uB>0&&uB<5?k:0.);
+ if(float(id)>=uKeep)s*=1.-(uA>0&&uA<6?1.-k:0.)-(uB>0&&uB<6?k:0.);
  float an=spin*(uT*(aSeed.x-.5)*2.5+aSeed.y*6.);mat2 r=mat2(cos(an),sin(an),-sin(an),cos(an));
  vec3 n=rest;n.xy=r*n.xy;n.yz=r*n.yz;ORI(n)
  c*=lit.x+lit.y*lam(n);
@@ -304,7 +313,7 @@ const start=async()=>{
  for(let i=0;i<count;i++){const t=[0,0,.01,0,0],c=Q[i%NC];
   data.set([t[0],t[1],t[2],t[3],R(),R(),R(),R(),c[0],c[1],c[2],i<NC?1:0,t[4],0,...(i<land.length?land[i]:[0,0,-1]),...(lap[i]||[0,0,0,-10])],i*F)}
  const [A,G,B,C,K,M]=await programs;await breathe();tex(7,carBmp,true,true);tex(8,carDepth);tex(9);await breathe();
- tex(1);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));const GW=100,GH=Math.round(100*shape()),trail=new Float32Array(GW*GH),bytes=new Uint8Array(GW*GH);tex(2);shots.forEach((_,i)=>{gl.activeTexture(gl.TEXTURE3+i);const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([20,24,32,255]));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR)});
+ tex(1);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));const GW=100,GH=Math.round(100*shape()),trail=new Float32Array(GW*GH),bytes=new Uint8Array(GW*GH);tex(2);shots.forEach((_,i)=>{gl.activeTexture(gl.TEXTURE0+unit(i));const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([20,24,32,255]));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR)});
  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
  const buf=(d,t=gl.ARRAY_BUFFER)=>{const b=gl.createBuffer();gl.bindBuffer(t,b);gl.bufferData(t,d,gl.STATIC_DRAW);return b};
  const at=(O,n,size,stride,off,div)=>{const l=gl.getAttribLocation(O.p,n);if(l<0)return;gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,size,gl.FLOAT,false,stride*4,off*4);gl.vertexAttribDivisor(l,div)};
@@ -330,7 +339,7 @@ const start=async()=>{
 
  // портрет приехал: режем на плитки, дописываем в буфер, затем берём картинки проектов
  let faceOn=false;const faceIn=faceReady.then(async bmp=>{if(given)return;clearTimeout(late);T=tiles(face,(mobile?7:5.5)*face.naturalWidth/795).slice(0,count);await breathe();for(let i=0;i<count;i++){const t=T[i%T.length],o=i*F;data[o]=t[0];data[o+1]=t[1];data[o+2]=t[2];data[o+3]=t[3];data[o+12]=t[4];data[o+13]=i<T.length?1:0}
-  gl.bindBuffer(gl.ARRAY_BUFFER,ib);gl.bufferSubData(gl.ARRAY_BUFFER,0,data);tex(1,bmp,true);size();faceOn=true;fetchShots();shots.forEach(async(p,i)=>{const b=await unpack(p).catch(()=>null);if(b){tex(3+i,b,false,true);size()}})});faceIn.catch(e=>{console.error(e);plain()});
+  gl.bindBuffer(gl.ARRAY_BUFFER,ib);gl.bufferSubData(gl.ARRAY_BUFFER,0,data);tex(1,bmp,true);size();faceOn=true;fetchShots();shots.forEach(async(p,i)=>{const b=await unpack(p).catch(()=>null);if(b){tex(unit(i),b,false,true);size()}})});faceIn.catch(e=>{console.error(e);plain()});
 
  let mx=0,my=0,rx=0,ry=0,last=-1e9,px=null,py=null,ptr=[0,0,0];
  let dev=0,show=0;
@@ -355,7 +364,7 @@ const start=async()=>{
  for(const n of['wheel','touchstart','keydown','pointerdown'])addEventListener(n,endTour,{passive:true});
  let born=0;
 
- const COL=[[201,202,204],[201,202,204],[201,202,204],[201,202,204],[10,16,27],[8,9,14],[17,8,6],[6,16,23],[201,202,204]],LIT=[[226,227,229],[226,227,229],[232,233,235],[226,227,229],[24,40,68],[34,31,52],[104,32,8],[13,56,72],[226,227,229]];
+ const COL=[[201,202,204],[201,202,204],[201,202,204],[201,202,204],[10,16,27],[8,9,14],[17,8,6],[6,16,23],[16,11,10],[201,202,204]],LIT=[[226,227,229],[226,227,229],[232,233,235],[226,227,229],[24,40,68],[34,31,52],[104,32,8],[13,56,72],[78,38,25],[226,227,229]];
  const mix=(a,b,k)=>`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*k))})`;
  const t0=performance.now();let prev=t0,cur=null,slow=0;
  const links=[...document.querySelectorAll('nav [data-go]')],ends=document.querySelectorAll('.open');
@@ -401,13 +410,13 @@ const start=async()=>{
   gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);let u;
   if(a===0||b===0){u=base(B);gl.uniform1i(u.uFace,1);gl.uniform2f(u.uGrid,GW,GH);gl.bindVertexArray(vb);gl.drawElements(gl.TRIANGLES,ix.length,gl.UNSIGNED_SHORT,0)}
   if(inIntro&&sweep>0){u=base(K);gl.uniform2f(u.uGrid,130,Math.round(130*carS[1]/carS[0]));gl.bindVertexArray(vk);gl.drawElements(gl.TRIANGLES,ix.length,gl.UNSIGNED_SHORT,0)}
-  u=base(C);gl.bindVertexArray(vc);live.forEach((w,j)=>{if(w.o<.02)return;gl.uniform4f(u.uW,...w.r);gl.uniform1f(u.uAlpha,w.o);gl.uniform1i(u.uImg,3+j);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)});
+  u=base(C);gl.bindVertexArray(vc);live.forEach((w,j)=>{if(w.o<.02)return;gl.uniform4f(u.uW,...w.r);gl.uniform1f(u.uAlpha,w.o);gl.uniform1i(u.uImg,unit(j));gl.drawArrays(gl.TRIANGLE_STRIP,0,4)});
   const read=1-ss(.1,.2,Math.abs(q-3));let code=false;if(read>0&&!inIntro){code=true;if(EDITOR.tick(dt,T)){gl.activeTexture(gl.TEXTURE9);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,EDITOR.cv);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);}}
   const fill=O=>{u=base(O);gl.uniform4fv(u.uWin,live.flatMap(w=>w.r));gl.uniform4fv(u.uSlot,spots.flat());gl.uniform2fv(u.uCity,KZ.cities.flat());gl.uniform1f(u.uLie,ss(FIRST-.28,FIRST+.02,q));gl.uniform1f(u.uBorn,born);gl.uniform1f(u.uKeep,keep);gl.uniform1f(u.uDpr,dpr);gl.uniform3f(u.uPtr,...ptr)};
   // когда на экране просто фото и курсор стоит, кубиков не видно: не считаем их
   if(a!==0||b!==0||dev<1.05||heat>.08){gl.enable(gl.CULL_FACE);fill(A);gl.bindVertexArray(va);gl.drawElementsInstanced(gl.TRIANGLES,36,gl.UNSIGNED_SHORT,0,Math.max(need(a),need(b)));gl.disable(gl.CULL_FACE)}
   if(code){gl.disable(gl.DEPTH_TEST);u=base(M);gl.uniform4f(u.uW,...spots[1]);gl.uniform1i(u.uImg,9);gl.uniform1f(u.uAlpha,read);gl.bindVertexArray(vm);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.enable(gl.DEPTH_TEST)}
-  if(inIntro||a>1&&a<5||b>1&&b<5){gl.depthMask(false);gl.blendFunc(gl.ONE,gl.ONE);fill(G);gl.bindVertexArray(vg);gl.drawArrays(gl.POINTS,0,Math.max(need(a),need(b)));gl.depthMask(true)}
+  if(inIntro||a>1&&a<6||b>1&&b<6){gl.depthMask(false);gl.blendFunc(gl.ONE,gl.ONE);fill(G);gl.bindVertexArray(vg);gl.drawArrays(gl.POINTS,0,Math.max(need(a),need(b)));gl.depthMask(true)}
  };
  cv.addEventListener('webglcontextlost',plain);
  if(TEST)window.__intro=v=>{intro=v;rush=0};root.classList.add('on');requestAnimationFrame(frame)};
